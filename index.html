@@ -661,7 +661,7 @@ select.dzin{width:auto;max-width:230px;text-align:left}
 <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="if(this.files[0])restoreBackup(this.files[0]);this.value=''">
 <input type="file" id="fsPick" style="display:none" onchange="fsOpenFile(this.files[0]);this.value=''">
 
-<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.11.24-2053"; window.__FORMTRACK_VERNAME="24 Nov 20:53"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
+<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.11.29-1950"; window.__FORMTRACK_VERNAME="29 Nov 19:50"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
 <script>
 /* FormTrack */
 const STORE_KEY = 'formtrack_data_v2';
@@ -985,7 +985,7 @@ const consDmgLeft = id => Math.max(0,consQty(id,'Damaged')-consQty(id,'Returned 
 const consRecX = (id,f) => state.consTx.filter(t=>t.itemId===id&&t.type==='Received').reduce((a,t)=>a+num(t[f]),0);
 const consStock = id => consStockRaw(id)+physAdj('cons',id).adj;
 const consStockRaw = (id,upto) => { const Q=(ty)=>state.consTx.filter(t=>t.itemId===id&&t.type===ty&&(!upto||t.date<=upto)).reduce((a,t)=>a+num(t.qty),0), X=f=>state.consTx.filter(t=>t.itemId===id&&t.type==='Received'&&(!upto||t.date<=upto)).reduce((a,t)=>a+num(t[f]),0);
-  return Q('Available on takeover')+Q('Received')-X('dmgQty')-X('shortQty')+Q('Transfer in (other site)')-Q('Transfer out (other site)')-Q('Issued')-Q('Damaged')-Q('Missing')-Math.max(0,Q('Returned to vendor')-Q('Damaged')); };
+  return Q('Available on takeover')+Q('Received')-X('dmgQty')-X('shortQty')+Q('Transfer in (other site)')-Q('Transfer out (other site)')-Q('Issued')+Q('Returned by contractor')-Q('Damaged')-Q('Missing')-Math.max(0,Q('Returned to vendor')-Q('Damaged')); };
 const consStockOld = id => consQty(id,'Available on takeover')+consQty(id,'Received')-consRecX(id,'dmgQty')-consRecX(id,'shortQty')+consQty(id,'Transfer in (other site)')-consQty(id,'Transfer out (other site)')-consQty(id,'Issued')-consQty(id,'Damaged')-consQty(id,'Missing')-Math.max(0,consQty(id,'Returned to vendor')-consQty(id,'Damaged'));
 const consCostTx = t => num(t.qty)*num((consObj(t.itemId)||{}).unitCost);
 
@@ -1658,7 +1658,7 @@ PAGES.dashboard=()=>{
       <div class="ogrid">
         ${G('Systems',state.systems.map(x=>`<label class="ock"><input type="checkbox" ${(state.ui.sysSel||[]).includes(x.id)?'checked':''} onchange="toggleSys('${x.id}')"> ${esc(x.name)}</label>`).join('')+'<small class="muted">none ticked = all systems</small>')}
         ${G('Calculation',mk('sc','Show scope (balance, % complete)',!state.meta.hideScope,"state.meta.hideScope=!this.checked;touchMeta('hideScope');save()")+mk('lab','Add labour to system cost',!!state.meta.costLab,"state.meta.costLab=this.checked;touchMeta('costLab');save()")+mk('cons','Add consumables to system cost',!!state.meta.costStore,"state.meta.costStore=this.checked;touchMeta('costStore');save()")+mk('tr','Add transport to system cost',!!state.meta.costTr,"state.meta.costTr=this.checked;touchMeta('costTr');save()"))}
-        ${G('Top of page',ck('hero','Done till now box')+ck('h_cost','· System cost in top box')+ck('h_rep','· Repetition in top box')+mk('mat','Material summary (received · dispatched · available)',!!state.meta.showMat,"state.meta.showMat=this.checked;touchMeta('showMat');save()")+ck('alerts','Alerts'))}
+        ${G('Top of page',ck('hero','Done till now box')+ck('h_cost','· System cost in top box')+ck('h_rep','· Repetition in top box')+mk('mat','Material summary (received · dispatched · available)',!!state.meta.showMat,"state.meta.showMat=this.checked;touchMeta('showMat');save()")+mk('hl','Hide Carpenters / Helpers on Issue & Return',!!state.meta.hideLab,"state.meta.hideLab=this.checked;touchMeta('hideLab');save();render()")+ck('alerts','Alerts'))}
         ${G('Cards',ck('k_exec','Executed')+ck('k_cost','Formwork cost')+ck('k_cpu','Cost per sqm')+ck('k_lab','Labour productivity')+ck('k_scope','Scope complete')+ck('k_idle','Idle material')+ck('k_delay','Delayed items'))}
         ${G('System cost',mk('asset','Own system (asset) cost – separate box',!!state.meta.showAsset,"state.meta.showAsset=this.checked;touchMeta('showAsset');save()")+ck('s1','1. System cost')+ck('s1b','1b. Month by month')+ck('s1c','1c. Excess rent')+ck('s1d','1d. Material used where not booked'))}
         ${G('Progress',ck('s2','2. Scope')+ck('s6','6. Delayed work')+ck('s3','3. Repetition'))}
@@ -2990,10 +2990,10 @@ function skStockTable(k){ const S=SK[k], its=S.items(), B=new Map(its.map(i=>[i.
     return mn&&b.st<mn?PILL('wn','Low – PO pending'):PILL('ok','OK'); };
   const cols=[{key:k==='mach'?'name':'item',label:k==='mach'?'Machine / tool':'Item',w:170},...(k==='mach'?[{key:'model',label:'Make / model'}]:[{key:'unit',label:'Unit',type:'unit',w:90}]),
     {key:S.minK,label:'Min. in store',type:'number',r:1},
-    ...(k!=='mach'?[{label:'Store register stock',r:1,calc:i=>`<input type="number" step="any" inputmode="decimal" class="c r" onfocus="this.select()" value="${i.regQty!=null&&i.regQty!==''?num(i.regQty):''}" placeholder="as per register" title="Stock as written in your store register (Excel)${i.regDate?' – entered '+fmtD(i.regDate):''}" onchange="setReg('${k}','${i.id}',this.value)">`}]:[]),
-    ...(k!=='mach'?[{label:'Count in store today',calc:i=>{ const t=physToday(k,i.id), x=t?(physList(pkind(k),i.id).find(y=>y.t===t)||{}):null;
+    ...(k!=='mach'&&!window.SK_SIMPLE?[{label:'Store register stock',r:1,calc:i=>`<input type="number" step="any" inputmode="decimal" class="c r" onfocus="this.select()" value="${i.regQty!=null&&i.regQty!==''?num(i.regQty):''}" placeholder="as per register" title="Stock as written in your store register (Excel)${i.regDate?' – entered '+fmtD(i.regDate):''}" onchange="setReg('${k}','${i.id}',this.value)">`}]:[]),
+    ...(k!=='mach'&&!window.SK_SIMPLE?[{label:'Count in store today',calc:i=>{ const t=physToday(k,i.id), x=t?(physList(pkind(k),i.id).find(y=>y.t===t)||{}):null;
       return `<input type="number" step="any" inputmode="decimal" class="c r cnt" data-cid="${i.id}" onfocus="this.select()" value="${t?num(t.qty):''}" onkeydown="if(event.key==='Enter'||(event.key==='Tab'&&!event.shiftKey)){ const L=[...document.querySelectorAll('input.cnt')]; const n=L[L.indexOf(this)+1]; window.CNT_NEXT=n?n.dataset.cid:null; if(event.key==='Enter'){ event.preventDefault(); if(n) n.focus(); else this.blur(); } }" placeholder="type count" title="what you counted in the store today – saved as a physical stock count" onchange="physSet('${k}','${i.id}',this.value)">`; }}]:[]),
-    ...(k!=='mach'?[{label:'Difference (count − register)',r:1,calc:i=>{ const t=lastCount(k,i.id); if(!t||i.regQty==null||i.regQty==='') return '—'; const d=num(t.qty)-num(i.regQty); return Math.abs(d)<1e-9?'<span class="ok-t">✓ matches</span>':`<b class="${d<0?'neg':''}">${d>0?'+':''}${fmtN(d,Math.abs(d-Math.round(d))>1e-9?2:0)} ${d<0?'short':'excess'}</b>${t.date!==todayStr()?` <small>(count ${fmtD(t.date)})</small>`:''}`; }}]:[]),
+    ...(k!=='mach'&&!window.SK_SIMPLE?[{label:'Difference (count − register)',r:1,calc:i=>{ const t=lastCount(k,i.id); if(!t||i.regQty==null||i.regQty==='') return '—'; const d=num(t.qty)-num(i.regQty); return Math.abs(d)<1e-9?'<span class="ok-t">✓ matches</span>':`<b class="${d<0?'neg':''}">${d>0?'+':''}${fmtN(d,Math.abs(d-Math.round(d))>1e-9?2:0)} ${d<0?'short':'excess'}</b>${t.date!==todayStr()?` <small>(count ${fmtD(t.date)})</small>`:''}`; }}]:[]),
     {label:'In store',r:1,calc:i=>{const x=B.get(i.id).st; return `<b class="${x<0?'neg':''}">${fmtN(x,Math.abs(x-Math.round(x))>1e-9?2:0)}</b>`;}},
     ...(k!=='cons'&&k!=='own'?[{label:k==='mach'?'With vendors':'With contractors',r:1,calc:i=>fmtN(B.get(i.id).out)}]:[]),...(k==='mach'?[{label:'In repair',r:1,calc:i=>fmtN(B.get(i.id).rep)}]:[]),
     ...(k!=='cons'?[{label:'Damaged',r:1,calc:i=>{const x=B.get(i.id).dmg; return x?`<span class="neg">${fmtN(x)}</span>`:'0';}}]:[]),...(k==='mat'?[{label:'Missing',r:1,calc:i=>{const x=B.get(i.id).mis; return x?`<span class="neg">${fmtN(x)}</span>`:'0';}}]:[]),
@@ -8337,7 +8337,7 @@ PAGES.storeMove=()=>PAGES.retDmg(); PAGES.siTr=()=>PAGES.xfer();
 Object.keys(SK).forEach(k=>{ const v='sk_mov_'+k, o=DEFAULTS[v]; if(!o) return; DEFAULTS[v]=function(){ const r=o.apply(this,arguments), M=SK[k].moves||[];
   if(state.route==='xfer'||state.route==='siTr'){ const x=M.find(m=>SG_XF.test(m)); if(x) r.type=x; } else if(state.route==='retDmg'||state.route==='storeMove'){ const x=M.find(m=>!SG_XF.test(m)); if(x) r.type=x; } return r; }; });
 const SG_OF={}; SG.forEach(g=>g.t.forEach(([k])=>SG_OF[k]=g));
-const sgTabs=k=>{ const g=SG_OF[k]; return `<div class="sgt"><b>${g.n}</b><div>${g.t.filter(([r])=>PAGES[r]).map(([r,l])=>`<button class="${r===k?'on':''}" onclick="go('${r}')">${l}</button>`).join('')}</div></div>`; };
+var sgTabs=k=>{ const g=SG_OF[k]; return `<div class="sgt"><b>${g.n}</b><div>${g.t.filter(([r])=>PAGES[r]).map(([r,l])=>`<button class="${r===k?'on':''}" onclick="go('${r}')">${l}</button>`).join('')}</div></div>`; };
 const sgCard=(t,big,sub,go,warn)=>`<div class="sgc" onclick="${go}"><div class="sgl">${t}</div><div class="sgb ${warn?'neg':''}">${big}</div><div class="sgs">${sub}</div><div class="sgo">Open →</div></div>`;
 const sgSum=(M)=>{ let a=0; M.forEach(v=>a+=v); return a; };
 /* 1 · Stock & Registers */
@@ -9372,7 +9372,7 @@ function calcHTML(){ const SC=[['sin','sin('],['cos','cos('],['tan','tan('],['π
    <div class="calcm"><button class="btn sm ${CALC_DEG?'p':''}" onclick="CALC_DEG=true;calcRe()">DEG</button><button class="btn sm ${CALC_DEG?'':'p'}" onclick="CALC_DEG=false;calcRe()">RAD</button><small class="muted">angles for sin · cos · tan</small></div>
    <div class="calck sci">${SC.map(([l,v])=>`<button class="btn fn" onclick="calcKey('${v}')">${l}</button>`).join('')}</div>
    <div class="calck">${K.map(k=>`<button class="btn ${/[÷×+\-%]/.test(k)?'op':''}" onclick="calcKey('${k}')">${k}</button>`).join('')}<button class="btn p eq" onclick="calcKey('=')">=</button></div><div class="calch" id="calch"></div></div>`; }
-function calcRe(){ const c=document.getElementById('calcw'), v=(document.getElementById('calcq')||{}).value||''; if(!c) return; c.innerHTML=calcHTML(); document.getElementById('calcq').value=v; calcUpd(); calcHist(); }
+function calcRe(){ const c=document.getElementById('calcw'), v=(document.getElementById('calcq')||{}).value||''; if(!c) return; c.innerHTML=calcHTML(); const q=document.getElementById('calcq'); if(!q) return; q.value=v; calcUpd(); calcHist(); }
 function calcToggle(){ const p=document.getElementById('askp'); if(!p) return; let c=document.getElementById('calcw'); if(c){ c.remove(); document.getElementById('calcbt')?.classList.remove('p'); return; }
   c=document.createElement('div'); c.id='calcw'; c.innerHTML=calcHTML(); const h=p.querySelector('.askh'); h.after(c); document.getElementById('calcbt')?.classList.add('p'); calcHist(); setTimeout(()=>document.getElementById('calcq')?.focus(),30); }
 { const o=openAsk; openAsk=function(){ o.apply(this,arguments); const p=document.getElementById('askp'); if(!p) return; const h=p.querySelector('.askh'); if(h&&!document.getElementById('calcbt')){ const b=document.createElement('button'); b.id='calcbt'; b.className='btn sm'; b.textContent='🧮 Calculator'; b.onclick=calcToggle; const x=h.querySelector('button'); h.insertBefore(b,x); } }; }
@@ -9467,14 +9467,14 @@ setTimeout(()=>{ try{ WN_SEEN=new Set([...wnUnlinked().values()].flatMap(o=>o.id
 (()=>{ const s=document.createElement('style'); s.textContent='.wnbox{position:fixed;right:24px;bottom:90px;z-index:9000;width:380px;max-width:calc(100vw - 48px);background:var(--paper,#fff);border:1px solid var(--line,#e4ddd2);border-top:4px solid #f59e0b;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.18);padding:14px 16px;font-size:14px}.wnh{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.wnh b{font-size:16px;line-height:1.3}.wnx{border:0;background:none;font-size:16px;cursor:pointer;color:var(--muted,#8a8178)}.wnbox p{margin:6px 0 10px;color:var(--muted,#6b5f52)}.wnsel{width:100%;padding:9px 10px;font-size:14px;border:1px solid var(--line,#e4ddd2);border-radius:8px;margin-bottom:10px}.wnbtn{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wnbtn .btn{display:flex;flex-direction:column;align-items:center;padding:10px 6px;height:auto;font-size:14px;font-weight:700}.wnbtn .btn small{font-weight:400;font-size:11px;opacity:.8;margin-top:2px}.wnonce{gap:8px;align-items:flex-end;margin-top:10px;flex-wrap:wrap}.wnonce label{display:flex;flex-direction:column;font-size:11px;color:var(--muted,#8a8178)}.wnonce input{width:130px;padding:6px 8px;border:1px solid var(--line,#e4ddd2);border-radius:6px;font-size:13px}.wnf{margin-top:10px;text-align:right;font-size:12px}.wnf a{color:var(--muted,#8a8178)}'; document.head.appendChild(s); })();
 
 /* ================= trk29 · Moves inside site: every material move between areas, kept as a record ================= */
-function mvRows(){ const S=(state.shifts||[]).filter(t=>t.date&&t.systemId).slice().sort((a,b)=>b.date.localeCompare(a.date)), used=new Set(), out=[], today=todayStr();
+function smvRows(){ const S=(state.shifts||[]).filter(t=>t.date&&t.systemId).slice().sort((a,b)=>b.date.localeCompare(a.date)), used=new Set(), out=[], today=todayStr();
   /* pair "borrowed" with its "returned" line */
   S.slice().reverse().forEach(t=>{ if(used.has(t.id)) return; const back=S.find(x=>!used.has(x.id)&&x.id!==t.id&&x.systemId===t.systemId&&x.fromAreaId===t.toAreaId&&x.toAreaId===t.fromAreaId&&Math.abs(num(x.sqm)-num(t.sqm))<0.01&&x.date>=t.date);
     used.add(t.id); if(back) used.add(back.id);
     const st=back?(back.date<=today?'back':'out'):'stay';
     out.push({t,back,st,days:back?dayDiff(t.date,back.date):dayDiff(t.date,today)}); });
   return out.sort((a,b)=>b.t.date.localeCompare(a.t.date)); }
-PAGES.siteMv=function(){ const R=mvRows(), f=state.ui.mvF||'all', sf=state.ui.mvS||'';
+PAGES.siteMv=function(){ const R=smvRows(), f=state.ui.mvF||'all', sf=state.ui.mvS||'';
   const S=[...new Set(R.map(r=>r.t.systemId))];
   const L=R.filter(r=>(f==='all'||r.st===f)&&(!sf||r.t.systemId===sf));
   const cnt=k=>R.filter(r=>r.st===k).length;
@@ -9876,6 +9876,507 @@ PAGES.recon=function(){ const t=state.ui.rcTab||'rent', m=state.ui.rcM||state.ui
 { const g=SG.find(x=>x.h==='stkSum'); if(g&&!g.t.some(([k])=>k==='recon')){ g.t.push(['recon','Reconciliation']); SG_OF.recon=g; T2_ALIAS.recon='stkSum'; T2_NAMES.recon=g.n; } }
 if(typeof MAP_KEYS!=='undefined'&&!MAP_KEYS.some(x=>x[0]==='recon')) MAP_KEYS.push(['recon','reconU']);
 try{ t2Build(); }catch(e){}
+
+/* ================= trk37 · Transfer card: steps, chat, dispatch/receive details, damage decision, short open ================= */
+if(!CO_ARR.includes('msgs')) CO_ARR.push('msgs');
+{ const _n=coNorm; coNorm=function(c){ c=_n(c); if(!Array.isArray(c.msgs)) c.msgs=[]; return c; }; }
+const trIsHO=()=>{ try{ return wsGet()==='company'||tkRole()==='ho'; }catch(e){ return false; } };
+const trMe=c=>trIsHO()?'HO'+(state.meta.user?' · '+state.meta.user:''):locSh(c,PRJ.cur)+(state.meta.user?' · '+state.meta.user:'');
+const trTo=m=>m.trBy==='from'?m.from:m.to;                 /* who carries transport cost – receiver by default */
+const trIssue=m=>num(m.repair)+num(m.scrap)+num(m.short);
+const trShortOpen=m=>m.status==='Received'&&num(m.short)-num(m.found)-num(m.lost)>1e-9;
+const trLate=m=>{ const t=todayStr(); if(m.status==='Planned'&&m.needBy&&m.needBy<t) return 'Late to send'; if(m.status==='Dispatched'&&m.dispDate&&dayDiff(m.dispDate,t)>2) return 'Not confirmed'; return ''; };
+const trStage=m=>m.status==='Planned'?1:m.status==='Dispatched'?2:(trShortOpen(m)||(trIssue(m)&&!m.dmgBy))?3:4;
+function trOpen(id){ state.ui.trId=id; const s=state.ui.trSeen=state.ui.trSeen||{}; s[id]=Date.now(); go('trCard'); }
+function trUnread(c,m){ const s=(state.ui.trSeen||{})[m.id]||0; return (c.msgs||[]).filter(x=>!x.del&&x.mv===m.id&&x.at>s&&x.who!==trMe(c)).length; }
+function trMine(c,m){ return trIsHO()||m.from===PRJ.cur||m.to===PRJ.cur; }
+
+/* ---------- actions ---------- */
+function trSay(id){ const c=CO.get(), t=v$('trMsg'); if(!t) return; c.msgs.push({id:'ms'+uid(),mv:id,who:trMe(c),at:Date.now(),txt:t}); (state.ui.trSeen=state.ui.trSeen||{})[id]=Date.now(); coSave(c); setTimeout(()=>{ const e=document.getElementById('trMsg'); if(e) e.focus(); },30); }
+function trDispatch(id){ const c=CO.get(), m=c.moves.find(x=>x.id===id); if(!m||m.status!=='Planned') return;
+  const st=stockAt(c,m.from,m.item,m.unit); if(st.good+1e-9<num(m.qty)){ toast('Only '+fmtN(st.good)+' '+m.unit+' good at '+locSh(c,m.from)+'.'); return; }
+  m.parts=fifoParts(c,m.from,m.item,m.unit,m.qty);
+  Object.assign(m,{vehicle:v$('trVh'),driver:v$('trDr'),challan:v$('trCh'),dispDate:v$('trDd')||todayStr(),dispNote:v$('trDn'),trCost:num(v$('trTc')),trBy:v$('trTb')||'to',dispBy:trMe(c),status:'Dispatched'});
+  coHist(c,'Transfer dispatched · '+m.no,'',fmtN(m.qty)+' '+m.unit); coSave(c); toast(m.no+' dispatched.'); }
+function trReceive(id){ const c=CO.get(), m=c.moves.find(x=>x.id===id); if(!m||m.status!=='Dispatched') return;
+  const g=num(v$('trG')), r=num(v$('trR')), s=num(v$('trS')), q=num(m.qty), sh=q-g-r-s;
+  if(sh<-1e-6){ toast('Good + repair + scrap is more than '+fmtN(q)+' sent.'); return; }
+  Object.assign(m,{good:g,repair:r,scrap:s,short:Math.max(0,sh),recDate:v$('trRd')||todayStr(),recNote:v$('trRn'),recBy:trMe(c),status:'Received'});
+  if(m.trBy==null) m.trBy='to'; const rq=c.reqs.find(x=>x.id===m.reqId); if(rq) rq.status='Closed';
+  coHist(c,'Transfer received · '+m.no,'',fmtN(g)+' good'+(r?' · '+fmtN(r)+' repair':'')+(s?' · '+fmtN(s)+' scrap':'')+(sh>1e-6?' · '+fmtN(sh)+' short':'')); coSave(c);
+  toast(sh>1e-6?m.no+' received · '+fmtN(sh)+' short kept open':m.no+' received.'); }
+function trDecide(id){ const c=CO.get(), m=c.moves.find(x=>x.id===id); if(!m) return; const b=v$('trBb'); if(!b){ toast('Choose who bears the damage.'); return; }
+  Object.assign(m,{dmgBy:b,dmgNote:v$('trBn'),dmgOn:todayStr(),dmgWho:trMe(c)}); coHist(c,'Damage decided · '+m.no,'',b); coSave(c); }
+function trShort(id,kind){ const c=CO.get(), m=c.moves.find(x=>x.id===id); if(!m) return; const left=num(m.short)-num(m.found)-num(m.lost), n=Math.min(left,num(v$('trSq'))||left); if(n<=0) return;
+  if(kind==='found'){ m.found=num(m.found)+n; m.good=num(m.good)+n; } else m.lost=num(m.lost)+n;
+  coHist(c,'Short '+(kind==='found'?'found':'written off')+' · '+m.no,'',fmtN(n)); coSave(c); }
+function trTrBy(id,v){ const c=CO.get(), m=c.moves.find(x=>x.id===id); if(!m) return; m.trBy=v; coSave(c); }
+function trWA(id){ const c=CO.get(), m=c.moves.find(x=>x.id===id); if(!m) return;
+  const t=`${m.no} · ${m.status==='Planned'?'Please send':m.status==='Dispatched'?'On the way':'Received'}\n${fmtN(m.qty)} ${m.unit} ${m.item}\nFrom: ${locNm(c,m.from)}\nTo: ${locNm(c,m.to)}`+(m.needBy?`\nNeed by: ${fmtD(m.needBy)}`:'')+(m.vehicle?`\nTruck: ${m.vehicle}`+(m.driver?' · driver '+m.driver:''):'')+(m.status==='Received'?`\nGood ${fmtN(m.good)}`+(num(m.repair)?` · repair ${fmtN(m.repair)}`:'')+(num(m.scrap)?` · scrap ${fmtN(m.scrap)}`:'')+(num(m.short)?` · short ${fmtN(m.short)}`:''):'');
+  try{ navigator.clipboard.writeText(t); toast('Copied – paste in WhatsApp'); }catch(e){ toast('Copy failed'); } }
+
+/* ---------- card page ---------- */
+const TR_CSS=`<style>.trst{display:flex;gap:0;margin:4px 0 14px}.trst div{flex:1;text-align:center;font-weight:600;font-size:13px;padding:6px 2px;border-bottom:4px solid #d9d3cc;color:#8a8079}.trst div.ok{border-color:#1f7a4d;color:#1f7a4d}.trst div.now{border-color:#d08a1b;color:#9a5d00}
+.trft{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin-bottom:12px}.trft>div.b{border:2px solid #0d6e74;border-radius:10px;padding:10px 14px;background:#eef6f6}.trft>div.b.to{border-color:#d08a1b;background:#fdf6ea}.trft small{color:#6b625b;display:block}.trft .ar{text-align:center;font-weight:600;color:#3a332e}
+.trkv{display:grid;grid-template-columns:160px 1fr;gap:4px 14px;margin:6px 0 10px}.trkv>span:nth-child(odd){color:#6b625b}.trtwo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.trtwo>div{border:1px solid #e3ddd6;border-radius:8px;padding:8px 12px;background:#fff}
+.trchat{display:flex;flex-direction:column;gap:8px;max-height:560px;overflow:auto;padding:2px}.trm{max-width:82%;padding:7px 11px;border-radius:10px;background:#fdf3e3}.trm.me{align-self:flex-end;background:#e6e8f8}.trm.ho{background:#e3f1f1}.trm b{display:block;font-size:12px;color:#7a5a20}.trm.me b{color:#333a7a}.trm.ho b{color:#0d6e74}
+.trsys{align-self:center;font-size:12px;color:#6b625b;background:#efebe6;border-radius:8px;padding:4px 10px;text-align:center}.trsend{display:flex;gap:8px;margin-top:10px}.trsend input{flex:1}.trgrid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px}@media(max-width:1100px){.trgrid{grid-template-columns:1fr}}</style>`;
+function trSys(c,m){ const E=[], ts=d=>new Date((d||todayStr())+'T09:00').getTime();
+  if(m.reqId){ const r=c.reqs.find(x=>x.id===m.reqId); if(r) E.push([ts(r.date)-2,`📝 ${esc(r.no)} asked by ${esc(locSh(c,r.site))}: ${fmtN(r.qty)} ${esc(r.unit)} ${esc(r.item)}${r.needBy?' · need by '+fmtD(r.needBy):''}${r.note?' · '+esc(r.note):''}`]); }
+  E.push([ts(m.planDate)-1,`🔁 ${esc(m.no)} created: ${esc(locSh(c,m.from))} → ${esc(locSh(c,m.to))} · ${fmtN(m.qty)} ${esc(m.unit)}${m.needBy?' · by '+fmtD(m.needBy):''}`]);
+  if(m.dispDate) E.push([ts(m.dispDate)+1,`🚚 Dispatched by ${esc(locSh(c,m.from))} · ${fmtD(m.dispDate)} · ${fmtN(m.qty)} ${esc(m.unit)}${m.vehicle?' · '+esc(m.vehicle):''}${m.driver?' · driver '+esc(m.driver):''}`]);
+  if(m.recDate) E.push([ts(m.recDate)+2,`✓ Received at ${esc(locSh(c,m.to))} · ${fmtN(m.good)} good${num(m.repair)?' + '+fmtN(m.repair)+' repair':''}${num(m.scrap)?' + '+fmtN(m.scrap)+' scrap':''}${num(m.short)?' · '+fmtN(m.short)+' short':''}`]);
+  if(m.dmgBy) E.push([ts(m.dmgOn)+3,`⚖ Damage decided: borne by ${esc(m.dmgBy)}${m.dmgNote?' · '+esc(m.dmgNote):''}`]);
+  return E; }
+PAGES.trCard=()=>{ const c=CO.get(), m=c.moves.find(x=>x.id===state.ui.trId);
+  if(!m) return `<p class="note">Choose a transfer from <a href="#" onclick="go('${trIsHO()?'coTr':'xfer'}');return false">Inter-site Transfers</a>.</p>`;
+  const HO=trIsHO(), st=trStage(m), late=trLate(m), r=m.reqId?c.reqs.find(x=>x.id===m.reqId):null, cs=(c.sites||{});
+  const step=(i,t)=>`<div class="${st>i?'ok':st===i?'now':''}">${st>i?'✓ ':''}${t}</div>`;
+  let L=`<div class="trst">${step(0,r?esc(locSh(c,m.to))+' asked':'Planned')}${step(1,'Source chosen')}${step(2,esc(locSh(c,m.from))+' dispatched')}${step(3,esc(locSh(c,m.to))+' received')}${step(4,'Closed')}</div>`;
+  L+=`<div class="trft"><div class="b"><small>FROM · sends</small><b>${esc(locNm(c,m.from))}</b></div><div class="ar">→<br>${fmtN(m.qty)} ${esc(m.unit)}<br><small>${esc(m.item)}</small></div><div class="b to"><small>TO · receives</small><b>${esc(locNm(c,m.to))}</b></div></div>`;
+  if(late) L+=`<p>${PILL('bd',late)}</p>`;
+  const kv=[['Transfer no.',`<b>${esc(m.no)}</b>`+(r?` · for ${esc(r.no)}`:'')],['Need by',m.needBy?fmtD(m.needBy):'—']];
+  if(m.dispDate) kv.push(['Truck',esc(m.vehicle||'—')+(m.driver?' · driver '+esc(m.driver):'')+(m.challan?' · challan '+esc(m.challan):'')],['Left '+esc(locSh(c,m.from)),fmtD(m.dispDate)]);
+  if(m.recDate) kv.push(['Received',fmtD(m.recDate)+` · <b>${fmtN(m.good)} good</b>`+(num(m.repair)?` + ${fmtN(m.repair)} repair`:'')+(num(m.scrap)?` + ${fmtN(m.scrap)} scrap`:'')+(num(m.short)?` · <span class="neg">${fmtN(m.short)} short</span>`:'')]);
+  if(num(m.trCost)) kv.push(['Transport',money(m.trCost)+' · in '+esc(locSh(c,trTo(m)))+' system cost'+(HO?` <select class="coi" onchange="trTrBy('${m.id}',this.value)"><option value="to" ${trTo(m)===m.to?'selected':''}>Receiver</option><option value="from" ${trTo(m)===m.from?'selected':''}>Sender</option></select>`:'')]);
+  L+=`<div class="trkv">${kv.map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('')}</div>`;
+  /* action for whoever is due */
+  if(m.status==='Planned'&&(HO||m.from===PRJ.cur)) L+=`<h4>Dispatch – ${esc(locSh(c,m.from))} fills this</h4><div class="frm"><label>Date<input id="trDd" type="date" class="coi" value="${todayStr()}"></label><label>Vehicle no.<input id="trVh" class="coi" placeholder="AP 39 TX 4471"></label><label>Driver phone<input id="trDr" class="coi"></label><label>Challan no.<input id="trCh" class="coi"></label><label>Transport ₹<input id="trTc" type="number" class="coi"></label><label>Transport cost to<select id="trTb" class="coi"><option value="to">Receiver (${esc(locSh(c,m.to))})</option><option value="from">Sender (${esc(locSh(c,m.from))})</option></select></label><label style="grid-column:span 2">Condition when sent<input id="trDn" class="coi" placeholder="e.g. all good, 6 slightly bent"></label></div><div class="acts"><button class="btn p" onclick="trDispatch('${m.id}')">Mark dispatched</button></div>`;
+  else if(m.status==='Dispatched'&&(HO||m.to===PRJ.cur)) L+=`<h4>Receive – ${esc(locSh(c,m.to))} counts this</h4><div class="frm"><label>Date<input id="trRd" type="date" class="coi" value="${todayStr()}"></label><label>Good<input id="trG" type="number" class="coi" value="${num(m.qty)}" oninput="trShortCalc(${num(m.qty)})"></label><label>Repair<input id="trR" type="number" class="coi" value="0" oninput="trShortCalc(${num(m.qty)})"></label><label>Scrap<input id="trS" type="number" class="coi" value="0" oninput="trShortCalc(${num(m.qty)})"></label><label>Short (not arrived)<input id="trSh" class="coi" value="0" disabled></label><label style="grid-column:span 2">Note<input id="trRn" class="coi" placeholder="e.g. 4 bent, photo in chat"></label></div><div class="acts"><button class="btn p" onclick="trReceive('${m.id}')">Confirm received</button></div>`;
+  if(m.status==='Received'&&trIssue(m)){
+    L+=`<h4>Damage / short – both records</h4><div class="trtwo"><div><small class="muted">Sender · ${esc(locSh(c,m.from))}</small><br>Sent <b>${fmtN(m.qty)}</b> ${esc(m.unit)} · ${fmtD(m.dispDate)}<br>${m.dispNote?esc(m.dispNote):'<span class="muted">no note</span>'}</div><div><small class="muted">Receiver · ${esc(locSh(c,m.to))}</small><br>${fmtN(m.good)} good${num(m.repair)?' · '+fmtN(m.repair)+' repair':''}${num(m.scrap)?' · '+fmtN(m.scrap)+' scrap':''}${num(m.short)?' · <span class="neg">'+fmtN(m.short)+' short</span>':''}<br>${m.recNote?esc(m.recNote):'<span class="muted">no note</span>'}</div></div>`;
+    if(num(m.repair)+num(m.scrap)>0){ if(m.dmgBy) L+=`<p>${PILL('ok','Decided')} Borne by <b>${esc(m.dmgBy)}</b>${m.dmgNote?' · '+esc(m.dmgNote):''} <small class="muted">${fmtD(m.dmgOn)}</small></p>`;
+      else if(HO) L+=`<div class="frm" style="margin-top:8px"><label>Who bears the damage?<select id="trBb" class="coi"><option value="">— choose —</option><option>Sender (${esc(locSh(c,m.from))})</option><option>Receiver (${esc(locSh(c,m.to))})</option><option>Transporter</option><option>Company (normal wear)</option></select></label><label style="grid-column:span 2">Reason<input id="trBn" class="coi"></label></div><div class="acts"><button class="btn p" onclick="trDecide('${m.id}')">Save decision</button></div>`;
+      else L+=`<p class="muted">Waiting for in-charge to decide who bears the damage.</p>`; }
+    if(trShortOpen(m)){ const left=num(m.short)-num(m.found)-num(m.lost); L+=`<p>${PILL('bd',fmtN(left)+' '+esc(m.unit)+' short – open')}</p>`+((HO||m.to===PRJ.cur||m.from===PRJ.cur)?`<div class="frm"><label>Qty<input id="trSq" type="number" class="coi" value="${left}"></label></div><div class="acts"><button class="btn" onclick="trShort('${m.id}','found')">Found – add to good</button>${HO?` <button class="btn" onclick="askConfirm('Write off as lost?',()=>trShort('${m.id}','lost'),'Write off')">Write off as lost</button>`:''}</div>`:''); }
+    else if(num(m.short)) L+=`<p class="muted">Short settled: ${fmtN(m.found)} found · ${fmtN(m.lost)} written off</p>`; }
+  L+=`<div class="acts noprint" style="margin-top:12px"><button class="btn sm" onclick="trWA('${m.id}')">📋 Copy for WhatsApp</button> <button class="btn sm" onclick="go('${HO?'coTr':'xfer'}')">← All transfers</button></div>`;
+  /* chat */
+  const me=trMe(c), MS=(c.msgs||[]).filter(x=>!x.del&&x.mv===m.id).map(x=>[x.at,x]), E=[...trSys(c,m).map(x=>[x[0],x[1]]),...MS].sort((a,b)=>a[0]-b[0]);
+  const who=[locSh(c,m.to)+' engineer','You'+(HO?' (in-charge)':''),locSh(c,m.from)+' engineer'];
+  let C=`<div class="chips">${who.map(w=>`<span class="pill na">${esc(w)}</span>`).join(' ')}</div><div class="trchat" id="trChat">`+E.map(([t,x])=>typeof x==='string'?`<div class="trsys">${x}</div>`:`<div class="trm ${x.who===me?'me':/^HO/.test(x.who)?'ho':''}"><b>${esc(x.who===me?'You':x.who)} · ${new Date(x.at).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</b>${esc(x.txt)}</div>`).join('')+`</div>`;
+  C+=`<div class="trsend"><input id="trMsg" class="coi" placeholder="Write a message… (Enter to send)" onkeydown="if(event.key==='Enter'){event.preventDefault();trSay('${m.id}')}"><button class="btn p" onclick="trSay('${m.id}')">Send</button></div><p class="note hint">Messages reach the other site when the storage file syncs. Use “Copy for WhatsApp” when it is urgent.</p>`;
+  (state.ui.trSeen=state.ui.trSeen||{})[m.id]=Date.now();
+  setTimeout(()=>{ const e=document.getElementById('trChat'); if(e) e.scrollTop=e.scrollHeight; },20);
+  return TR_CSS+`<div class="trgrid">${panel(esc(m.no)+' · '+esc(m.item),L)}${panel('Chat on '+esc(m.no),C)}</div>`; };
+function trShortCalc(q){ const v=id=>num((document.getElementById(id)||{}).value), e=document.getElementById('trSh'); if(e) e.value=fmtN(Math.max(0,q-v('trG')-v('trR')-v('trS'))); }
+
+/* ---------- lists: open card from TR no., chat count, late flag ---------- */
+{ const _r=mvRows; mvRows=function(c,L,mode){ return _r(c,L,mode).map((h,i)=>{ const m=L[i]; if(!m) return h; const u=trUnread(c,m), n=(c.msgs||[]).filter(x=>!x.del&&x.mv===m.id).length, lt=trLate(m);
+  return h.replace(`<b>${esc(m.no)}</b>`,`<a href="#" onclick="trOpen('${m.id}');return false"><b>${esc(m.no)}</b></a>${n?` <small class="${u?'neg':'muted'}">💬${n}${u?' new':''}</small>`:''}${lt?`<br>${PILL('bd',lt)}`:''}${trShortOpen(m)?`<br>${PILL('bd','short open')}`:''}${m.status==='Received'&&num(m.repair)+num(m.scrap)>0&&!m.dmgBy?`<br>${PILL('wn','decide damage')}`:''}`); }); }; }
+{ const _p=PAGES.xfer; PAGES.xfer=function(){ let h=_p.apply(this,arguments); const c=CO.get(), T=LIVE(c).m.filter(m=>(m.from===PRJ.cur&&m.status==='Planned')||(m.to===PRJ.cur&&m.status==='Dispatched'));
+  if(!T.length) return h; const card=m=>{ const send=m.from===PRJ.cur; return `<div class="trtask" style="border:2px solid ${send?'#0d6e74':'#d08a1b'};border-radius:10px;padding:10px 14px;background:#fff;margin-bottom:8px"><b>${send?'🔁 Send':'📦 Receive'} ${fmtN(m.qty)} ${esc(m.unit)} ${esc(m.item)} ${send?'to':'from'} ${esc(locNm(c,send?m.to:m.from))}</b> ${m.needBy?PILL(trLate(m)?'bd':'wn','by '+fmtD(m.needBy)):''} ${trUnread(c,m)?PILL('bd','💬 new message'):''}<div class="muted" style="margin:4px 0 8px">${esc(m.no)}${m.vehicle?' · truck '+esc(m.vehicle):''}</div><button class="btn sm p" onclick="trOpen('${m.id}')">${send?'Open & dispatch':'Open & receive'}</button></div>`; };
+  return TR_CSS+panel('Your tasks · '+T.length,T.map(card).join(''))+h; }; }
+{ const _b=sideBadges; sideBadges=function(){ const b=_b(); try{ const c=CO.get(), M=LIVE(c).m; const n=M.filter(m=>(m.from===PRJ.cur&&m.status==='Planned')||(m.to===PRJ.cur&&m.status==='Dispatched')).length+M.filter(m=>trMine(c,m)&&trUnread(c,m)).length;
+  if(n){ b.xfer=[n,'bd']; b.siTr=[n,'bd']; } const d=M.filter(m=>trLate(m)||trShortOpen(m)||(m.status==='Received'&&num(m.repair)+num(m.scrap)>0&&!m.dmgBy)).length; if(d) b.coTr=[d,'bd']; }catch(e){} return b; }; }
+/* receive from the old inline row: remainder becomes short instead of an error */
+{ mvReceive=function(id){ const c=CO.get(), m=c.moves.find(x=>x.id===id); if(!m||m.status!=='Dispatched') return; const g=num(v$('g_'+id)), r=num(v$('r_'+id)), s=num(v$('s_'+id)), sh=num(m.qty)-g-r-s;
+  if(sh<-1e-6){ toast('Good + repair + scrap is more than '+fmtN(m.qty)+'.'); return; }
+  Object.assign(m,{good:g,repair:r,scrap:s,short:Math.max(0,sh),recDate:v$('rd_'+id)||todayStr(),recBy:trMe(c),status:'Received'}); const rq=c.reqs.find(x=>x.id===m.reqId); if(rq) rq.status='Closed'; coSave(c); toast(m.no+' received.'); }; }
+/* transport cost of a transfer goes to the bearer site's system cost (transport bucket) */
+{ const _t=trList; trList=function(){ const L=_t(); try{ const c=CO.get(); LIVE(c).m.filter(m=>num(m.trCost)>0&&m.dispDate&&trTo(m)===PRJ.cur).forEach(m=>{ const sys=(state.systems.find(s=>s.ownership==='Owned')||state.systems[0]||{}).id; L.push({id:'tr_'+m.id,date:m.dispDate,systemId:sys||'',areaId:'',amount:num(m.trCost),dir:'Transfer',ref:m.no}); }); }catch(e){} return L; }; }
+T2_NAMES.trCard='Transfer'; T2_ALIAS.trCard='xfer';
+{ const _p=PAGES.coTr; PAGES.coTr=function(){ const h=_p.apply(this,arguments), c=CO.get(), D=LIVE(c).m.filter(m=>trShortOpen(m)||(m.status==='Received'&&num(m.repair)+num(m.scrap)>0&&!m.dmgBy)||trLate(m));
+  if(!D.length) return h; const p=panel('Needs your decision · '+D.length,simpleTable(MV_H,mvRows(c,D,'co'))); const i=h.indexOf('<div class="chips">'); return i<0?p+h:h.slice(0,i)+p+h.slice(i); }; }
+
+/* ================= trk38 · Excel-like quick sum: select numbers in any table → Sum · Average · Count at the bottom ================= */
+(()=>{ const bar=document.createElement('div'); bar.id='qsum'; bar.style.cssText='position:fixed;right:22px;bottom:78px;z-index:60;display:none;background:#1f2a37;color:#fff;border-radius:10px;padding:7px 14px;font:600 13px/1.3 inherit;box-shadow:0 4px 14px #0003;white-space:nowrap';
+  document.body.appendChild(bar);
+  const val=t=>{ t=String(t||'').replace(/ /g,' ').trim(); if(!t||/^\d{1,2}[-/]\d{1,2}[-/]\d{2,4}$/.test(t)) return null; const neg=/^\(.*\)$/.test(t)||/^[-−–]/.test(t.replace(/^[+\s]*/,'')); const m=t.replace(/[,\s]/g,'').match(/\d+(\.\d+)?/); if(!m) return null;
+    if(/[a-z]{3,}/i.test(t.replace(/sqm|nos|rmt|kg|mt|days?|d\b|rs/gi,''))) return null; const v=parseFloat(m[0]); return neg?-v:v; };
+  let tm=0; document.addEventListener('selectionchange',()=>{ clearTimeout(tm); tm=setTimeout(()=>{ let s; try{ s=window.getSelection(); }catch(e){ return; }
+    if(!s||s.isCollapsed||!s.rangeCount){ bar.style.display='none'; return; }
+    const root=s.getRangeAt(0).commonAncestorContainer, host=(root.nodeType===1?root:root.parentElement)||document.body, tb=host.closest('table')||host;
+    const rg=s.getRangeAt(0), cOf=n=>((n&&n.nodeType===1?n:n&&n.parentElement)||document.body).closest('td,th'), A=cOf(rg.startContainer), Z=cOf(rg.endContainer);
+    let cells=[...tb.querySelectorAll('td')].filter(td=>{ try{ return s.containsNode(td,true); }catch(e){ return false; } });
+    if(A&&Z&&A.closest('table')===Z.closest('table')&&A!==Z){ const c0=Math.min(A.cellIndex,Z.cellIndex), c1=Math.max(A.cellIndex,Z.cellIndex); cells=cells.filter(td=>td.cellIndex>=c0&&td.cellIndex<=c1); }
+    const nums=[]; let rs=false; cells.forEach(td=>{ if(td.querySelector('input,select,button')) return; const tx=td.innerText; const v=val(tx.split('\n')[0]); if(v!=null){ nums.push(v); if(/₹/.test(tx)) rs=true; } });
+    if(nums.length<2){ bar.style.display='none'; return; }
+    const sum=nums.reduce((a,b)=>a+b,0), f=v=>rs?'₹ '+fmtN(v,0):fmtN(v,Math.abs(v)<100&&v%1?2:(v%1?1:0));
+    bar.innerHTML=`Sum <b style="color:#ffd76a">${f(sum)}</b> &nbsp;·&nbsp; Average ${f(sum/nums.length)} &nbsp;·&nbsp; Count ${nums.length}`; bar.style.display='block'; },120); });
+})();
+
+/* ================= trk39 · Store cleanup: Store Stock without issue/contractor tables · Consumables issued & left · Contractor Register in detail · Physical Verification for every register ================= */
+
+/* ---------- 1. Store Stock: stock only (issue entries live on Issue & Return, contractors on Contractor Register) ---------- */
+PAGES.store=()=>{ const k=skCur(); window.SK_SIMPLE=1; let t; try{ t=skStockTable(k); } finally{ window.SK_SIMPLE=0; } return sgTabs('store')+skChips()+t+`<p class="note hint">Issue and return entries: <a href="#" onclick="go('tkIssue');return false">Issue &amp; Return</a> · contractors: <a href="#" onclick="go('contractors');return false">Contractor Register</a> · stock counts: <a href="#" onclick="go('storeChk');return false">Physical Verification</a></p>`; };
+
+/* ---------- 2. Consumables: how much arrived, issued, left ---------- */
+function consLeftPanel(){ const m=state.ui.month||thisMonth(), CI=state.consItems;
+  const R=CI.map(c=>{ const A=arrived('cons',c.id).tot+num(physAdj('cons',c.id).start), iM=consQty(c.id,'Issued',m), iA=consQty(c.id,'Issued'), left=consStock(c.id), mn=num(c.minStock); return {c,A,iM,iA,left,mn,low:mn>0&&left<mn,neg:left<-1e-9}; });
+  const low=R.filter(r=>r.low||r.neg), val=state.consTx.filter(t=>t.type==='Issued'&&monthOf(t.date)===m).reduce((a,t)=>a+consCostTx(t),0);
+  const k=`<div class="kpis">${kpi('Consumable items',CI.length)}${kpi('Issued · '+monthLabel(m),money(val),'value')}${kpi('Low / nil in store',low.length,low.slice(0,3).map(r=>esc(r.c.item)).join(' · ')||'all above minimum',low.length?'bad':'good')}</div>`;
+  const rows=R.map(r=>{ const pc=r.A>0?Math.max(0,Math.min(100,r.left/r.A*100)):0, U=esc(r.c.unit||'');
+    return `<tr><td class="v"><b>${esc(r.c.item)}</b> <small class="muted">${U}</small></td><td class="calc r">${r.A?fmtN(r.A):'—'}</td><td class="calc r">${r.iM?fmtN(r.iM):'—'}</td><td class="calc r">${r.iA?fmtN(r.iA):'—'}</td>
+      <td class="calc r"><b class="${r.low||r.neg?'neg':''}">${fmtN(r.left)}</b><div class="lbar"><i style="width:${pc}%;background:${r.low||r.neg?'#c0392b':'#1f7a4d'}"></i></div></td><td class="calc r">${r.mn?fmtN(r.mn):'—'}</td>
+      <td class="v">${r.neg?PILL('bd','Issued > stock'):r.low?PILL('bd','Low'):PILL('ok','OK')} <button class="btn sm" title="Add what arrived" onclick="arrDlg('cons','${r.c.id}')">＋</button></td></tr>`; });
+  return k+panel('Consumables – issued and left',`<div class="acts" style="margin:0 0 8px"><button class="btn p" onclick="arrDlg('cons')">＋ Consumable arrived in store</button></div>`+simpleTable([['Item'],['Got till now',1],['Issued · '+monthLabel(m),1],['Issued till now',1],['Left in store',1],['Min',1],['Status']],rows),'got = starting stock + arrived · left = got − issued ± transfers and counts');
+}
+{ const o=PAGES.consumables; PAGES.consumables=function(){ const s=skStockTable; skStockTable=function(k){ return k==='cons'?consLeftPanel():s.apply(this,arguments); }; try{ return o.apply(this,arguments); } finally { skStockTable=s; } }; }
+
+/* ---------- 3. Contractor Register ---------- */
+function crDates(c){ const D=[]; ['storeTx','consTx','machineTx','labour'].forEach(a=>(state[a]||[]).forEach(t=>{ if(t.contractorId===c.id&&t.date) D.push(t.date); })); D.sort(); return {first:D[0]||'',last:D[D.length-1]||''}; }
+function crLines(c){ const L=[];
+  state.storeItems.filter(i=>i.kind!=='Consumable').forEach(i=>{ const b=storeBal(i.id,c.id); if(!b.issued&&!b.retGood&&!b.retDam&&!b.missing) return; L.push({reg:'Material',key:'mat|'+i.id,item:i.item,unit:i.unit||'',iss:b.issued,good:b.retGood,dmg:b.retDam,mis:b.missing,bal:b.withCon,rate:num(i.rate)}); });
+  state.items.forEach(i=>{ if(!state.storeTx.some(t=>t.itemId===i.id&&t.contractorId===c.id)) return; const b=storeBal(i.id,c.id); L.push({reg:'Rental',key:'rent|'+i.id,item:i.item+' · '+sysName(i.systemId),unit:'nos',iss:b.issued,good:b.retGood,dmg:b.retDam,mis:b.missing,bal:b.withCon,rate:num(i.lossRate)||num(i.storeRate)}); });
+  state.machines.forEach(m=>{ const tx=state.machineTx.filter(t=>t.machineId===m.id&&t.contractorId===c.id); if(!tx.length) return; const S=k=>tx.filter(t=>t.type===k).reduce((a,t)=>a+num(t.qty),0);
+    const iss=S('Issued to vendor')+S('Available on takeover – with vendor'), ret=S('Returned from vendor'), dmg=S('Damaged'); L.push({reg:'Machinery',key:'mach|'+m.id,item:m.name,unit:'nos',iss,good:ret,dmg,mis:0,bal:iss-ret-dmg,rate:num(m.unitValue)}); });
+  state.consItems.forEach(ci=>{ const q=state.consTx.filter(t=>t.itemId===ci.id&&t.contractorId===c.id&&t.type==='Issued').reduce((a,t)=>a+num(t.qty),0); if(!q) return; L.push({reg:'Consumables',key:'cons|'+ci.id,item:ci.item,unit:ci.unit||'',iss:q,good:0,dmg:0,mis:0,bal:0,rate:num(ci.unitCost),used:1}); });
+  L.forEach(x=>{ x.dq=x.used?x.iss:x.dmg+x.mis; x.amt=x.dq*x.rate; x.deb=(c.debit||{})[x.key]||''; }); return L; }
+function crDeb(cid,key,v){ const c=state.contractors.find(x=>x.id===cid); if(!c) return; c.debit=Object.assign({},c.debit||{}); if(v) c.debit[key]=v; else delete c.debit[key]; c._u=nowMs(); save(); }
+function crSum(c){ const L=crLines(c); return {L,hold:L.filter(x=>x.bal>1e-9).length,debit:L.filter(x=>x.deb==='y').reduce((a,x)=>a+x.amt,0),open:L.filter(x=>x.dq>1e-9&&!x.deb&&!x.used).length}; }
+PAGES.contractors=()=>{ const C=state.contractors, D=new Map(C.map(c=>[c.id,crDates(c)])), S=new Map(C.map(c=>[c.id,crSum(c)]));
+  const working=C.filter(c=>!c.leftOn), hold=C.filter(c=>S.get(c.id).hold), deb=C.reduce((a,c)=>a+S.get(c.id).debit,0), lefth=C.filter(c=>c.leftOn&&S.get(c.id).hold);
+  let h=sgTabs('contractors')+`<div class="kpis">${kpi('Contractors',C.length,working.length+' working · '+(C.length-working.length)+' left')}${kpi('Holding material',hold.length,'contractors with items not returned',hold.length?'warn':'good')}${kpi('Left but still holding',lefth.length,lefth.map(c=>esc(c.name)).join(' · ')||'none',lefth.length?'bad':'good')}${kpi('To debit',money(deb),'marked “Debit”',deb?'warn':'good')}</div>`;
+  h+=panel('All contractors – have and had',table('contractors',[{key:'name',label:'Contractor',w:170},{key:'phone',label:'Phone',w:110},{key:'work',label:'Work / trade',w:130},
+    {key:'start',label:'Started',type:'date'},{key:'leftOn',label:'Left on',type:'date'},
+    {label:'Status',calc:c=>c.leftOn?PILL('na','Left'):PILL('ok','Working')},
+    {label:'First · last entry',calc:c=>{ const d=D.get(c.id); return d.first?`<small>${fmtD(d.first)} · ${fmtD(d.last)}</small>`:'<small class="muted">no entries</small>'; }},
+    {label:'Holding',r:1,calc:c=>{ const x=S.get(c.id).hold; return x?`<b class="${c.leftOn?'neg':''}">${x} item${x>1?'s':''}</b>`:'—'; }},
+    {label:'To debit',r:1,calc:c=>{ const s=S.get(c.id); return (s.debit?money(s.debit):'—')+(s.open?` <small class="muted">${s.open} to decide</small>`:''); }},
+    {label:'',calc:c=>`<button class="btn sm ${state.ui.conSel===c.id?'p':''}" onclick="setUI('conSel','${c.id}')">Open ›</button>`}],{noSum:1}),'Started / Left on: type the dates · empty Left on = still working');
+  const c=C.find(x=>x.id===state.ui.conSel)||C[0]; if(!c) return h;
+  const s=S.get(c.id), d=D.get(c.id), lab=(state.labour||[]).filter(t=>t.contractorId===c.id), md=lab.reduce((a,t)=>a+num(t.carpenters)+num(t.helpers),0);
+  const sel=x=>x.dq>1e-9?`<select class="coi" onchange="crDeb('${c.id}','${x.key}',this.value)"><option value="" ${!x.deb?'selected':''}>— decide —</option><option value="y" ${x.deb==='y'?'selected':''}>Debit</option><option value="n" ${x.deb==='n'?'selected':''}>Not debit</option></select>`:'—';
+  const regs=['Material','Rental','Machinery','Consumables'];
+  let body=`<div class="trkv" style="display:grid;grid-template-columns:150px 1fr;gap:4px 14px;margin-bottom:10px"><span class="muted">Work</span><span>${esc(c.work||'—')}</span><span class="muted">Working</span><span>${c.start?fmtD(c.start):(d.first?fmtD(d.first)+' <small class="muted">(first entry)</small>':'—')} → ${c.leftOn?`<b>${fmtD(c.leftOn)}</b> (left)`:'<b>still working</b>'}</span><span class="muted">Labour</span><span>${md?fmtN(md)+' man-days on '+lab.length+' day'+(lab.length>1?'s':''):'—'}</span></div>`;
+  if(c.leftOn&&s.hold) body+=`<p>${PILL('bd','Left with '+s.hold+' item'+(s.hold>1?'s':'')+' not returned')} – recover or debit before final bill.</p>`;
+  regs.forEach(r=>{ const L=s.L.filter(x=>x.reg===r); if(!L.length) return; const cons=r==='Consumables';
+    body+=`<h4 style="margin:12px 0 4px">${r}</h4>`+simpleTable(cons?[['Item'],['Issued',1],['Unit'],['Rate',1],['Value',1],['Debit?'],['Debit ₹',1]]:[['Item'],['Issued',1],['Returned good',1],['Returned damaged',1],['Missing',1],['Balance (holding)',1],['Damage + missing',1],['Rate',1],['Debit?'],['Debit ₹',1]],
+      L.map(x=>cons?`<tr><td class="v">${esc(x.item)}</td><td class="calc r">${fmtN(x.iss)}</td><td>${esc(x.unit)}</td><td class="calc r">${x.rate?money(x.rate):'—'}</td><td class="calc r">${money(x.amt)}</td><td>${sel(x)}</td><td class="calc r">${x.deb==='y'?'<b>'+money(x.amt)+'</b>':'—'}</td></tr>`
+        :`<tr><td class="v">${esc(x.item)} <small class="muted">${esc(x.unit)}</small></td><td class="calc r">${fmtN(x.iss)}</td><td class="calc r">${fmtN(x.good)}</td><td class="calc r ${x.dmg?'neg':''}">${fmtN(x.dmg)}</td><td class="calc r ${x.mis?'neg':''}">${fmtN(x.mis)}</td><td class="calc r"><b>${fmtN(x.bal)}</b></td><td class="calc r">${x.dq?fmtN(x.dq):'—'}</td><td class="calc r">${x.rate?money(x.rate):'<small class="muted">no rate</small>'}</td><td>${sel(x)}</td><td class="calc r">${x.deb==='y'?'<b>'+money(x.amt)+'</b>':x.deb==='n'?'<small class="muted">not debited</small>':'—'}</td></tr>`)); });
+  if(!s.L.length) body+=`<p class="muted">No issue or return entries for this contractor yet.</p>`;
+  else body+=`<p style="margin-top:10px"><b>Total to debit: ${money(s.debit)}</b>${s.open?` · <span class="neg">${s.open} line${s.open>1?'s':''} still to decide</span>`:''}</p>`;
+  /* history */
+  const HX=[]; const nm=(a,t)=>a==='storeTx'?((storeObj(t.itemId)||itemObj(t.itemId)||{}).item||''):a==='consTx'?((consObj(t.itemId)||{}).item||''):((machObj(t.machineId)||{}).name||'');
+  ['storeTx','consTx','machineTx'].forEach(a=>state[a].forEach(t=>{ if(t.contractorId===c.id) HX.push([t.date||'',t.type,nm(a,t),num(t.qty),t.doc||'']); }));
+  HX.sort((a,b)=>b[0].localeCompare(a[0]));
+  if(HX.length) body+=`<details style="margin-top:10px"><summary><b>All entries (${HX.length})</b> – date-wise</summary>`+simpleTable([['Date'],['Movement'],['Item'],['Qty',1],['Slip']],HX.map(x=>`<tr><td>${fmtD(x[0])}</td><td>${esc(x[1])}</td><td>${esc(x[2])}</td><td class="calc r">${fmtN(x[3])}</td><td>${esc(x[4])}</td></tr>`))+`</details>`;
+  h+=panel(esc(c.name)+' · in detail',body,c.leftOn?'left '+fmtD(c.leftOn):'working');
+  return h; };
+
+/* ---------- 4. Physical Verification: every register in one simple sheet ---------- */
+const VC_K={mat:'Material',cons:'Consumables',own:'Company asset',mach:'Machinery',rent:'Rental'};
+function vcList(kind,id){ return (state.vcounts||[]).filter(x=>x.kind===kind&&x.itemId===id).sort((a,b)=>(a.date||'').localeCompare(b.date||'')); }
+function vcSet(kind,id,v,book){ if(!Array.isArray(state.vcounts)) state.vcounts=[]; const t=todayStr(); let r=state.vcounts.find(x=>x.kind===kind&&x.itemId===id&&x.date===t);
+  if(String(v).trim()===''){ if(r){ state.vcounts=state.vcounts.filter(x=>x!==r); tomb(r.id); save(); } return; }
+  if(!r){ r={id:uid(),kind,itemId:id,date:t}; state.vcounts.push(r); } Object.assign(r,{qty:num(v),book:num(book),by:state.meta.user||'',_u:nowMs()}); save(); toast('Count saved'); }
+function vcRows(k){ const R=[], today=todayStr();
+  if(['mat','cons','own'].includes(k)){ const S=SK[k]; S.items().forEach(i=>{ const L=physList(pkind(k),i.id), last=L[L.length-1], t=physToday(k,i.id); R.push({k,id:i.id,name:S.name(i),unit:S.unit(i),book:S.bal(i).st,lastD:last?last.t.date:'',lastDiff:last&&!last.start?last.d:null,today:t?num(t.qty):'',inp:`physSet('${k}','${i.id}',this.value)`}); }); }
+  if(k==='mach') state.machines.forEach(m=>{ const b=machBal(m.id), L=vcList('mach',m.id), last=L[L.length-1], td=L.find(x=>x.date===today); R.push({k,id:m.id,name:m.name,unit:'nos',book:b.total,bookNote:'store + vendors + repair',lastD:last?last.date:'',lastDiff:last?num(last.qty)-num(last.book):null,today:td?num(td.qty):'',inp:`vcSet('mach','${m.id}',this.value,${b.total})`}); });
+  if(k==='rent') state.items.forEach(i=>{ const bal=itemBalOn(i.id,null,today); if(Math.abs(bal)<1e-9&&!vcList('rent',i.id).length) return; const L=vcList('rent',i.id), last=L[L.length-1], td=L.find(x=>x.date===today);
+    R.push({k,id:i.id,name:i.item,unit:'nos',sys:sysName(i.systemId),book:bal,lastD:last?last.date:'',lastDiff:last?num(last.qty)-num(last.book):null,today:td?num(td.qty):'',inp:`vcSet('rent','${i.id}',this.value,${bal})`}); });
+  return R; }
+{ const _o=PAGES.storeChk; PAGES.storeChk=function(){ const v=VC_K[state.ui.vcK]?state.ui.vcK:'all', today=todayStr(), q=(state.ui.vcQ||'').toLowerCase();
+  const ALL={}; Object.keys(VC_K).forEach(k=>ALL[k]=vcRows(k)); const flat=Object.values(ALL).flat(), due=x=>!x.lastD||dayDiff(x.lastD,today)>30;
+  const R=(v==='all'?flat:ALL[v]).filter(x=>!q||x.name.toLowerCase().includes(q));
+  let h=sgTabs('storeChk')+`<div class="chips systabs"><label>Register</label><button class="btn sm ${v==='all'?'p':''}" onclick="setUI('vcK','all')">All <small>(${flat.length})</small></button>${Object.entries(VC_K).map(([k,l])=>`<button class="btn sm ${v===k?'p':''}" onclick="setUI('vcK','${k}')">${l} <small>(${ALL[k].length})</small></button>`).join('')}</div>`;
+  const nd=flat.filter(due).length, sh=flat.filter(x=>x.lastDiff!=null&&x.lastDiff<-1e-9), ct=flat.filter(x=>x.today!=='').length;
+  h+=`<div class="kpis">${kpi('Items to verify',flat.length,'all registers')}${kpi('Counted today',ct+' / '+flat.length,'',ct?'good':'')}${kpi('Count due',nd,'never counted or over 30 days',nd?'warn':'good')}${kpi('Short at last count',sh.length,sh.slice(0,3).map(x=>esc(x.name)+' '+fmtN(x.lastDiff)).join(' · ')||'all counts match',sh.length?'bad':'good')}</div>`;
+  const rows=R.map(x=>{ const t=x.today, d=t===''?null:num(t)-x.book;
+    return `<tr><td><small class="muted">${VC_K[x.k]}</small></td><td class="v"><b>${esc(x.name)}</b>${x.sys?` <small class="muted">${esc(x.sys)}</small>`:''}</td><td>${esc(x.unit)}</td><td class="calc r"><b>${fmtN(x.book,2)}</b>${x.bookNote?`<br><small class="muted">${x.bookNote}</small>`:''}</td>
+      <td class="calc r">${x.lastD?fmtD(x.lastD)+(x.lastDiff!=null&&Math.abs(x.lastDiff)>1e-9?` <small class="${x.lastDiff<0?'neg':''}">${x.lastDiff>0?'+':''}${fmtN(x.lastDiff,2)}</small>`:''):'<span class="muted">never</span>'}</td>
+      <td><input type="number" step="any" inputmode="decimal" class="c r cnt" style="width:100px" value="${t}" placeholder="count" onfocus="this.select()" onkeydown="if(event.key==='Enter'){event.preventDefault();const L=[...document.querySelectorAll('input.cnt')];const n=L[L.indexOf(this)+1];this.blur();if(n)setTimeout(()=>n.focus(),60);}" onchange="${x.inp}"></td>
+      <td class="calc r">${d==null?'—':Math.abs(d)<1e-9?PILL('ok','✓ matches'):`<b class="${d<0?'neg':''}">${d>0?'+':''}${fmtN(d,2)} ${d<0?'short':'excess'}</b>`}</td>
+      <td>${t!==''?PILL('ok','Counted today'):due(x)?PILL('wn',x.lastD?'Due ('+dayDiff(x.lastD,today)+' d)':'Never counted'):PILL('na','Counted '+dayDiff(x.lastD,today)+' d ago')}</td></tr>`; });
+  h+=panel('Count sheet – '+(v==='all'?'all registers':VC_K[v])+' · '+fmtD(today),`<div class="chips" style="margin-bottom:8px"><input class="coi" style="width:260px" placeholder="🔍 Find item" value="${esc(state.ui.vcQ||'')}" onchange="setUI('vcQ',this.value)"></div>`+simpleTable([['Register'],['Item'],['Unit'],['As per app',1],['Last count',1],['Count today'],['Difference',1],['Status']],rows),'type what you count · Enter = next item');
+  h+=`<p class="note hint">Material, consumables and company asset: the count becomes the stock from today (difference is booked as short / excess). Machinery and rental: the count is checked against the app's balance and kept as a record – it does not change the challan balance; take rental differences to <a href="#" onclick="go('recon');return false">Reconciliation</a>.</p>`;
+  if(['mat','cons','own'].includes(v)){ const keep=state.ui.stKind; state.ui.stKind=v; let o=''; try{ o=_o.apply(this,arguments); }finally{ state.ui.stKind=keep; } const i=o.indexOf('Physical stock counts'); if(i>0){ const j=o.lastIndexOf('<div class="chips"><label>Month',i); if(j>0) h+=o.slice(j); } }
+  return h; }; }
+(()=>{ const s=document.createElement('style'); s.textContent='.lbar{height:4px;background:#ece6df;border-radius:3px;margin-top:3px;overflow:hidden;min-width:60px}.lbar i{display:block;height:100%}'; document.head.appendChild(s); })();
+
+/* ================= trk40 · Contractor Register as folders (Contractors › name › register) · Stock & Registers without Summary ================= */
+function crSet(cid,f,v){ const c=state.contractors.find(x=>x.id===cid); if(!c) return; c[f]=v; c._u=nowMs(); save(); }
+function crAdd(){ const e=document.getElementById('crNew'), n=e&&e.value.trim(); if(!n){ toast('Type the contractor name'); return; } const c={id:uid(),_u:nowMs(),name:n,phone:'',work:'',start:todayStr()}; state.contractors.push(c); state.ui.conSel=c.id; state.ui.conSub=''; save(); }
+function crGo(c,s){ state.ui.conSel=c||''; state.ui.conSub=s||''; render(); }
+const CR_CSS=`<style>.crp{font-size:18px;font-weight:600;margin:4px 0 12px}.crp a{color:var(--accent,#0d6e74);cursor:pointer}.crp span{color:#b5aca3;margin:0 7px}
+.cri{display:flex;align-items:center;gap:12px;border:1px solid #e3dcd4;background:#fff;border-radius:10px;padding:11px 14px;margin-bottom:8px;cursor:pointer}.cri:hover{border-color:#0d6e74}
+.cri .ic{font-size:20px;width:26px;text-align:center}.cri b{font-size:15px;min-width:200px}.cri .m{color:#6b625b;font-size:13px;flex:1}.cri .q{font-weight:700;text-align:right;min-width:120px}.cri .go{color:#0d6e74;font-size:22px;font-weight:700}
+.cri.left{background:#faf7f3}.crf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:6px}.crf label{font-size:12px;color:#6b625b}.crf input{width:100%;box-sizing:border-box}
+.cradd{display:flex;gap:8px;margin-top:10px}.cradd input{width:280px}</style>`;
+{ const _old=PAGES.contractors; PAGES.contractors=function(){ const C=state.contractors, c=C.find(x=>x.id===state.ui.conSel), sub=state.ui.conSub||'';
+  const top=sgTabs('contractors')+CR_CSS, path=(...p)=>`<div class="crp">${p.join('<span>›</span>')}</div>`;
+  const row=(ic,name,meta,q,on,cls='')=>`<div class="cri ${cls}" onclick="${on}"><span class="ic">${ic}</span><b>${name}</b><span class="m">${meta}</span><span class="q">${q}</span><span class="go">›</span></div>`;
+  /* level 0: all contractors */
+  if(!c){ const S=new Map(C.map(x=>[x.id,crSum(x)])), work=C.filter(x=>!x.leftOn), lh=C.filter(x=>x.leftOn&&S.get(x.id).hold), deb=C.reduce((a,x)=>a+S.get(x.id).debit,0);
+    let h=top+`<div class="kpis">${kpi('Contractors',C.length,work.length+' working · '+(C.length-work.length)+' left')}${kpi('Left but still holding',lh.length,lh.map(x=>esc(x.name)).join(' · ')||'none',lh.length?'bad':'good')}${kpi('To debit',money(deb),'marked “Debit”',deb?'warn':'good')}</div>`;
+    const L=[...C].sort((a,b)=>(!!a.leftOn-!!b.leftOn)||String(a.name).localeCompare(b.name)).map(x=>{ const s=S.get(x.id), d=crDates(x);
+      return row(x.leftOn?'📁':'📂',esc(x.name),[esc(x.work||''),x.leftOn?'left '+fmtD(x.leftOn):'working since '+fmtD(x.start||d.first||'')].filter(Boolean).join(' · '),
+        (s.hold?`<span class="${x.leftOn?'neg':''}">${s.hold} holding</span>`:'')+(s.debit?`<br><small>debit ${money(s.debit)}</small>`:''),`crGo('${x.id}')`,x.leftOn?'left':''); }).join('');
+    return h+panel('All contractors',(L||'<p class="muted">No contractors yet.</p>')+`<div class="cradd"><input id="crNew" class="coi" placeholder="New contractor name" onkeydown="if(event.key==='Enter')crAdd()"><button class="btn p" onclick="crAdd()">＋ Add contractor</button></div>`); }
+  const s=crSum(c), d=crDates(c), lab=(state.labour||[]).filter(t=>t.contractorId===c.id), md=lab.reduce((a,t)=>a+num(t.carpenters)+num(t.helpers),0);
+  const P0=`<a onclick="crGo('')">Contractors</a>`, P1=`<a onclick="crGo('${c.id}')">${esc(c.name)}</a>`;
+  const REG=[['Material','🧱'],['Rental','🏗'],['Machinery','🔧'],['Consumables','🛢']];
+  /* level 1: one contractor */
+  if(!sub){ let b=path(P0,esc(c.name));
+    b+=`<div class="crf"><div><label>Phone</label><input class="coi" value="${esc(c.phone||'')}" onchange="crSet('${c.id}','phone',this.value)"></div><div><label>Work / trade</label><input class="coi" value="${esc(c.work||'')}" onchange="crSet('${c.id}','work',this.value)"></div><div><label>Started</label><input type="date" class="coi" value="${esc(c.start||'')}" onchange="crSet('${c.id}','start',this.value)"></div><div><label>Left on <small>(empty = working)</small></label><input type="date" class="coi" value="${esc(c.leftOn||'')}" onchange="crSet('${c.id}','leftOn',this.value)"></div></div>`;
+    if(c.leftOn&&s.hold) b+=`<p>${PILL('bd','Left with '+s.hold+' item'+(s.hold>1?'s':'')+' not returned')} – recover or debit before final bill.</p>`;
+    b+=`<div style="margin-top:12px">`+REG.map(([r,ic])=>{ const L=s.L.filter(x=>x.reg===r); if(!L.length) return ''; const hold=L.filter(x=>x.bal>1e-9).length, dq=L.filter(x=>x.dq>1e-9&&!x.used).length, deb=L.filter(x=>x.deb==='y').reduce((a,x)=>a+x.amt,0), und=L.filter(x=>x.dq>1e-9&&!x.deb&&!x.used).length;
+      return row(ic,r,r==='Consumables'?L.length+' item'+(L.length>1?'s':'')+' issued · '+money(L.reduce((a,x)=>a+x.amt,0)):L.length+' item'+(L.length>1?'s':'')+(hold?' · '+hold+' still holding':' · all returned')+(dq?' · damage / missing on '+dq:''),(deb?'debit '+money(deb):'')+(und?`<br><small class="neg">${und} to decide</small>`:''),`crGo('${c.id}','${r}')`); }).join('')
+      +row('🗂','All entries',d.first?fmtD(d.first)+' → '+fmtD(d.last):'no entries','',`crGo('${c.id}','Entries')`)+`</div>`;
+    b+=`<p style="margin-top:10px"><b>Total to debit: ${money(s.debit)}</b>${s.open?` · <span class="neg">${s.open} line${s.open>1?'s':''} still to decide</span>`:''}</p>`;
+    return top+panel(esc(c.name),b,c.leftOn?'left '+fmtD(c.leftOn):'working'); }
+  /* level 2: one register of the contractor */
+  let b=path(P0,P1,sub);
+  if(sub==='Labour'){ b+=lab.length?simpleTable([['Date'],['Carpenters',1],['Helpers',1],['Man-days',1],['Area'],['System']],[...lab].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(t=>`<tr><td>${fmtD(t.date)}</td><td class="calc r">${fmtN(t.carpenters)}</td><td class="calc r">${fmtN(t.helpers)}</td><td class="calc r"><b>${fmtN(num(t.carpenters)+num(t.helpers))}</b></td><td>${esc(areaName?areaName(t.areaId):'')}</td><td>${esc(sysName(t.systemId)||'')}</td></tr>`)):'<p class="muted">No labour entries.</p>'; }
+  else if(sub==='Entries'){ const nm=(a,t)=>a==='storeTx'?((storeObj(t.itemId)||itemObj(t.itemId)||{}).item||''):a==='consTx'?((consObj(t.itemId)||{}).item||''):((machObj(t.machineId)||{}).name||''); const HX=[];
+    ['storeTx','consTx','machineTx'].forEach(a=>state[a].forEach(t=>{ if(t.contractorId===c.id) HX.push([t.date||'',t.type,nm(a,t),num(t.qty),t.doc||'']); })); HX.sort((a,b)=>b[0].localeCompare(a[0]));
+    b+=HX.length?simpleTable([['Date'],['Movement'],['Item'],['Qty',1],['Slip']],HX.map(x=>`<tr><td>${fmtD(x[0])}</td><td>${esc(x[1])}</td><td>${esc(x[2])}</td><td class="calc r">${fmtN(x[3])}</td><td>${esc(x[4])}</td></tr>`)):'<p class="muted">No entries.</p>'; }
+  else { const L=s.L.filter(x=>x.reg===sub), cons=sub==='Consumables';
+    const sel=x=>x.dq>1e-9?`<select class="coi" onchange="crDeb('${c.id}','${x.key}',this.value)"><option value="" ${!x.deb?'selected':''}>— decide —</option><option value="y" ${x.deb==='y'?'selected':''}>Debit</option><option value="n" ${x.deb==='n'?'selected':''}>Not debit</option></select>`:'—';
+    b+=simpleTable(cons?[['Item'],['Issued',1],['Unit'],['Rate',1],['Value',1],['Debit?'],['Debit ₹',1]]:[['Item'],['Issued',1],['Returned good',1],['Returned damaged',1],['Missing',1],['Balance (holding)',1],['Rate',1],['Debit?'],['Debit ₹',1]],
+      L.map(x=>cons?`<tr><td class="v">${esc(x.item)}</td><td class="calc r">${fmtN(x.iss)}</td><td>${esc(x.unit)}</td><td class="calc r">${x.rate?money(x.rate):'—'}</td><td class="calc r">${money(x.amt)}</td><td>${sel(x)}</td><td class="calc r">${x.deb==='y'?'<b>'+money(x.amt)+'</b>':'—'}</td></tr>`
+        :`<tr><td class="v">${esc(x.item)} <small class="muted">${esc(x.unit)}</small></td><td class="calc r">${fmtN(x.iss)}</td><td class="calc r">${fmtN(x.good)}</td><td class="calc r ${x.dmg?'neg':''}">${fmtN(x.dmg)}</td><td class="calc r ${x.mis?'neg':''}">${fmtN(x.mis)}</td><td class="calc r"><b>${fmtN(x.bal)}</b></td><td class="calc r">${x.rate?money(x.rate):'<small class="muted">no rate</small>'}</td><td>${sel(x)}</td><td class="calc r">${x.deb==='y'?'<b>'+money(x.amt)+'</b>':x.deb==='n'?'<small class="muted">not debited</small>':'—'}</td></tr>`));
+    if(!cons) b+=`<p class="note hint">Debit = (damaged + missing) × rate. Choose Debit or Not debit for each line.</p>`; }
+  return top+panel(esc(c.name)+' · '+sub,b); }; }
+/* Stock & Registers: no Summary tab – opens Store Stock */
+
+
+/* ================= trk41 · Returnable / not-returnable items for contractors · Rental Register as folders ================= */
+
+/* ---------- 1. returnable option ----------
+   consumables: not returnable by default (shuttering oil) – tick "Returnable" for tie rods, wing nuts …
+   material:    returnable by default – untick for items that are used up                                 */
+const isRetCons=ci=>!!(ci&&ci.ret);
+const isRetMat=i=>!(i&&i.noRet);
+function retSet(kind,id,on){ const L=kind==='cons'?state.consItems:state.storeItems, x=L.find(y=>y.id===id); if(!x) return; if(kind==='cons') x.ret=!!on; else x.noRet=!on; x._u=nowMs(); save(); }
+function crRet(cid,itemId){ const e=document.getElementById('crr_'+itemId), q=num(e&&e.value); if(!q){ toast('Type the returned qty'); return; }
+  state.consTx.push({id:uid(),_u:nowMs(),date:todayStr(),type:'Returned by contractor',itemId,qty:q,contractorId:cid,systemId:'',areaId:'',doc:'',remarks:'Contractor Register'}); save(); toast('Return saved'); }
+{ const _l=crLines; crLines=function(c){ const L=_l(c);
+  L.forEach(x=>{ const [k,id]=x.key.split('|');
+    if(k==='mat'&&!isRetMat(storeObj(id))){ x.used=1; x.dq=x.iss; x.amt=x.dq*x.rate; x.bal=0; }
+    if(k==='cons'&&isRetCons(consObj(id))){ const r=state.consTx.filter(t=>t.itemId===id&&t.contractorId===c.id&&t.type==='Returned by contractor').reduce((a,t)=>a+num(t.qty),0);
+      x.used=0; x.ret=1; x.good=r; x.bal=Math.max(0,x.iss-r); x.dq=x.bal; x.amt=x.dq*x.rate; } });
+  return L; }; }
+/* consumables table: Returnable tick */
+{ const _p=consLeftPanel; consLeftPanel=function(){ let h=_p.apply(this,arguments);
+  h=h.replace(/(<th[^>]*>)Status<\/th>/,'$1Returnable?</th>$1Status</th>');
+  return h.replace(/<\/td>\s*<td class="v">(<span class="pill[^>]*>[^<]*<\/span>) <button class="btn sm" title="Add what arrived" onclick="arrDlg\('cons','([^']+)'\)">/g,(m,p,id)=>{ const c=consObj(id); return `</td><td class="c"><label class="ck" title="Contractor must return it (tie rod, wing nut …)"><input type="checkbox" ${isRetCons(c)?'checked':''} onchange="retSet('cons','${id}',this.checked)"> ${isRetCons(c)?'returns':'used up'}</label></td><td class="v">${p} <button class="btn sm" title="Add what arrived" onclick="arrDlg('cons','${id}')">`; }); }; }
+/* contractor folder · consumables page: returnable lines get returned / balance and a quick return box */
+{ const _p=PAGES.contractors; PAGES.contractors=function(){ let h=_p.apply(this,arguments); const c=state.contractors.find(x=>x.id===state.ui.conSel);
+  if(!c||state.ui.conSub!=='Consumables') return h; const L=crLines(c).filter(x=>x.reg==='Consumables'&&x.ret); if(!L.length) return h;
+  const sel=x=>x.dq>1e-9?`<select class="coi" onchange="crDeb('${c.id}','${x.key}',this.value)"><option value="" ${!x.deb?'selected':''}>— decide —</option><option value="y" ${x.deb==='y'?'selected':''}>Debit</option><option value="n" ${x.deb==='n'?'selected':''}>Not debit</option></select>`:'—';
+  const t=`<h4 style="margin:14px 0 4px">Returnable consumables</h4>`+simpleTable([['Item'],['Issued',1],['Returned',1],['Balance (holding)',1],['Return now'],['Rate',1],['Debit?'],['Debit ₹',1]],L.map(x=>{ const id=x.key.split('|')[1];
+    return `<tr><td class="v">${esc(x.item)} <small class="muted">${esc(x.unit)}</small></td><td class="calc r">${fmtN(x.iss)}</td><td class="calc r">${fmtN(x.good)}</td><td class="calc r"><b>${fmtN(x.bal)}</b></td><td><input id="crr_${id}" type="number" class="coi" style="width:80px" placeholder="qty"> <button class="btn sm" onclick="crRet('${c.id}','${id}')">Save</button></td><td class="calc r">${x.rate?money(x.rate):'—'}</td><td>${sel(x)}</td><td class="calc r">${x.deb==='y'?'<b>'+money(x.amt)+'</b>':'—'}</td></tr>`; }))
+    +`<p class="note hint">Debit on returnable items = not returned × rate.</p>`;
+  /* drop returnable rows from the used-up table */
+  L.forEach(x=>{ h=h.replace(new RegExp(`<tr><td class="v">${esc(x.item).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}</td>[\\s\\S]*?</tr>`),''); });
+  const i=h.lastIndexOf('</div></div>'); return i>0?h.slice(0,i)+t+h.slice(i):h+t; }; }
+
+function rfItem(i){ const T=state.itemTx.filter(t=>t.itemId===i.id&&t.date), R=T.filter(t=>t.type==='Received'), D=T.filter(t=>t.type==='Dispatched'); const rec=R.reduce((a,t)=>a+num(t.nos),0), dis=D.reduce((a,t)=>a+num(t.nos),0); return {T,R,D,rec,dis,on:rec-dis,boq:num(i.boq),spn:num(i.sqmPerNo)}; }
+
+/* ================= trk43 · Folder pages: every Store section opens as folders (one line each), click → the same old page ================= */
+const FD_CSS=`<style>.fdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}.fdc{display:flex;gap:12px;align-items:flex-start;border:1px solid #e3dcd4;background:#fff;border-radius:12px;padding:14px 16px;cursor:pointer}.fdc:hover{border-color:#0d6e74;box-shadow:0 2px 8px #0d6e7418}
+.fdc .ic{font-size:30px;line-height:1}.fdc b{font-size:16px;display:block;margin-bottom:4px}.fdc .l{color:#6b625b;font-size:13px;line-height:1.5}.fdc .l .neg{font-weight:700}.fdc .go{margin-left:auto;color:#0d6e74;font-size:22px;font-weight:700}</style>`;
+const fdTry=f=>{ try{ return f(); }catch(e){ return ''; } };
+function fdPage(h,cards){ return sgTabs(h)+FD_CSS+`<div class="fdg">`+cards.filter(Boolean).map(([ic,t,line,on])=>`<div class="fdc" onclick="${on}"><span class="ic">${ic}</span><div><b>${t}</b><div class="l">${line||'&nbsp;'}</div></div><span class="go">›</span></div>`).join('')+`</div>`; }
+const fdStrip=h=>String(h).replace(/^<div class="sgt">[\s\S]*?<\/div><\/div>/,'');
+SG.forEach(g=>{ g.t=g.t.map(([k,l])=>[k,['stkSum','ioSum','isSum'].includes(k)?'📁 All folders':l]); });
+/* Stock & Registers */
+PAGES.stkSum=()=>{ const S=k=>SK[k].items(), m=fdTry(()=>{ let st=0,wc=0; S('mat').forEach(i=>{ const b=SK.mat.bal(i); st+=b.st; wc+=b.out; }); return `${S('mat').length} items · ${fmtN(st)} in store`+(wc?` · ${fmtN(wc)} with contractors`:''); });
+  const rent=fdTry(()=>{ const sy=rentalSystems(), on=state.items.reduce((a,i)=>a+rfItem(i).on,0); return `${sy.length} systems · ${fmtN(on)} nos on site`; });
+  const cons=fdTry(()=>{ const low=state.consItems.filter(c=>num(c.minStock)&&consStock(c.id)<num(c.minStock)).length; return `${state.consItems.length} items`+(low?` · <span class="neg">${low} low</span>`:' · all above minimum'); });
+  return fdPage('stkSum',[['🧱','Material',m,"state.ui.stKind='mat';go('store')"],['🏗','Rental register',rent,"go('items')"],['🛢','Consumables',cons,"state.ui.stKind='cons';go('store')"],
+    ['🏢','Company asset',state.owned.length+' items',"go('owned')"],['🔧','Tools & equipment',state.machines.length+' items',"go('machines')"],['₹','Valuation','stock value by register',"go('storeVal')"],
+    PAGES.recon?['⚖','Reconciliation','rental vs vendor · own vs count · consumables vs norm',"go('recon')"]:null]); };
+/* Inward & Outward */
+PAGES.ioSum=()=>{ const m=state.ui.month||thisMonth();
+  const grn=fdTry(()=>{ const n=['storeTx','consTx','ownedTx','machineTx'].reduce((a,k)=>a+state[k].filter(t=>/^Received/.test(t.type||'')&&monthOf(t.date)===m).length,0); return n+' receipts · '+monthLabel(m); });
+  const ch=fdTry(()=>{ const T=state.itemTx.filter(t=>monthOf(t.date)===m), r=new Set(T.filter(t=>t.type==='Received').map(t=>t.doc)), d=new Set(T.filter(t=>t.type==='Dispatched').map(t=>t.doc)); return `${r.size} in · ${d.size} out · ${monthLabel(m)}`; });
+  const xf=fdTry(()=>{ const c=CO.get(), M=LIVE(c).m, s=M.filter(x=>x.from===PRJ.cur&&x.status==='Planned').length, r=M.filter(x=>x.to===PRJ.cur&&x.status==='Dispatched').length; return (s||r)?`<span class="neg">${s} to send · ${r} to receive</span>`:'nothing pending'; });
+  return fdPage('ioSum',[['📥','Goods receipt (GRN)',grn,"go('storeRec')"],['🚚','Rental challans',ch,"go('ledger')"],['🔁','Transfers between sites',xf,"go('xfer')"],PAGES.siteMv?['↔','Moves inside site','area to area',"go('siteMv')"]:null]); };
+/* Issue & Return */
+PAGES.isSum=()=>{ const d=todayStr();
+  const today=fdTry(()=>{ const C=tdCons(); const done=C.filter(x=>x.done).length; return `today ${done} of ${C.length} contractors entered`; });
+  const rd=fdTry(()=>{ const q=ty=>state.storeTx.filter(t=>t.type===ty).reduce((a,t)=>a+num(t.qty),0); const dm=q('Returned damaged'), ms=q('Missing'); return (dm||ms)?`<span class="neg">${fmtN(dm)} damaged · ${fmtN(ms)} missing</span>`:'no damage or missing'; });
+  const cr=fdTry(()=>{ const C=state.contractors, w=C.filter(c=>!c.leftOn).length, hold=C.filter(c=>crSum(c).hold).length; return `${w} working · ${C.length-w} left`+(hold?` · ${hold} holding material`:''); });
+  const ri=fdTry(()=>{ const wc=state.items.reduce((a,i)=>a+num(storeBal(i.id).withCon),0); return wc?fmtN(wc)+' nos with contractors':'nothing issued now'; });
+  const ci=fdTry(()=>{ const m=thisMonth(), v=state.consTx.filter(t=>t.type==='Issued'&&monthOf(t.date)===m).reduce((a,t)=>a+consCostTx(t),0); return 'issued this month '+money(v); });
+  return fdPage('isSum',[['📋','Issue / Return',today,"go('tkIssue')"],['⚠','Returns & damage',rd,"go('retDmg')"],['👷','Contractor register',cr,"crGo('');go('contractors')"],['🏗','Rental issue',ri,"go('rentStore')"],['🛢','Consumables issue',ci,"go('consumables')"]]); };
+/* Requirement & Check – folder page first, old “Required vs Available” moves to its own tab */
+{ const g=SG.find(x=>x.h==='siReqm'); if(g&&!PAGES.rqReq){ const old=PAGES.siReqm; PAGES.rqReq=function(){ return sgTabs('rqReq')+fdStrip(old.apply(this,arguments)); };
+  g.t=g.t.map(([k,l])=>k==='siReqm'?['rqReq',l]:[k,l]); g.t.unshift(['siReqm','📁 All folders']); SG_OF.rqReq=g; T2_ALIAS.rqReq='siReqm'; T2_NAMES.rqReq=g.n;
+  PAGES.siReqm=()=>{ const due=fdTry(()=>{ const n=Object.keys(VC_K).reduce((a,k)=>a+vcRows(k).filter(x=>!x.lastD||dayDiff(x.lastD,todayStr())>30).length,0); return n?`<span class="neg">${n} items due for count</span>`:'all counted in last 30 days'; });
+    const rq=fdTry(()=>{ const c=CO.get(), R=c.reqs.filter(r=>!r.del&&r.site===PRJ.cur&&r.status!=='Closed'); return R.length?R.length+' open':'none open'; });
+    const rc=fdTry(()=>{ const n=Object.keys(state.recon||{}).filter(k=>k.endsWith('|'+thisMonth())).length; return n?n+' marked reconciled this month':'rental vs vendor · own vs count · consumables vs norm'; });
+    return fdPage('siReqm',[['📐','Required vs available','what the work needs against what is here',"go('rqReq')"],['📝','Material requisition',rq,"go('siReq')"],['🔢','Physical verification',due,"go('storeChk')"],PAGES.recon?['⚖','Reconciliation statement',rc,"go('recon')"]:null]); }; } }
+/* Rental Issue: simple table on top – on site · in rental store · with contractors · damaged · missing; click a material → who holds it */
+{ const _r=PAGES.rentStore; PAGES.rentStore=function(){ const h=_r.apply(this,arguments), SY=rentalSystems().filter(s=>state.items.some(i=>i.systemId===s.id)); if(!SY.length) return h;
+  const sid=SY.some(s=>s.id===state.ui.riS)?state.ui.riS:SY[0].id, it=state.items.find(i=>i.id===state.ui.riI&&i.systemId===sid);
+  const row=i=>{ const r=rfItem(i), b=storeBal(i.id), wc=num(b.withCon), dm=num(b.damaged), ms=num(b.missing); return {i,on:r.on,wc,dm,ms,st:r.on-wc-dm-ms}; };
+  let b=`<div class="chips" style="margin-bottom:8px">${SY.map(s=>`<button class="btn sm ${s.id===sid?'p':''}" onclick="state.ui.riI='';setUI('riS','${s.id}')">${esc(s.name)}</button>`).join('')}</div>`;
+  if(!it){ const R=state.items.filter(i=>i.systemId===sid).map(row).filter(x=>x.on||x.wc);
+    b+=simpleTable([['Material'],['On site',1],['In rental store',1],['With contractors',1],['Damaged',1],['Missing',1]],R.map(x=>`<tr><td class="v">${x.wc?`<a href="#" onclick="setUI('riI','${x.i.id}');return false"><b>${esc(x.i.item)}</b></a>`:esc(x.i.item)}</td><td class="calc r">${fmtN(x.on)}</td><td class="calc r"><b>${fmtN(x.st)}</b></td><td class="calc r">${x.wc?'<b>'+fmtN(x.wc)+'</b>':'—'}</td><td class="calc r ${x.dm?'neg':''}">${x.dm?fmtN(x.dm):'—'}</td><td class="calc r ${x.ms?'neg':''}">${x.ms?fmtN(x.ms):'—'}</td></tr>`))+`<p class="note hint">Click a material that is with contractors to see who holds it.</p>`; }
+  else { const x=row(it), C=state.contractors.map(c=>({c,b:storeBal(it.id,c.id)})).filter(y=>num(y.b.issued));
+    b+=`<div class="crp"><a onclick="setUI('riI','')">${esc(sysName(sid))}</a><span>›</span>${esc(it.item)}</div>`+simpleTable([['Contractor'],['Issued',1],['Returned good',1],['Damaged',1],['Missing',1],['Holding now',1]],C.map(({c,b})=>`<tr><td class="v"><b>${esc(c.name)}</b>${c.leftOn?' <small class="muted">(left)</small>':''}</td><td class="calc r">${fmtN(b.issued)}</td><td class="calc r">${fmtN(b.retGood)}</td><td class="calc r ${b.retDam?'neg':''}">${fmtN(b.retDam)}</td><td class="calc r ${b.missing?'neg':''}">${fmtN(b.missing)}</td><td class="calc r"><b>${fmtN(b.withCon)}</b></td></tr>`)); }
+  const p=CR_CSS+panel('Rental material – where is it',b), i=h.indexOf('</div></div>'); return h.startsWith('<div class="sgt">')&&i>0?h.slice(0,i+12)+p+h.slice(i+12):p+h; }; }
+
+/* ================= trk44 · Folders replace tabs (path link instead) · Issue & Return = one page of contractor folders · Reconciliation only under Requirement & Check ================= */
+/* reconciliation: move from Stock & Registers to Requirement & Check */
+{ const a=SG.find(x=>x.h==='stkSum'), b=SG.find(x=>x.h==='siReqm'); if(a) a.t=a.t.filter(([k])=>k!=='recon'); if(b&&PAGES.recon){ if(!b.t.some(([k])=>k==='recon')) b.t.push(['recon','Reconciliation statement']); SG_OF.recon=b; T2_ALIAS.recon='siReqm'; T2_NAMES.recon=b.n; } }
+{ const o=PAGES.stkSum; PAGES.stkSum=function(){ return o.apply(this,arguments).replace(/<div class="fdc" onclick="go\('recon'\)">[\s\S]*?<span class="go">›<\/span><\/div>/,''); }; }
+/* tabs → one path link back to the folder page */
+sgTabs=k=>{ const g=SG_OF[k]; if(!g||k===g.h||window.SG_NOBC) return ''; const l=((g.t.find(([r])=>r===k)||[])[1])||T2_NAMES[k]||'';
+  return CR_CSS+`<div class="crp" style="margin:0 0 12px"><a onclick="go('${g.h}')">📁 ${g.n}</a><span>›</span>${esc(l)}</div>`; };
+/* Issue & Return: one page – today's entry button + contractor folders (each contractor › Material · Rental · Consumables · all entries) */
+{ const g=SG.find(x=>x.h==='isSum'); if(g){ g.t=[['isSum','Contractors'],['tkIssue','Issue / return today'],['contractors','Contractor']]; SG_OF.tkIssue=g; SG_OF.contractors=g; }
+  PAGES.isSum=function(){ const tdy=(()=>{ try{ const C=tdCons(); return C.filter(x=>x.done).length+' of '+C.length+' entered today'; }catch(e){ return ''; } })();
+    window.SG_NOBC=1; let h; try{ h=PAGES.contractors(); } finally { window.SG_NOBC=0; }
+    return `<div class="acts" style="margin:0 0 12px;align-items:center"><button class="btn p" onclick="go('tkIssue')">＋ Issue / return today</button> <span class="muted">${tdy}</span></div>`+h; };
+  /* inside a contractor the path starts at this page */
+  { const o=crGo; crGo=function(c,s){ state.ui.conSel=c||''; state.ui.conSub=s||''; if(state.route!=='isSum'&&state.route!=='contractors') go('isSum'); else render(); }; }
+  T2_ALIAS.contractors='isSum'; T2_ALIAS.rentStore='isSum'; T2_ALIAS.consumables='isSum'; T2_ALIAS.retDmg='isSum'; }
+
+/* ================= trk45 · Calculator: Units & material converter (length, area, volume, weight, plywood sheets, timber, steel bar) ================= */
+const UC={
+ Length:{b:'m',u:{mm:.001,cm:.01,m:1,km:1000,inch:.0254,ft:.3048,yard:.9144}},
+ Area:{b:'sqm',u:{'sq mm':1e-6,'sq cm':1e-4,sqm:1,'sq ft':.09290304,'sq inch':.00064516,'sq yard':.83612736,acre:4046.8564224,hectare:10000}},
+ Volume:{b:'cum',u:{litre:.001,cum:1,cft:.028316846592,'cu inch':1.6387064e-5,'US gallon':.003785411784}},
+ Weight:{b:'kg',u:{g:.001,kg:1,quintal:100,tonne:1000,lb:.45359237}},
+ Pressure:{b:'kN/sqm',u:{'kN/sqm':1,'kPa':1,'N/sqmm':1000,'kg/sqcm':98.0665,'t/sqm':9.80665,'psi':6.894757}}};
+window.CALC_MODE=window.CALC_MODE||'c'; window.UC_K=window.UC_K||'Size';
+const ucv=id=>{ const e=document.getElementById(id); return e?e.value:''; }, ucn=id=>num(ucv(id));
+const uf=v=>!isFinite(v)?'—':(Math.abs(v)<1e-3&&v)?v.toPrecision(4):Math.abs(v-Math.round(v))<1e-9?fmtN(Math.round(v),0):fmtN(v,Math.abs(v)<10?4:Math.abs(v)<1000?3:2);
+const UCD=[['steel','Steel',7850],['alu','Aluminium',2700],['rcc','RCC',2500],['pcc','PCC',2400],['c','Other (type density)',0]];
+const LU={mm:.001,cm:.01,m:1,inch:.0254,ft:.3048};
+window.UCO=window.UCO||{a:'sqm',v:'cum',w:'kg'};
+function ucCalc(){ const o=document.getElementById('ucout'); if(!o) return; const k=window.UC_K||'Length'; let h='';
+  if(UC[k]){ const C=UC[k], v=ucn('ucv'), f=C.u[ucv('ucf')]||1, base=v*f;
+    h=`<table class="uct">${Object.entries(C.u).map(([u,x])=>`<tr class="${u===ucv('ucf')?'on':''}"><td>${u}</td><td class="r"><b>${uf(base/x)}</b></td></tr>`).join('')}</table>`; }
+  if(k==='Size'){ const sh=(id,on)=>{ const e=document.getElementById(id); if(e&&e.closest('label')) e.closest('label').style.display=on?'':'none'; }; sh('uzt',ucv('ucsh')!=='r'); sh('uzd',ucv('uzm')==='c');
+    const g=id=>ucn(id)*(LU[ucv(id+'u')]||1), round=ucv('ucsh')==='r', L=g('uzl'), W=g('uzw'), T=g('uzt'), n=ucv('uzn')===''?1:ucn('uzn');
+    const A=(round?Math.PI*W*W/4:L*W)*n, V=(round?Math.PI*W*W/4*L:L*W*T)*n, dk=ucv('uzm'), d=dk==='c'?ucn('uzd'):((UCD.find(x=>x[0]===dk)||[])[2]||0), Wt=V*d;
+    const sel=(key,U)=>`<select class="coi" onchange="UCO.${key}=this.value;ucCalc()">${Object.keys(U).map(u=>`<option ${u===UCO[key]?'selected':''}>${u}</option>`).join('')}</select>`;
+    const AU=UC.Area.u, VU=UC.Volume.u, WU=UC.Weight.u;
+    h=`<table class="uct"><tr><td>${round?'Section area':'Area (L × W)'}</td><td class="r"><b>${A?uf(A/AU[UCO.a]):'—'}</b> ${sel('a',AU)}</td></tr>
+      <tr><td>Volume</td><td class="r"><b>${V?uf(V/VU[UCO.v]):'—'}</b> ${sel('v',VU)}</td></tr>
+      <tr><td>Weight</td><td class="r">${V&&d?`<b>${uf(Wt/WU[UCO.w])}</b> ${sel('w',WU)}`:'<span class="muted">needs volume and material</span>'}</td></tr></table>
+      <p class="note">${round?'Ø bar: area = π Ø²/4, volume = area × L':'Volume = L × W × T'} · × nos. Densities: IS 875 (Part 1) unit weights – steel 78.5, aluminium 27, RCC 25, PCC 24 kN/m³.</p>`; }
+  o.innerHTML=h; }
+function ucSet(k){ window.UC_K=k; calcRe(); }
+function ucHTML(){ const k=window.UC_K||'Length', T=['Size',...Object.keys(UC)], tl={Size:'📐 Size → area · volume · weight'};
+  const sel=(id,L,v)=>`<select id="${id}" class="coi" onchange="ucCalc()">${L.map(x=>{ const [val,lab]=Array.isArray(x)?x:[x,x]; return `<option value="${val}" ${val===v?'selected':''}>${lab}</option>`; }).join('')}</select>`;
+  const inp=(id,ph,v='')=>`<input id="${id}" type="number" step="any" class="coi" placeholder="${ph}" value="${v}" oninput="ucCalc()">`;
+  const dim=(id,lab,v,u)=>`<label>${lab}<span class="ucd">${inp(id,'',v)}${sel(id+'u',Object.keys(LU),u)}</span></label>`;
+  let f='';
+  if(UC[k]) f=`<div class="ucf">${inp('ucv','value',1)}${sel('ucf',Object.keys(UC[k].u),UC[k].b)}</div>`;
+  if(k==='Size') f=`<div class="ucf"><label>Shape${sel('ucsh',[['b','Rectangle / sheet / plate'],['r','Round bar / rod']],'b')}</label><label>Nos${inp('uzn','1',1)}</label></div>
+    <div class="ucf">${dim('uzl','Length',2440,'mm')}${dim('uzw','Width (Ø for round)',1220,'mm')}${dim('uzt','Thickness',12,'mm')}</div>
+    <div class="ucf"><label>Material${sel('uzm',UCD.map(x=>[x[0],x[1]+(x[2]?' · '+x[2]+' kg/m³':'')]),'c')}</label><label>Density kg/m³${inp('uzd','plywood / timber: from supplier')}</label></div>`;
+  return `<div class="ucw"><div class="chips">${T.map(t=>`<button class="btn sm ${t===k?'p':''}" onclick="ucSet('${t}')">${tl[t]||t}</button>`).join('')}</div>${f}<div id="ucout"></div></div>`; }
+{ const o=calcHTML; calcHTML=function(){ const m=window.CALC_MODE, tb=`<div class="chips" style="margin:0 0 6px"><button class="btn sm ${m!=='u'?'p':''}" onclick="window.CALC_MODE='c';calcRe()">🧮 Calculator</button><button class="btn sm ${m==='u'?'p':''}" onclick="window.CALC_MODE='u';calcRe()">⇄ Units &amp; material</button></div>`;
+  if(m==='u'){ setTimeout(ucCalc,0); return tb+ucHTML(); } return tb+o.apply(this,arguments); }; }
+(()=>{ const s=document.createElement('style'); s.textContent='.ucw .chips{flex-wrap:wrap;gap:4px}.ucf{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.ucf label{font-size:12px;color:#6b625b;display:flex;flex-direction:column;gap:2px}.ucf input,.ucf select{width:110px}.ucf select{width:auto}.ucd{display:flex;gap:4px}.ucd input{width:90px}.uct select{width:auto;padding:2px 4px;margin-left:4px}.uct{width:100%;border-collapse:collapse;font-size:13px}.uct td{padding:4px 6px;border-bottom:1px solid #eee6dd}.uct td.r{text-align:right}.uct tr.on td{background:#eef6f6}'; document.head.appendChild(s); })();
+
+/* ================= trk46 · option: hide Carpenters / Helpers on Issue & Return ================= */
+{ const _r=render; render=function(){ try{ document.body.classList.toggle('hidelab',!!state.meta.hideLab); }catch(e){} return _r.apply(this,arguments); }; }
+(()=>{ const s=document.createElement('style'); s.textContent='body.hidelab label.big:has(#td_car),body.hidelab label.big:has(#td_hel),body.hidelab label.big:has(#q_lb_car),body.hidelab label.big:has(#q_lb_hel){display:none}'; document.head.appendChild(s); })();
+
+/* ================= trk47 · Site levels (folder inside folder) · Qty rows L × H × Nos · Executed ✅ · Monthly plan · Site board ================= */
+const LV=()=>{ if(!Array.isArray(state.lv)) state.lv=[]; return state.lv; };
+const lvO=id=>LV().find(x=>x.id===id);
+const lvKids=p=>LV().filter(x=>(x.p||'')===(p||'')).sort((a,b)=>(a.o||0)-(b.o||0)||String(a.n).localeCompare(String(b.n),undefined,{numeric:true}));
+const lvRowQ=r=>(r.nos===''||r.nos==null?1:num(r.nos))*num(r.l)*num(r.h);
+const lvOwn=x=>(x.rows||[]).reduce((a,r)=>a+lvRowQ(r),0);
+function lvQty(x){ return lvOwn(x)+lvKids(x.id).reduce((a,k)=>a+lvQty(k),0); }
+function lvLeaves(x){ const K=lvKids(x.id); return K.length?K.flatMap(lvLeaves):[x]; }
+const lvPath=id=>{ const P=[]; let x=lvO(id); while(x){ P.unshift(x); x=lvO(x.p); } return P; };
+const lvU=x=>x.u||'sqm';
+function lvTouch(x){ x._u=nowMs(); }
+function lvNames(t){ t=String(t||'').trim(); if(!t) return []; const m=t.match(/^(.*?)(\d+)\s*-\s*(?:\1)?(\d+)$/); if(m){ const a=+m[2], b=+m[3]; if(b>=a&&b-a<200) return Array.from({length:b-a+1},(_,i)=>m[1]+(a+i)); }
+  return t.split(',').map(s=>s.trim()).filter(Boolean); }
+function lvAdd(p){ const e=document.getElementById('lvNew'), N=lvNames(e&&e.value); if(!N.length){ toast('Type a name, e.g. P1 or P1-P10'); return; } const o=lvKids(p).length;
+  N.forEach((n,i)=>LV().push({id:uid(),_u:nowMs(),p:p||'',n,o:o+i,rows:[]})); save(); }
+function lvClone(x,p,n){ const c={id:uid(),_u:nowMs(),p,n:n||x.n,o:x.o,u:x.u,rows:JSON.parse(JSON.stringify(x.rows||[]))}; LV().push(c); lvKids(x.id).forEach(k=>lvClone(k,c.id)); return c; }
+function lvCopy(id){ const x=lvO(id); if(!x) return; const t=prompt('Copy “'+x.n+'” as (one name or a range, e.g. P11-P12):',''); const N=lvNames(t); if(!N.length) return;
+  const o=lvKids(x.p).length; N.forEach((n,i)=>{ const c=lvClone(x,x.p||'',n); c.o=o+i; }); save(); toast('Copied '+N.length); }
+function lvDel(id){ const x=lvO(id); if(!x) return; const all=[x.id], walk=i=>lvKids(i).forEach(k=>{ all.push(k.id); walk(k.id); }); walk(x.id);
+  askConfirm('Delete “'+x.n+'”'+(all.length>1?' and '+(all.length-1)+' inside it':'')+'?',()=>{ state.lv=LV().filter(y=>!all.includes(y.id)); all.forEach(i=>{ try{ tomb(i); }catch(e){} }); save(); },'Delete'); }
+function lvRen(id,v){ const x=lvO(id); if(!x||!v.trim()) return; x.n=v.trim(); lvTouch(x); save(); }
+function lvRow(id,i,f,v){ const x=lvO(id); if(!x) return; x.rows=x.rows||[]; if(i>=x.rows.length) x.rows.push({t:'',nos:'',l:'',h:''}); x.rows[i][f]=f==='t'?v:(v===''?'':num(v)); lvTouch(x); save(); }
+function lvRowDel(id,i){ const x=lvO(id); if(!x) return; x.rows.splice(i,1); lvTouch(x); save(); }
+function lvRowsCopy(id){ const x=lvO(id); if(!x) return; const S=lvKids(x.p).filter(y=>y.id!==x.id&&!lvKids(y.id).length); if(!S.length) return;
+  const t=prompt('Copy these qty rows to (names, comma or range) – or * for all '+S.length+':',''); if(!t) return; const N=t.trim()==='*'?S.map(y=>y.n):lvNames(t);
+  let c=0; S.forEach(y=>{ if(N.includes(y.n)){ y.rows=JSON.parse(JSON.stringify(x.rows||[])); y.u=x.u; lvTouch(y); c++; } }); save(); toast('Rows copied to '+c); }
+function lvSetU(id,u){ const x=lvO(id); if(!x) return; x.u=u; lvTouch(x); save(); }
+function lvDone(id,on){ const x=lvO(id); if(!x) return; lvLeaves(x).forEach(l=>{ l.done=on?(l.done||todayStr()):''; lvTouch(l); }); save(); }
+function lvPlanSet(id,m){ const x=lvO(id); if(!x) return; lvLeaves(x).forEach(l=>{ if(!l.done){ l.plan=m; lvTouch(l); } }); save(); }
+function lvGo(k,id){ state.ui[k]=id||''; render(); }
+const LV_CSS=`<style>.lvrow{display:flex;align-items:center;gap:12px;border:1px solid #e3dcd4;background:#fff;border-radius:10px;padding:10px 14px;margin-bottom:7px}.lvrow:hover{border-color:#0d6e74}
+.lvrow .ic{font-size:20px;width:24px;text-align:center;cursor:pointer}.lvrow .nm{font-weight:700;font-size:15px;min-width:150px;cursor:pointer}.lvrow .m{color:#6b625b;font-size:13px;flex:1;cursor:pointer}.lvrow .q{font-weight:700;min-width:120px;text-align:right}.lvrow .st{min-width:150px;text-align:right;font-size:13px}.lvrow .ac button{padding:2px 7px}
+.lvbar{height:6px;background:#ece6df;border-radius:3px;overflow:hidden;display:flex;margin-top:4px;min-width:110px}.lvbar i{display:block;height:100%}.lvck{font-size:20px;cursor:pointer;color:#0d6e74;width:24px;text-align:center}
+.lvq td input{width:80px}.lvq td input.t{width:170px}.lvadd{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.lvadd input{width:220px}
+.lvb{display:flex;flex-wrap:wrap;gap:10px}.lvp{border:1px solid #e3dcd4;border-radius:10px;padding:7px 9px;background:#fff;min-width:140px;max-width:300px}.lvp b{cursor:pointer}.lvc{display:inline-block;border-radius:6px;padding:3px 7px;margin:3px 3px 0 0;font-size:12px;font-weight:600;cursor:pointer;background:#e7e2dc;color:#3a332e}.lvc.pl{background:#e0a43a;color:#fff}.lvc.dn{background:#4d7c0f;color:#fff}</style>`;
+const lvCrumb=(k,id,root)=>`<div class="crp"><a onclick="lvGo('${k}','')">${root}</a>${lvPath(id).map((x,i,A)=>`<span>›</span>${i===A.length-1?esc(x.n):`<a onclick="lvGo('${k}','${x.id}')">${esc(x.n)}</a>`}`).join('')}</div>`;
+function lvStat(x){ const L=lvLeaves(x), d=L.filter(l=>l.done).length, m=thisMonth();
+  if(L.length&&d===L.length) return `<span class="pos">✅ executed${L.length===1?' '+fmtD(L[0].done):''}</span>`;
+  const P=[...new Set(L.filter(l=>!l.done&&l.plan).map(l=>l.plan))].sort();
+  return (d?`${d} of ${L.length} done · `:'')+(P.length?`<span style="color:#b26b00">plan ${P.map(p=>monthLabel(p)).join(', ')}</span>`:'<span class="muted">not planned</span>'); }
+const lvQtyTxt=x=>{ const q=lvQty(x); return q?fmtN(q,2)+' '+esc(lvU(x)):'—'; };
+
+/* ---------- Site levels + qty ---------- */
+PAGES.lvSetup=()=>{ const at=lvO(state.ui.lvAt)?state.ui.lvAt:'', x=lvO(at), K=lvKids(at);
+  let b=lvCrumb('lvAt',at,'Site');
+  b+=K.map(k=>{ const kk=lvKids(k.id).length; return `<div class="lvrow"><span class="ic" onclick="lvGo('lvAt','${k.id}')">${kk?'📂':'📄'}</span><span class="nm" onclick="lvGo('lvAt','${k.id}')">${esc(k.n)}</span><span class="m" onclick="lvGo('lvAt','${k.id}')">${kk?lvKids(k.id).map(y=>esc(y.n)).slice(0,6).join(' · ')+(kk>6?' …':''):((k.rows||[]).length?(k.rows.length+' qty row'+(k.rows.length>1?'s':'')):'no qty yet')}</span><span class="q">${lvQtyTxt(k)}</span><span class="st">${lvStat(k)}</span><span class="ac"><button class="btn sm" title="Copy" onclick="lvCopy('${k.id}')">⧉</button> <button class="btn sm" title="Delete" onclick="lvDel('${k.id}')">✕</button></span></div>`; }).join('')||`<p class="muted">${x?'Nothing inside yet – add below, or give this element its qty rows.':'Start with your areas, e.g. Non-tower, Tower, RW, Villas.'}</p>`;
+  b+=`<div class="lvadd"><input id="lvNew" class="coi" placeholder="${x?'e.g. P1-P10 or Columns, SW, Slab':'e.g. Non-tower, Tower, RW'}" onkeydown="if(event.key==='Enter')lvAdd('${at}')"><button class="btn p" onclick="lvAdd('${at}')">＋ Add</button></div><p class="note hint">One name, a list (A, B, C) or a range (P1-P10). ⧉ copies with everything inside.</p>`;
+  let h=LV_CSS+CR_CSS+panel(x?esc(x.n):'Site levels',b);
+  if(x){ const R=(x.rows||[]).concat([{t:'',nos:'',l:'',h:''}]), u=lvU(x);
+    const q=simpleTable([['Note'],['Nos',1],['Length (m)',1],['Height / Depth (m)',1],[u,1],['']],R.map((r,i)=>{ const last=i===R.length-1; const f=(k,c)=>`<input class="coi ${c||''}" ${k==='t'?'':'type="number" step="any"'} value="${r[k]??''}" placeholder="${last?(k==='t'?'+ new row':''):''}" onchange="lvRow('${x.id}',${i},'${k}',this.value)">`;
+      return `<tr><td>${f('t','t')}</td><td class="r">${f('nos')}</td><td class="r">${f('l')}</td><td class="r">${f('h')}</td><td class="calc r"><b>${last?'':fmtN(lvRowQ(r),2)}</b></td><td>${last?'':`<button class="btn sm" onclick="lvRowDel('${x.id}',${i})">✕</button>`}</td></tr>`; }),`<tr><td colspan="4"><b>${esc(x.n)}${K.length?' – own rows':''}</b></td><td class="r"><b>${fmtN(lvOwn(x),2)}</b></td><td></td></tr>`);
+    const L=lvLeaves(x), allDone=L.every(l=>l.done);
+    h+=panel('Qty of '+esc(x.n),`<div class="chips" style="margin-bottom:8px"><label>Unit</label>${['sqm','rmt','nos','cum'].map(v=>`<button class="btn sm ${u===v?'p':''}" onclick="lvSetU('${x.id}','${v}')">${v}</button>`).join('')} <span class="muted" style="margin-left:10px">Nos −1 deducts an opening · leave Nos empty = 1</span></div>`+q
+      +`<div class="acts" style="margin-top:10px;align-items:center"><label class="ck"><input type="checkbox" ${allDone?'checked':''} onchange="lvDone('${x.id}',this.checked)"> <b>Executed ✅</b>${K.length?' (all inside)':''}</label>`
+      +`<label style="margin-left:14px">Plan month <select class="coi" onchange="lvPlanSet('${x.id}',this.value)"><option value="">—</option>${lvMonths().map(m=>`<option value="${m}" ${L.every(l=>l.plan===m)?'selected':''}>${monthLabel(m)}</option>`).join('')}</select></label>`
+      +(K.length?'':` <button class="btn sm" onclick="lvRowsCopy('${x.id}')">Copy these rows to …</button>`)+`</div>`
+      +`<p style="margin-top:8px"><b>Total ${esc(x.n)}: ${lvQtyTxt(x)}</b>${K.length?` <small class="muted">(own rows + inside)</small>`:''}</p>`); }
+  return h; };
+function lvMonths(){ const d=new Date(thisMonth()+'-01'), M=[]; for(let i=-2;i<10;i++){ const x=new Date(d.getFullYear(),d.getMonth()+i,1); M.push(x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')); } return M; }
+
+/* ---------- Qty register: every element, one list ---------- */
+PAGES.lvQty=()=>{ const q=(state.ui.lqQ||'').toLowerCase(), f=state.ui.lqF||'all';
+  const L=LV().filter(x=>!lvKids(x.id).length).map(x=>({x,path:lvPath(x.id).map(y=>y.n).join(' › ')})).filter(r=>(!q||r.path.toLowerCase().includes(q))&&(f==='all'||(f==='done'?r.x.done:f==='plan'?(!r.x.done&&r.x.plan):(!r.x.done&&!r.x.plan)))).sort((a,b)=>a.path.localeCompare(b.path,undefined,{numeric:true}));
+  const T=new Map(); L.forEach(r=>T.set(lvU(r.x),(T.get(lvU(r.x))||0)+lvQty(r.x)));
+  let b=`<div class="chips" style="margin-bottom:8px"><input class="coi" style="width:240px" placeholder="🔍 e.g. P3 Columns" value="${esc(state.ui.lqQ||'')}" onchange="setUI('lqQ',this.value)">${[['all','All'],['done','✅ Executed'],['plan','Planned'],['none','Not planned']].map(([k,l])=>`<button class="btn sm ${f===k?'p':''}" onclick="setUI('lqF','${k}')">${l}</button>`).join('')}</div>`;
+  b+=simpleTable([['Element'],['Qty',1],['Unit'],['Executed'],['Plan']],L.map(r=>`<tr><td class="v"><a href="#" onclick="state.ui.lvAt='${r.x.id}';go('lvSetup');return false">${esc(r.path)}</a></td><td class="calc r"><b>${fmtN(lvQty(r.x),2)}</b></td><td>${esc(lvU(r.x))}</td><td>${r.x.done?PILL('ok','✅ '+fmtD(r.x.done)):'—'}</td><td>${r.x.plan&&!r.x.done?monthLabel(r.x.plan):'—'}</td></tr>`),[...T.entries()].map(([u,v])=>`<tr><td><b>Total (${L.length} elements)</b></td><td class="r"><b>${fmtN(v,2)}</b></td><td>${esc(u)}</td><td></td><td></td></tr>`).join(''));
+  return panel('Qty register',L.length?b:'<p class="muted">No elements yet – build them in Site levels.</p>'); };
+
+/* ---------- Monthly plan: tick at any level ---------- */
+function lpTick(id){ const m=state.ui.lpM||thisMonth(), x=lvO(id); if(!x) return; const L=lvLeaves(x).filter(l=>!l.done), all=L.length&&L.every(l=>l.plan===m);
+  L.forEach(l=>{ l.plan=all?'':m; lvTouch(l); }); save(); }
+PAGES.lvPlan=()=>{ const m=state.ui.lpM||thisMonth(), at=lvO(state.ui.lpAt)?state.ui.lpAt:'', K=lvKids(at);
+  const sum=L=>L.reduce((a,l)=>a+lvQty(l),0), ALL=LV().filter(x=>!lvKids(x.id).length), P=ALL.filter(l=>l.plan===m||(l.done&&monthOf(l.done)===m&&l.plan===m)), D=P.filter(l=>l.done);
+  let h=`<div class="chips"><label>Month</label><select class="coi" onchange="setUI('lpM',this.value)">${lvMonths().map(x=>`<option value="${x}" ${x===m?'selected':''}>${monthLabel(x)}</option>`).join('')}</select></div>`;
+  h+=`<div class="kpis">${kpi('Planned · '+monthLabel(m),fmtN(sum(P),1),P.length+' elements')}${kpi('Executed',fmtN(sum(D),1),D.length+' elements','good')}${kpi('Balance',fmtN(sum(P)-sum(D),1),sum(P)?fmtN(sum(D)/sum(P)*100,0)+'% done':'',sum(P)-sum(D)>0?'warn':'good')}</div>`;
+  let b=lvCrumb('lpAt',at,'Site')+K.map(k=>{ const L=lvLeaves(k), open=L.filter(l=>!l.done), pl=open.filter(l=>l.plan===m), dn=L.filter(l=>l.done), q=sum(L)||1;
+    const box=dn.length===L.length?'✅':pl.length===open.length&&open.length?'☑':pl.length?'◩':'☐', kk=lvKids(k.id).length;
+    return `<div class="lvrow"><span class="lvck" onclick="${dn.length===L.length?'':`lpTick('${k.id}')`}" title="Tick = plan all inside for ${monthLabel(m)}">${box}</span><span class="nm" onclick="${kk?`lvGo('lpAt','${k.id}')`:`lpTick('${k.id}')`}">${esc(k.n)}</span><span class="m">${dn.length?`<span class="pos">${dn.length} done</span> · `:''}${pl.length?`<span style="color:#b26b00">${pl.length} of ${L.length} planned</span>`:(L.length>1?L.length+' elements':'')}<div class="lvbar"><i style="width:${sum(dn)/q*100}%;background:#4d7c0f"></i><i style="width:${sum(pl)/q*100}%;background:#e0a43a"></i></div></span><span class="q">${fmtN(sum(pl),1)} <small class="muted">of ${fmtN(sum(L),1)} ${esc(lvU(k))}</small></span>${kk?`<span class="ac"><button class="btn sm" onclick="lvGo('lpAt','${k.id}')">Open ›</button></span>`:''}</div>`; }).join('');
+  if(!K.length) b+='<p class="muted">Nothing here. Build your levels in Site levels first.</p>';
+  b+=`<p class="note hint">☑ all planned · ◩ part · ☐ none · ✅ executed. Tick a level = everything inside it. Open › to tick only part (e.g. 10 of 20 columns).</p>`;
+  return h+LV_CSS+CR_CSS+panel('Plan '+monthLabel(m),b); };
+
+/* ---------- Site board: tiles coloured by status, tap = executed ---------- */
+function lbTap(id){ const x=lvO(id); if(!x) return; if(x.done){ askConfirm('Undo executed for '+x.n+'?',()=>lvDone(id,false),'Undo'); } else lvDone(id,true); }
+PAGES.lvBoard=()=>{ const m=thisMonth(), A=lvKids('');
+  if(!A.length) return '<p class="muted">No levels yet – build them in Site levels.</p>';
+  const chip=l=>`<span class="lvc ${l.done?'dn':l.plan===m?'pl':''}" title="${esc(lvPath(l.id).map(y=>y.n).join(' › '))} · ${fmtN(lvQty(l),2)} ${esc(lvU(l))}${l.done?' · executed '+fmtD(l.done):''}" onclick="lbTap('${l.id}')">${esc(l.n)}</span>`;
+  const h=A.map(a=>{ const K=lvKids(a.id), L=lvLeaves(a), d=L.filter(l=>l.done);
+    const body=K.length?`<div class="lvb">`+K.map(p=>{ const PL=lvLeaves(p); return `<div class="lvp"><b onclick="state.ui.lvAt='${p.id}';go('lvSetup')">${esc(p.n)}</b> <small class="muted">${PL.filter(l=>l.done).length}/${PL.length}</small><div>${PL.length>24?PL.slice(0,24).map(chip).join('')+` <small>+${PL.length-24}</small>`:PL.map(chip).join('')}</div></div>`; }).join('')+`</div>`:chip(a);
+    return panel(esc(a.n),body,`${d.length} of ${L.length} executed · ${fmtN(lvQty(a),0)} ${esc(lvU(a))}`); }).join('');
+  return LV_CSS+`<div class="chips" style="margin-bottom:8px"><span class="lvc">not planned</span><span class="lvc pl">planned ${monthLabel(m)}</span><span class="lvc dn">executed</span><span class="muted" style="margin-left:8px">Tap a tile = executed today · tap again to undo</span></div>`+h; };
+
+/* tabs in Planning */
+{ const g=T13.find(x=>x.h==='planning'); if(g){ g.t.push(['lvSetup','Site levels & qty'],['lvQty','Qty register'],['lvPlan','Monthly plan'],['lvBoard','Site board']); ['lvSetup','lvQty','lvPlan','lvBoard'].forEach(k=>{ t13Of[k]=g; T2_ALIAS[k]='planning'; T2_NAMES[k]=g.n; const o=PAGES[k]; PAGES[k]=function(){ return t13Tabs(k)+o.apply(this,arguments); }; }); } }
+
+/* ================= trk48 · Folder pages for the other menu groups (Planning, Hire Charges & Bills, Purchase, Company Asset, Material · All Sites, All Projects) ================= */
+const FD_G=['planning','rent','prpo','coLedger','coMat','tkAll'];
+const FD_IC={planning:'🗓',cycle:'🔄',dehire:'📤',coWO:'📑',lvSetup:'🗂',lvQty:'📏',lvPlan:'📅',lvBoard:'🟩',coHire:'🏢',rent:'₹',invoices:'🧾',siDmg:'⚠',coIdle:'💤',coPrAll:'🛒',prpo:'🛒',rentbuy:'💰',coLedger:'📒',coDep:'📉',coAssets:'🏗',coMat:'🧱',coReq:'📝',coSur:'📦',coTr:'🔁',tkAll:'🏙',portfolio:'📊',coPvA:'📈',coReport:'📋'};
+T13.filter(g=>FD_G.includes(g.h)).forEach(g=>{ const key='F_'+g.h;
+  PAGES[key]=()=>{ const B=(()=>{ try{ return t13Badge(); }catch(e){ return {}; } })();
+    return (typeof FD_CSS!=='undefined'?FD_CSS:'')+`<div class="fdg">`+g.t.filter(([r])=>PAGES[r]&&r!==key&&(typeof t13Show!=='function'||t13Show(r,r))).map(([r,l])=>`<div class="fdc" onclick="go('${r}')"><span class="ic">${FD_IC[r]||'📁'}</span><div><b>${esc(l)}</b><div class="l">${B[r]?`<span class="neg">${B[r][0]} to look at</span>`:'&nbsp;'}</div></div><span class="go">›</span></div>`).join('')+`</div>`; };
+  t13Of[key]=g; T2_NAMES[key]=g.n; g.t.forEach(([k])=>{ T2_ALIAS[k]=key; }); T2_ALIAS[g.h]=key; });
+[M13_SITE,M13_HO].forEach(M=>M.forEach(row=>[1,2].forEach(i=>{ const seen=new Set(); row[i]=row[i].map(k=>{ const g=t13Of[k]; return g&&FD_G.includes(g.h)?'F_'+g.h:k; }).filter(k=>seen.has(k)?false:(seen.add(k),true)); })));
+{ const _t=t13Tabs; t13Tabs=function(k){ const g=t13Of[k]; if(g&&FD_G.includes(g.h)){ if(k==='F_'+g.h) return ''; const on=(g.sub||{})[k]||k, l=((g.t.find(([r])=>r===on)||[])[1])||'';
+  return CR_CSS+`<div class="crp" style="margin:0 0 12px"><a onclick="go('F_${g.h}')">📁 ${esc(g.n)}</a><span>›</span>${esc(l)}</div>`; } return _t.apply(this,arguments); }; }
 </script>
 </body>
 </html>
