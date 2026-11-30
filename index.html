@@ -661,7 +661,7 @@ select.dzin{width:auto;max-width:230px;text-align:left}
 <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="if(this.files[0])restoreBackup(this.files[0]);this.value=''">
 <input type="file" id="fsPick" style="display:none" onchange="fsOpenFile(this.files[0]);this.value=''">
 
-<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.11.30-0010"; window.__FORMTRACK_VERNAME="30 Nov 00:10"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
+<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.11.30-0033"; window.__FORMTRACK_VERNAME="30 Nov 00:33"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
 <script>
 /* FormTrack */
 const STORE_KEY = 'formtrack_data_v2';
@@ -10960,7 +10960,42 @@ const CR_ADD=`<div style="display:flex;gap:8px;align-items:center;margin:6px 0 1
 { const o=PAGES.labour; PAGES.labour=function(){ let h=o.apply(this,arguments);
   
   const i=h.indexOf('<p class="note hint">Type men present.'); return i>0?h.slice(0,i)+CR_ADD+h.slice(i):h; }; }
-{ const o=tdView; tdView=function(){ const h=o.apply(this,arguments); const k='<div class="tdchips">'; const i=h.indexOf(k); if(i<0) return h; const j=h.indexOf('</div>',i)+6; return h.slice(0,j)+CR_ADD+h.slice(j); }; }
+/* Issue / return today: no add box here (contractors are added on Sub-contractor › Summary) */
+
+/* Sub-contractor Summary: add contractor · start / left dates · month by month work */
+function scAddCon(){ const e=document.getElementById('crNew'), n=e&&e.value.trim(), d=(document.getElementById('crNewD')||{}).value||todayStr(); if(!n){ toast('Type the contractor name'); return; }
+  if(state.contractors.some(c=>String(c.name).trim().toLowerCase()===n.toLowerCase())){ toast(n+' is already in the list'); return; }
+  state.contractors.push({id:uid(),_u:nowMs(),name:n,phone:'',work:'',start:d}); save(); toast('Added: '+n); }
+function scMd(cid,m){ return state.labour.filter(r=>r.contractorId===cid&&monthOf(r.date)===m&&lbKind(r)!=='idle').reduce((a,r)=>a+mandays([r]),0); }
+{ const o=PAGES.scSum; PAGES.scSum=function(){ const h=o.apply(this,arguments), m=state.ui.month||thisMonth(), C=state.contractors;
+  const first=c=>{ const D=[...state.labour.filter(r=>r.contractorId===c.id).map(r=>r.date),...state.storeTx.filter(t=>t.contractorId===c.id).map(t=>t.date)].filter(Boolean).sort(); return D[0]||''; };
+  const days=c=>{ const a=c.start||first(c); if(!a) return ''; const b=c.leftOn||todayStr(); return Math.max(0,Math.round((new Date(b)-new Date(a))/864e5)+1); };
+  const reg=simpleTable([['Contractor'],['Type'],['Work started'],['Left site'],['Status'],['Days on site',1]],C.map(c=>`<tr><td class="v"><b>${esc(c.name)}</b></td><td>${scType(c)==='daily'?'daily rate':'measurement'}</td>
+      <td><input type="date" class="coi" value="${esc(c.start||'')}" onchange="scSet('${c.id}','start',this.value)">${!c.start&&first(c)?` <small class="muted">first entry ${fmtD(first(c))}</small>`:''}</td>
+      <td><input type="date" class="coi" value="${esc(c.leftOn||'')}" onchange="if(this.value&&this.value<('${c.start||''}'||'0')){ toast('Left date is before start date'); render(); return; } scSet('${c.id}','leftOn',this.value)"></td>
+      <td>${c.leftOn?PILL('na','Left'):PILL('ok','Working')}</td><td class="calc r">${days(c)||'—'}</td></tr>`));
+  const box=panel('Contractors – add · work start · left site',`<div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px"><label style="display:flex;flex-direction:column;font-size:11.5px;color:#6b625b;font-weight:600">Name<input id="crNew" class="coi" style="width:240px" placeholder="New contractor name" onkeydown="if(event.key==='Enter')scAddCon()"></label><label style="display:flex;flex-direction:column;font-size:11.5px;color:#6b625b;font-weight:600">Work start<input id="crNewD" type="date" class="coi" value="${todayStr()}"></label><button class="btn p" onclick="scAddCon()">＋ Add contractor</button></div>`+reg,'type the date he left – he stays in reports, bills and the register');
+  /* month by month */
+  const M0=[...state.labour.map(r=>r.date),...state.execution.map(e=>e.date)].filter(Boolean).sort()[0], MS=[]; if(M0){ for(let x=monthOf(M0);x<=m;x=addMonth(x,1)) MS.push(x); }
+  let W=MS.slice(-12); const CC=C.filter(c=>W.some(x=>scMd(c.id,x)||scConSqm(c.id,x))); while(W.length>1&&!CC.some(c=>scMd(c.id,W[0])||scConSqm(c.id,W[0]))) W=W.slice(1);
+  let mm='';
+  if(W.length&&CC.length){ const cell=(md,sq)=>md||sq?`<b>${sq?fmtN(sq,0):'—'}</b><br><small class="muted">${md?fmtN(md,0)+' md':''}${md&&sq?' · '+fmtN(sq/md,1):''}</small>`:'—';
+    const tot=x=>({md:CC.reduce((a,c)=>a+scMd(c.id,x),0),sq:CC.reduce((a,c)=>a+scConSqm(c.id,x),0)});
+    mm=panel('Month by month – work done',simpleTable([['Contractor'],...W.map(x=>[monthLabel(x).replace(/ 20(\d\d)$/," '$1"),1]),['Total',1]],CC.map(c=>{ let A=0,B=0; const td=W.map(x=>{ const md=scMd(c.id,x), sq=scConSqm(c.id,x); A+=md; B+=sq; return `<td class="calc r">${cell(md,sq)}</td>`; }).join(''); return `<tr><td class="v"><a href="#" onclick="setUI('scMon',state.ui.scMon==='${c.id}'?'':'${c.id}');return false"><b>${esc(c.name)}</b></a>${c.leftOn?' <small class="muted">(left)</small>':''}</td>${td}<td class="calc r">${cell(A,B)}</td></tr>`; }),
+      (()=>{ let A=0,B=0; const td=W.map(x=>{ const t=tot(x); A+=t.md; B+=t.sq; return `<td class="r">${cell(t.md,t.sq)}</td>`; }).join(''); return `<tr><td><b>Site</b></td>${td}<td class="r">${cell(A,B)}</td></tr>`; })()),'big = sqm done · small = man-days · sqm per man-day · last 12 months · Excel button keeps a copy'); }
+  /* one contractor – every month, all figures */
+  const sel=C.find(c=>c.id===state.ui.scMon);
+  if(sel&&MS.length){ const hf=r=>num(r.hours===''||r.hours==null?stdH():r.hours)/stdH(), B=scBillsOf(sel.id), st=sel.start||first(sel);
+    const ML=MS.filter(x=>(!st||x>=monthOf(st))&&(!sel.leftOn||x<=monthOf(sel.leftOn)));
+    const R=ML.map(x=>{ const L=state.labour.filter(r=>r.contractorId===sel.id&&monthOf(r.date)===x), W=L.filter(r=>lbKind(r)!=='idle'), S=f=>W.reduce((a,r)=>a+num(r[f])*hf(r),0), b=B.find(y=>y.month===x);
+      return {x,days:new Set(L.map(r=>r.date)).size,car:S('carpenters'),hel:S('helpers'),fo:L.reduce((a,r)=>a+num(r.foremen)*hf(r),0),md:scMd(sel.id,x),idle:L.filter(r=>lbKind(r)==='idle').reduce((a,r)=>a+mandays([r]),0),sq:scConSqm(sel.id,x),cost:labourCost(L),b}; });
+    const T=R.reduce((a,r)=>({days:a.days+r.days,car:a.car+r.car,hel:a.hel+r.hel,fo:a.fo+r.fo,md:a.md+r.md,idle:a.idle+r.idle,sq:a.sq+r.sq,cost:a.cost+r.cost,g:a.g+(r.b?num(r.b.gross):0),n:a.n+(r.b?num(r.b.net):0),p:a.p+(r.b&&r.b.status==='Paid'?num(r.b.net):0)}),{days:0,car:0,hel:0,fo:0,md:0,idle:0,sq:0,cost:0,g:0,n:0,p:0});
+    const f1=v=>v?fmtN(v,1):'—';
+    mm+=panel(esc(sel.name)+' – every month',simpleTable([['Month'],['Days',1],['Carpenters',1],['Helpers',1],['Foreman',1],['Idle',1],['Sqm',1],['Sqm / md',1],['Labour '+cur(),1],['RA bill'],['Gross',1],['Net',1],['Paid']],R.map(r=>`<tr><td><b>${monthLabel(r.x)}</b></td><td class="calc r">${r.days||'—'}</td><td class="calc r">${f1(r.car)}</td><td class="calc r">${f1(r.hel)}</td><td class="calc r">${f1(r.fo)}</td><td class="calc r">${f1(r.idle)}</td><td class="calc r">${r.sq?fmtN(r.sq,1):'—'}</td><td class="calc r">${r.md&&r.sq?fmtN(r.sq/r.md,2):'—'}</td><td class="calc r">${r.cost?money(r.cost):'—'}</td><td>${r.b?'RA '+r.b.no+' · '+esc(r.b.status):'—'}</td><td class="calc r">${r.b?money(r.b.gross):'—'}</td><td class="calc r">${r.b?money(r.b.net):'—'}</td><td>${r.b&&r.b.paid?esc(r.b.paid.on):'—'}</td></tr>`),
+      `<tr><td><b>Overall</b></td><td class="r"><b>${T.days}</b></td><td class="r"><b>${f1(T.car)}</b></td><td class="r"><b>${f1(T.hel)}</b></td><td class="r"><b>${f1(T.fo)}</b></td><td class="r"><b>${f1(T.idle)}</b></td><td class="r"><b>${fmtN(T.sq,1)}</b></td><td class="r"><b>${T.md&&T.sq?fmtN(T.sq/T.md,2):'—'}</b></td><td class="r"><b>${money(T.cost)}</b></td><td></td><td class="r"><b>${money(T.g)}</b></td><td class="r"><b>${money(T.n)}</b></td><td><b>paid ${money(T.p)}</b></td></tr>`),
+      (st?'from '+fmtD(st):'')+(sel.leftOn?' to '+fmtD(sel.leftOn):' – working')+' · click the name again to close'); }
+  else if(CC.length) mm+=`<p class="muted" style="font-size:12.5px">Click a contractor's name in the table above to see all his months – labour, sqm, bills and payments.</p>`;
+  const k='<div class="panel"><div class="ph"><span>All sub-contractors', i=h.indexOf(k); return (i>=0?h.slice(0,i)+box+h.slice(i):h+box)+mm; }; }
 
 /* ================= trk63 · Labour: Daily labour report · Monthly summary (by category · by work · contractor × work) ================= */
 function lbAlloc(r){ /* man-days and ₹ of one row, spread on the works it was split to */
@@ -11009,6 +11044,36 @@ function lbReport(d){ const R=state.labour.filter(r=>r.date===d), C=state.contra
   const WX=WL.filter(w=>w!=='Idle'&&A.has(w));
   if(C.length&&WX.length) out+=panel('Contractor × work – man-days',simpleTable([['Contractor'],...WX.map(w=>[w,1]),['Total',1]],C.map(c=>{ const v=WX.map(w=>X.get(c.id+'|'+w)||0); return `<tr><td class="v"><b>${esc(c.name)}</b></td>${v.map(x=>`<td class="calc r">${x?fmtN(x,1):'—'}</td>`).join('')}<td class="calc r"><b>${fmtN(v.reduce((a,x)=>a+x,0),1)}</b></td></tr>`; })));
   return out; }; }
+
+/* ================= trk64 · Company asset: where it came from (Purchase · Central Yard · other sites) and where it went – source-wise, challan-wise, date order ================= */
+function asSrc(t){ const loc=(t.location||'').trim(), pty=(t.party||'').trim();
+  if(t.type==='Received (purchase)') return {k:'p|'+(pty||loc||'—'),n:pty||loc||'Supplier not given',kind:'Purchase'};
+  if(t.type==='Received (other site)'){ const n=loc||pty||'Not named'; return {k:'s|'+n.toLowerCase(),n,kind:/yard/i.test(n)?'Central yard':'Other site'}; }
+  if(/^Dispatched/.test(t.type)){ const n=loc||pty||'Not named'; return {k:'o|'+n.toLowerCase(),n,kind:/yard/i.test(n)?'Back to yard':'Sent to site',out:1}; }
+  return null; }
+function asGroups(){ const G=new Map(); state.ownedTx.forEach(t=>{ if(!t.ownedId||!num(t.qty)) return; const s=asSrc(t); if(!s) return; const o=ownObj(t), q=num(t.qty);
+    const g=G.get(s.k)||Object.assign({tx:[],nos:0,sqm:0,mt:0,val:0,docs:new Set(),last:'',first:''},s); g.tx.push(t); g.nos+=aNos(o,q); g.sqm+=ownSqm(t); g.mt+=aMt(o,q); g.val+=q*num(t.rate); g.docs.add((t.doc||t.invoiceNo||'')+'|'+t.date);
+    if(!g.last||t.date>g.last) g.last=t.date; if(!g.first||t.date<g.first) g.first=t.date; G.set(s.k,g); });
+  return [...G.values()]; }
+const asLine=g=>[g.sqm?fmtN(g.sqm,1)+' sqm':'',g.nos?fmtN(g.nos)+' nos':'',g.mt?fmtN(g.mt,2)+' MT':''].filter(Boolean).join(' · ')||'—';
+function asPanel(){ const G=asGroups(); if(!G.length) return ''; const f=state.ui.asSrc||'';
+  const noTo=state.ownedTx.filter(t=>t.ownedId&&num(t.qty)&&/^Dispatched/.test(t.type)&&!(t.location||'').trim()&&!(t.party||'').trim()), noFrom=state.ownedTx.filter(t=>t.ownedId&&num(t.qty)&&t.type==='Received (other site)'&&!(t.location||'').trim()&&!(t.party||'').trim());
+  const warn=(noTo.length?`<div class="banner">${PILL('bd','TO WHERE?')} <span>${noTo.length} dispatch line${noTo.length>1?'s have':' has'} no destination – fill “From / to” in the entries below (${noTo.slice(0,3).map(t=>fmtD(t.date)+(t.doc?' · '+esc(t.doc):'')).join(', ')}${noTo.length>3?' …':''}).</span></div>`:'')+(noFrom.length?`<div class="banner">${PILL('bd','FROM WHERE?')} <span>${noFrom.length} receipt line${noFrom.length>1?'s have':' has'} no source site / yard.</span></div>`:'');
+  const IN=G.filter(g=>!g.out).sort((a,b)=>b.sqm+b.mt-(a.sqm+a.mt)), OUT=G.filter(g=>g.out);
+  const ic=k=>k==='Purchase'?'🛒':/yard/i.test(k)?'🏭':'🏗';
+  if(!f){ const card=g=>`<div class="fdc" onclick="setUI('asSrc','${g.k.replace(/'/g,"\\'")}')"><span class="ic">${ic(g.kind)}</span><div><b>${esc(g.n)}</b><div class="l">${g.kind} · ${asLine(g)}<br>${g.docs.size} challan${g.docs.size>1?'s':''} · ${fmtD(g.first)}${g.first!==g.last?' – '+fmtD(g.last):''}${g.val?' · '+money(g.val):''}</div></div><span class="go">›</span></div>`;
+    const T=k=>G.filter(g=>g.kind===k).reduce((a,g)=>({sqm:a.sqm+g.sqm,mt:a.mt+g.mt}),{sqm:0,mt:0});
+    const sum=['Purchase','Central yard','Other site'].map(k=>{ const t=T(k); return t.sqm||t.mt?kpi(k,t.sqm?fmtN(t.sqm,0)+' sqm':fmtN(t.mt,2)+' MT',t.sqm&&t.mt?fmtN(t.mt,2)+' MT':''):''; }).join('');
+    return FD_CSS+warn+panel('Where it came from – and where it went',`${sum?`<div class="kpis">${sum}</div>`:''}<h4 style="margin:6px 0">Received from</h4><div class="fdg">${IN.map(card).join('')||'<p class="muted">Nothing received yet.</p>'}</div>${OUT.length?`<h4 style="margin:12px 0 6px">Sent to</h4><div class="fdg">${OUT.map(card).join('')}</div>`:''}
+      <p class="muted" style="font-size:12.5px;margin-top:8px">In each entry below choose the <b>Type</b> (purchase / from other site / dispatched) and the <b>From / to</b> location (Central Yard, site name, supplier). Add a new site or yard with ＋ location.</p>`,'click one to see its challans'); }
+  const g=G.find(x=>x.k===f); if(!g){ state.ui.asSrc=''; return asPanel(); }
+  const C=new Map(); g.tx.forEach(t=>{ const k=t.date+'|'+(t.doc||t.invoiceNo||'—'); if(!C.has(k)) C.set(k,[]); C.get(k).push(t); });
+  const rows=[...C.entries()].sort((a,b)=>b[0].localeCompare(a[0])).flatMap(([k,L])=>{ const [d,doc]=k.split('|'), sq=L.reduce((a,t)=>a+ownSqm(t),0), mt=L.reduce((a,t)=>a+aMt(ownObj(t),num(t.qty)),0), inv=[...new Set(L.map(t=>t.invoiceNo).filter(Boolean))].join(', ');
+    return [`<tr class="scg"><td style="background:#f3ede6"><b>${fmtD(d)}</b></td><td colspan="2" style="background:#f3ede6"><b>${esc(doc)}</b>${inv&&inv!==doc?` <small class="muted">inv ${esc(inv)}</small>`:''}${L[0].areaId?` <small class="muted">· ${esc(areaName(L[0].areaId))}</small>`:''}</td><td class="r" style="background:#f3ede6"><b>${sq?fmtN(sq,2):''}</b></td><td class="r" style="background:#f3ede6"><b>${mt?fmtN(mt,3):''}</b></td><td class="r" style="background:#f3ede6"><b>${L.some(t=>num(t.rate))?money(L.reduce((a,t)=>a+num(t.qty)*num(t.rate),0)):''}</b></td></tr>`,
+      ...L.map(t=>{ const o=ownObj(t); return `<tr><td></td><td>${esc(o.item||'?')} <small class="muted">${esc(o.atype||'')}</small></td><td class="calc r">${fmtN(t.qty)} ${esc(o.unit||'')}</td><td class="calc r">${ownSqm(t)?fmtN(ownSqm(t),2):'—'}</td><td class="calc r">${aMt(o,num(t.qty))?fmtN(aMt(o,num(t.qty)),3):'—'}</td><td class="calc r">${num(t.rate)?money(num(t.qty)*num(t.rate)):'—'}</td></tr>`; })]; });
+  const crumb=CR_CSS+`<div class="crp" style="margin:0 0 8px"><a onclick="setUI('asSrc','')">Where it came from</a><span>›</span>${esc(g.n)} <small class="muted" style="margin-left:6px">${g.kind}</small></div>`;
+  return crumb+panel(esc(g.n)+' – challan by challan',`<div class="kpis">${kpi(g.out?'Sent':'Received',asLine(g),g.docs.size+' challans')}${kpi('First',fmtD(g.first))}${kpi('Last',fmtD(g.last))}${g.val?kpi('Value',money(g.val)):''}</div>`+simpleTable([['Date'],['Challan / item'],['Qty',1],['Sqm',1],['MT',1],[cur(),1]],rows,`<tr><td colspan="3"><b>Total</b></td><td class="r"><b>${fmtN(g.sqm,2)}</b></td><td class="r"><b>${fmtN(g.mt,3)}</b></td><td class="r"><b>${g.val?money(g.val):''}</b></td></tr>`),'newest first'); }
+{ const o=PAGES.owned; PAGES.owned=function(){ const h=o.apply(this,arguments), p=asPanel(); if(!p) return h; const i=h.indexOf('<div class="panel"'); return i>=0?h.slice(0,i)+p+h.slice(i):h+p; }; }
 </script>
 </body>
 </html>
