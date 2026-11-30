@@ -661,7 +661,7 @@ select.dzin{width:auto;max-width:230px;text-align:left}
 <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="if(this.files[0])restoreBackup(this.files[0]);this.value=''">
 <input type="file" id="fsPick" style="display:none" onchange="fsOpenFile(this.files[0]);this.value=''">
 
-<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.11.30-0033"; window.__FORMTRACK_VERNAME="30 Nov 00:33"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
+<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.11.30-0904"; window.__FORMTRACK_VERNAME="30 Nov 09:04"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
 <script>
 /* FormTrack */
 const STORE_KEY = 'formtrack_data_v2';
@@ -10860,12 +10860,13 @@ const TD_K={
 const tdKey=(k,id)=>k+'~'+id, tdSplit=key=>{ const i=key.indexOf('~'); return i<0?['mat',key]:[key.slice(0,i),key.slice(i+1)]; };
 function tdObj(key){ const [k,id]=tdSplit(key), K=TD_K[k]; if(!K) return null; const i=K.items().find(x=>x.id===id)||(k==='rent'?state.items.find(x=>x.id===id):null); return i?{k,K,i}:null; }
 function tdItems(cid){ const out=[], add=new Set(TDX.add[cid]||[]);
-  Object.entries(TD_K).forEach(([k,K])=>K.items().forEach(i=>{ const key=tdKey(k,i.id); if(!add.has(key)&&!K.used(i,cid)) return; out.push({key,k,K,i,hold:K.hold(i,cid),can:K.can(i)}); }));
+  Object.entries(TD_K).forEach(([k,K])=>K.items().forEach(i=>{ const key=tdKey(k,i.id); if(!add.has(key)&&!K.used(i,cid)) return; const hold=K.hold(i,cid); if(!add.has(key)&&!(hold>1e-9)) return; out.push({key,k,K,i,hold,can:K.can(i)}); }));
   return out.sort((a,b)=>Object.keys(TD_K).indexOf(a.k)-Object.keys(TD_K).indexOf(b.k)||b.hold-a.hold||String(a.K.name(a.i)).localeCompare(String(b.K.name(b.i)))); }
 function tdLast(cid){ const all=[]; state.storeTx.filter(t=>t.contractorId===cid&&TD_T.some(x=>x[2]===t.type)).forEach(t=>all.push([t.date,tdKey(state.items.some(i=>i.id===t.itemId)?'rent':'mat',t.itemId),TD_T.find(x=>x[2]===t.type)[0],t.qty]));
   state.consTx.filter(t=>t.contractorId===cid&&/^(Issued|Returned by contractor)$/.test(t.type)).forEach(t=>all.push([t.date,tdKey('cons',t.itemId),t.type==='Issued'?'i':'g',t.qty]));
   state.machineTx.filter(t=>t.contractorId===cid&&/^(Issued to vendor|Returned from vendor|Damaged)$/.test(t.type)).forEach(t=>all.push([t.date,tdKey('tool',t.machineId),t.type==='Issued to vendor'?'i':t.type==='Damaged'?'d':'g',t.qty]));
   if(!all.length) return toast('No earlier entry for this contractor.'); const d=all.map(x=>x[0]).sort().pop();
+  TDX.add[cid]=[...new Set([...(TDX.add[cid]||[]),...all.filter(x=>x[0]===d).map(x=>x[1])])]; render();
   all.filter(x=>x[0]===d).forEach(([,key,k,q])=>{ const e=document.getElementById('td_'+k+'_'+key); if(e){ e.value=num(e.value)+num(q); tdAfter(key); } });
   toast('Filled from '+fmtD(d)+' – change only what is different.'); }
 function tdSave(cid){ const bk=state.ui.tdMode==='b', d=bk?(qv('td_bon')||tdDate()):tdDate(), ar=qv('td_area'), sy=qv('td_sys'), src=qv('td_bsrc')||'s', fr=qv('td_bfrom'); let n=0, bad='';
@@ -11074,6 +11075,49 @@ function asPanel(){ const G=asGroups(); if(!G.length) return ''; const f=state.u
   const crumb=CR_CSS+`<div class="crp" style="margin:0 0 8px"><a onclick="setUI('asSrc','')">Where it came from</a><span>›</span>${esc(g.n)} <small class="muted" style="margin-left:6px">${g.kind}</small></div>`;
   return crumb+panel(esc(g.n)+' – challan by challan',`<div class="kpis">${kpi(g.out?'Sent':'Received',asLine(g),g.docs.size+' challans')}${kpi('First',fmtD(g.first))}${kpi('Last',fmtD(g.last))}${g.val?kpi('Value',money(g.val)):''}</div>`+simpleTable([['Date'],['Challan / item'],['Qty',1],['Sqm',1],['MT',1],[cur(),1]],rows,`<tr><td colspan="3"><b>Total</b></td><td class="r"><b>${fmtN(g.sqm,2)}</b></td><td class="r"><b>${fmtN(g.mt,3)}</b></td><td class="r"><b>${g.val?money(g.val):''}</b></td></tr>`),'newest first'); }
 { const o=PAGES.owned; PAGES.owned=function(){ const h=o.apply(this,arguments), p=asPanel(); if(!p) return h; const i=h.indexOf('<div class="panel"'); return i>=0?h.slice(0,i)+p+h.slice(i):h+p; }; }
+
+/* ================= trk65 · Entry lock: saved entries older than the free days can be changed or deleted only with the Owner PIN · every unlock is logged ================= */
+let ELK_UNTIL=0, ELK_FAILS=0, ELK_WAIT=0;
+const elkMode=()=>['upto','days'].includes(state.meta.elkMode)?state.meta.elkMode:'off', elkOn=()=>elkMode()!=='off', elkDays=()=>{ const v=state.meta.elkDays; return v===''||v==null?1:Math.max(0,num(v)); };
+const elkCut=()=>elkMode()==='upto'?(state.meta.elkUpto?addDays(state.meta.elkUpto,1):''):addDays(todayStr(),-elkDays());               /* entries dated before this are locked */
+const elkOpen=()=>Date.now()<ELK_UNTIL;
+function elkLockedDate(d){ const c=elkCut(); return elkOn()&&!!c&&!!d&&String(d)<c&&!elkOpen(); }
+function elkRow(arr,id){ try{ const r=(state[RA(arr)]||[]).find(x=>x.id===id); return r&&r.date?r:null; }catch(e){ return null; } }
+function elkLog(what){ if(!Array.isArray(state.elkLog)) state.elkLog=[]; state.elkLog.push({id:uid(),_u:nowMs(),at:nowMs(),by:typeof audWho==='function'?audWho():'',what}); if(state.elkLog.length>300) state.elkLog=state.elkLog.slice(-300); }
+function elkAsk(what,fn){ const old=document.getElementById('cfm'); if(old) old.remove(); const P=GP.get();
+  const d=document.createElement('div'); d.id='cfm'; d.className='cfm';
+  d.innerHTML=`<div class="cfm-box" role="dialog" aria-modal="true"><p><b>🔒 Locked entry</b></p><p style="font-size:13.5px">${esc(what)}<br>Entries ${elkMode()==='upto'?'up to '+fmtD(state.meta.elkUpto):'older than '+(elkDays()===0?'today':elkDays()===1?'yesterday':elkDays()+' days')} are locked (Backup &amp; Settings → Entry lock) so that Store Stock, the Contractor Register, labour and bills cannot change by mistake.</p>
+    ${P?`<label class="lkf">Owner PIN<input id="elkp" type="password" inputmode="numeric" autocomplete="off"></label><label class="lkf">Reason (kept in the log)<input id="elkr" autocomplete="off" placeholder="e.g. wrong qty on challan 45"></label>`:`<p class="note">No Owner PIN is set on this device, so locked entries cannot be opened. Set it in Backup &amp; Settings → Protection.</p>`}
+    <div class="lk-msg" id="elkm"></div><div class="acts"><button class="btn" id="cfmNo">Cancel</button>${P?'<button class="btn p" id="cfmYes">Unlock for 15 minutes</button>':`<button class="btn p" onclick="document.getElementById('cfm').remove();go('data')">Set Owner PIN</button>`}</div></div>`;
+  document.body.appendChild(d); d.querySelector('#cfmNo').onclick=()=>{ d.remove(); render(); };
+  const y=d.querySelector('#cfmYes'); if(y) y.onclick=async()=>{ const say=t=>{ d.querySelector('#elkm').textContent=t; };
+    if(Date.now()<ELK_WAIT){ say(`Too many wrong tries – wait ${Math.ceil((ELK_WAIT-Date.now())/1000)} s.`); return; }
+    const why=d.querySelector('#elkr').value.trim(); if(!why){ say('Write the reason – it is kept in the log.'); return; }
+    const h=await gHash(d.querySelector('#elkp').value,gUn(P.salt),P.iter); if(h!==P.hash){ ELK_FAILS++; if(ELK_FAILS>=3) ELK_WAIT=Date.now()+60000; say('Wrong Owner PIN.'+(ELK_FAILS>=3?' Wait 1 minute.':'')); return; }
+    ELK_FAILS=0; ELK_UNTIL=Date.now()+15*60000; elkLog(what+' · '+why); d.remove(); save(); toast('Unlocked for 15 minutes'); try{ fn(); }catch(e){} };
+  setTimeout(()=>{ const i=d.querySelector('input'); if(i) i.focus(); },50); }
+/* every table edit / delete goes through these */
+{ const o=setField; setField=function(arr,id,key,val,isNum){ const r=elkRow(arr,id); if(r&&(elkLockedDate(r.date)||(key==='date'&&elkLockedDate(val)))){ render(); const a=arguments; elkAsk('Change '+key+' of the entry dated '+fmtD(r.date),()=>{ o.apply(this,a); render(); }); return; } return o.apply(this,arguments); }; }
+{ const o=delRow; delRow=function(arr,id){ const r=elkRow(arr,id); if(r&&elkLockedDate(r.date)){ const a=arguments; elkAsk('Delete the entry dated '+fmtD(r.date),()=>o.apply(this,a)); return; } return o.apply(this,arguments); }; }
+{ const o=qeDel; qeDel=function(arr,id){ const r=elkRow(arr,id); if(r&&elkLockedDate(r.date)){ const a=arguments; elkAsk('Delete the entry dated '+fmtD(r.date),()=>o.apply(this,a)); return; } return o.apply(this,arguments); }; }
+/* Labour Deployment: changing an old day */
+{ const o=lbSave; lbSave=function(){ const d=state.ui.lbD||todayStr(); if(elkLockedDate(d)&&state.labour.some(r=>r.date===d)){ elkAsk('Change labour of '+fmtD(d),()=>o.apply(this,[])); return; } return o.apply(this,arguments); }; }
+/* Issue / return on an old date */
+{ const o=tdSave; tdSave=function(cid){ const bk=state.ui.tdMode==='b', d=bk?(qv('td_bon')||tdDate()):tdDate(); if(elkLockedDate(d)){ const a=arguments; elkAsk('Issue / return entry dated '+fmtD(d)+' for '+conName(cid),()=>o.apply(this,a)); return; } return o.apply(this,arguments); }; }
+/* typed work qty */
+if(typeof scQDel==='function'){ const o=scQDel; scQDel=function(id){ const q=scA('scQ').find(x=>x.id===id); if(q&&elkLockedDate(q.date)){ elkAsk('Delete typed work dated '+fmtD(q.date),()=>o(id)); return; } return o(id); }; }
+/* settings */
+function elkSet(k,v){ const doIt=()=>{ state.meta[k]=v; touchMeta(k); elkLog(k==='elkMode'?'Entry lock: '+({off:'turned off',upto:'lock up to a date',days:'lock older entries'})[v]:k==='elkUpto'?'Entry lock: locked up to '+fmtD(v):'Entry lock: free days changed'); save(); render(); };
+  if(elkOn()&&elkCut()&&GP.get()&&!elkOpen()){ elkAsk('Change the entry lock setting',doIt); return; } doIt(); }
+{ const o=guardPanel; guardPanel=function(){ const h=o.apply(this,arguments), L=(state.elkLog||[]).slice(-15).reverse(), P=GP.get();
+  const md=elkMode();
+  return h+panel('Entry lock – optional security for old entries',`<p>${md==='off'?PILL('na','OFF')+' Everything is free – add, change and delete rows as normal.':PILL('ok','ON')+` Entries dated before <b>${fmtD(elkCut())}</b> need the Owner PIN to change or delete. Newer entries are free.`}${md!=='off'&&!P?' <b class="neg">Set the Owner PIN above – without it locked entries cannot be opened.</b>':''}</p>
+    <div class="frm"><label>Lock<select class="coi" onchange="elkSet('elkMode',this.value)"><option value="off" ${md==='off'?'selected':''}>Off – everything free</option><option value="upto" ${md==='upto'?'selected':''}>Lock up to a date (month closed)</option><option value="days" ${md==='days'?'selected':''}>Lock entries older than …</option></select></label>
+    ${md==='upto'?`<label>Locked up to (incl.)<input type="date" class="coi" value="${esc(state.meta.elkUpto||'')}" onchange="elkSet('elkUpto',this.value)"></label>`:''}
+    ${md==='days'?`<label>Free to change<select class="coi" onchange="elkSet('elkDays',this.value)">${[[0,'today only'],[1,'today + yesterday'],[2,'last 3 days'],[6,'last 7 days'],[29,'last 30 days']].map(([v,l])=>`<option value="${v}" ${elkDays()===v?'selected':''}>${l}</option>`).join('')}</select></label>`:''}</div>
+    <p class="note hint">Example: after October is checked and billed, choose “Lock up to a date” → 31-10-2026. October entries then need the Owner PIN; November stays free. Turning the lock on or off needs the Owner PIN too.</p>
+    <p class="note hint">Locked: every dated entry – challans, store / consumable / asset / tool movements, issue &amp; return, execution, labour, typed work. Approved RA bills are always locked. Unlock lasts 15 minutes and is written in the log below with the reason.</p>
+    ${L.length?simpleTable([['When'],['By'],['What · reason']],L.map(x=>`<tr><td>${new Date(x.at).toLocaleString('en-IN')}</td><td>${esc(x.by||'—')}</td><td>${esc(x.what)}</td></tr>`)):''}`); }; }
 </script>
 </body>
 </html>
