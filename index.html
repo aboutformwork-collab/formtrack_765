@@ -661,7 +661,7 @@ select.dzin{width:auto;max-width:230px;text-align:left}
 <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="if(this.files[0])restoreBackup(this.files[0]);this.value=''">
 <input type="file" id="fsPick" style="display:none" onchange="fsOpenFile(this.files[0]);this.value=''">
 
-<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.11.30-1635"; window.__FORMTRACK_VERNAME="30 Nov 16:35"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
+<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.01-1338"; window.__FORMTRACK_VERNAME="01 Dec 13:38"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
 <script>
 /* FormTrack */
 const STORE_KEY = 'formtrack_data_v2';
@@ -928,7 +928,7 @@ function monthRent(sId,aId,m){
     C.rent.set(key,res); return res;
   }
   const rr=rateRow(sId,aId), req=rr?num(rr.requiredSqm):0;
-  let rate=rr?num(rr.rate):0; if(!rate){ const sh=(state.shifts||[]).filter(t=>t.systemId===sId&&t.toAreaId===aId).sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0]; const r2=sh?rateRow(sId,sh.fromAreaId):null; rate=r2?num(r2.rate):num((state.rates.find(r=>r.systemId===sId&&num(r.rate))||{}).rate); }
+  let rate=rr?num(rr.rate):0; if(!rate){ const sh=(state.shifts||[]).filter(t=>t.systemId===sId&&t.toAreaId===aId).sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0]; const r2=sh?rateRow(sId,sh.fromAreaId):null; rate=r2?num(r2.rate):0; }   /* no rate for this area → rent not counted (never borrow another area's rate) – shown as a warning */
   const dim=daysInMonth(m), today=todayStr();
   let sqmDays=0, excessDays=0, daysCounted=0, peak=0;
   for(let day=1; day<=dim; day++){
@@ -946,11 +946,14 @@ function systemMonthRent(sId,m){
 }
 function avgRate(sId){ const rs=state.rates.filter(r=>r.systemId===sId && num(r.rate)>0); return rs.length? rs.reduce((a,r)=>a+num(r.rate),0)/rs.length : 0; }
 function damageClaims(sId,m){ return state.ledger.filter(t=>t.systemId===sId && t.type==='Damage claim' && (!m||monthOf(t.date)===m)).reduce((a,t)=>a+num(t.amount),0); }
-function invoiceFor(sId,m){ const v=state.invoices.filter(i=>i.systemId===sId && i.month===m && num(i.amount)); return v.length? v.reduce((a,i)=>a+num(i.amount),0) : null; }
+function invoiceRaw(sId,m){ const v=state.invoices.filter(i=>i.systemId===sId && i.month===m && num(i.amount)); return v.length? v.reduce((a,i)=>a+num(i.amount),0) : null; }
+function invoiceFor(sId,m){ return invoiceRaw(sId,m); }   /* net of credit notes – redefined in trk66 */
 function invoiceDiff(i){
   const r=systemMonthRent(i.systemId,i.month), diff=num(i.amount)-r.rent, ar=avgRate(i.systemId);
-  return {calc:r.rent,diff,sqm:ar?diff/ar:0,partial:r.partial};
+  const nr=sysNoRate(i.systemId,i.month);   /* an area with material but no WO rate → the difference is not real: treat it as "not checkable" until the rate is set */
+  return {calc:r.rent,diff,sqm:ar?diff/ar:0,partial:r.partial||nr.length>0,noRate:nr};
 }
+function sysNoRate(sId,m){ const me=m?m+'-'+pad(daysInMonth(m)):todayStr(); return [...new Set(state.ledger.filter(t=>t.systemId===sId&&t.type==='Received'&&num(t.sqm)>0&&t.date<=me).map(t=>t.areaId))].filter(a=>{ const rr=rateRow(sId,a); if(rr&&num(rr.rate)) return false; const sh=(state.shifts||[]).some(x=>x.systemId===sId&&x.toAreaId===a); return !sh; }).map(areaName); }
 function projectStart(){
   const ds=[...state.ledger.map(t=>t.date),...state.execution.map(e=>e.date),...state.labour.map(l=>l.date),...state.consTx.map(t=>t.date)].filter(Boolean).sort();
   return ds[0]||todayStr();
@@ -1679,6 +1682,7 @@ PAGES.dashboard=()=>{
 
   // 1. System cost
   h+=`<div class="chips dtabs">${DTABS.filter(([k])=>(DTSEC[k]||[]).some(dOn)).map(([k,l])=>`<button class="btn ${dTab()===k?'p':''}" onclick="setUI('dashTab','${k}')">${l}</button>`).join('')}</div>`;
+  if(dTab()==='ov'&&typeof wbsDash==='function') h+=wbsDash();
   if(dTab()==='ov'&&dOn('alerts')) h+=panel('Alerts',alertsHtml());
   /* SYSTEM COST = rent for the REQUIRED sqm (+ labour / consumables / owned when entered) ÷ executed qty.
      Rent for material above the required sqm (Rental Rates) is kept apart as EXCESS. */
@@ -1781,7 +1785,8 @@ PAGES.dashboard=()=>{
 function alertsHtml(){
   const out=[];
   state.rates.forEach(r=>{ const s=sysObj(r.systemId); if(s&&s.ownership==='Rental'&&!num(r.rate)&&balanceOn(r.systemId,r.areaId,todayStr())>0) out.push(['wn',`${esc(s.name)} – ${esc(areaName(r.areaId))}: material on site but rental rate not entered.`]); });
-  state.invoices.forEach(i=>{ const d=invoiceDiff(i); if(!d.partial&&Math.abs(d.diff)>num(state.meta.tolerance)) out.push(['bd',`Invoice ${esc(i.invoiceNo||'')} ${esc(sysName(i.systemId))} ${monthLabel(i.month)}: ${d.diff>0?'over':'under'}-billed by ${money(Math.abs(d.diff))} (≈ ${fmtN(Math.abs(d.sqm),1)} sqm).`]); });
+  const noRate={}; rentalSystems().filter(s=>!isPcs(s.id)).forEach(s=>{ [...new Set(state.ledger.filter(t=>t.systemId===s.id&&t.type==='Received'&&num(t.sqm)>0).map(t=>t.areaId))].forEach(a=>{ const rr=rateRow(s.id,a); if(!rr||!num(rr.rate)){ (noRate[s.id]=noRate[s.id]||[]).push(areaName(a)); if(!rr) out.push(['bd',`${esc(s.name)} – ${esc(areaName(a))}: material received but no WO rate – its rent is not counted. Set the rate in Project Setup › Rates.`]); } }); });
+  state.invoices.forEach(i=>{ const d=invoiceDiff(i); if(d.noRate.length&&num(i.amount)){ out.push(['wn',`Invoice ${esc(i.invoiceNo||'')} ${esc(sysName(i.systemId))} ${monthLabel(i.month)}: bill check not possible – ${esc(d.noRate.join(', '))} has no WO rate, so its rent is not counted. Set the rate first.`]); return; } if(!d.partial&&Math.abs(d.diff)>num(state.meta.tolerance)) out.push(['bd',`Invoice ${esc(i.invoiceNo||'')} ${esc(sysName(i.systemId))} ${monthLabel(i.month)}: ${d.diff>0?'over':'under'}-billed by ${money(Math.abs(d.diff))} (≈ ${fmtN(Math.abs(d.sqm),1)} sqm).`]); });
   state.consItems.forEach(c=>{ const s=consStock(c.id); if(s<0) out.push(['bd',`${esc(c.item)}: issued more than received (${fmtN(s,2)} ${esc(c.unit)}).`]); else if(num(c.minStock)&&s<num(c.minStock)) out.push(['wn',`${esc(c.item)}: stock ${fmtN(s,2)} ${esc(c.unit)} below minimum ${fmtN(c.minStock)}.`]); });
   state.owned.forEach(o=>{ const c=ownedCalc(o); if(c.lifeLeft<=0.1) out.push(['wn',`${esc(sysName(o.systemId))} – ${esc(o.item)}: ${c.lifeLeft<=0?'expected life used up':'under 10% life left'} (${fmtN(c.used,1)}/${c.exp} uses).`]); });
   ownedSystems().forEach(s=>{ if(state.execution.some(e=>e.systemId===s.id)&&!ownedSqm(s.id)) out.push(['wn',`${esc(s.name)}: no Sqm items in Owned Material, so its repetition and material cost can't be worked out.`]); });
@@ -2161,7 +2166,7 @@ PAGES.invoices=()=>{
     {key:'amount',label:`Invoice rent (${cur()})`,type:'number',r:1},{label:'Our calculation',r:1,calc:i=>money(invoiceDiff(i).calc)},
     {label:'Difference',r:1,calc:i=>{ if(!num(i.amount)) return '<span class="muted">—</span>'; const d=invoiceDiff(i).diff; return `<span class="${d>0?'neg':d<0?'pos':''}">${d>0?'+':''}${money(d)}</span>`;}},
     {label:'≈ Sqm',r:1,calc:i=>num(i.amount)?fmtN(invoiceDiff(i).sqm,1):'<span class="muted">—</span>'},
-    {label:'Status',calc:i=>{const d=invoiceDiff(i); if(!num(i.amount)) return PILL('na','Bill not entered'); if(d.partial) return PILL('na','Month running'); return Math.abs(d.diff)>num(state.meta.tolerance)? PILL('bd',d.diff>0?'Over-billed':'Under-billed') : PILL('ok','OK');}},
+    {label:'Status',calc:i=>{const d=invoiceDiff(i); if(!num(i.amount)) return PILL('na','Bill not entered'); if(d.noRate&&d.noRate.length) return PILL('wn','Rate missing'); if(d.partial) return PILL('na','Month running'); return Math.abs(d.diff)>num(state.meta.tolerance)? PILL('bd',d.diff>0?'Over-billed':'Under-billed') : PILL('ok','OK');}},
     {key:'remarks',label:'Remarks'}],{totals:['amount']}));
   h+=billCheck();
   h+=billPredictPanel();
@@ -2192,7 +2197,7 @@ function vbBills(sId){ const today=todayStr(); return [...new Set(state.invoices
 function vbFind(sId){ const B=vbBills(sId); if(!B.length){ toast('Enter at least one full-month bill in Step 1 first.'); return; }
   const hasItem=state.items.some(i=>i.systemId===sId&&num(i.ratePcDay)), R=[];
   (hasItem?['sqm','item']:['sqm']).forEach(basis=>['actual','d30'].forEach(div=>['dn','inv','next'].forEach(start=>['charged','not'].forEach(ret=>[0,18].forEach(gst=>{
-    const o={basis,div,start,ret,gst,fac:1}, P=B.map(m=>vbPredict(sId,m,o)), A=B.map(m=>invoiceFor(sId,m));
+    const o={basis,div,start,ret,gst,fac:1}, P=B.map(m=>vbPredict(sId,m,o)), A=B.map(m=>invoiceRaw(sId,m));
     const err=B.reduce((e,_,k)=>e+Math.abs(P[k]-A[k])/Math.max(1,A[k]),0)/B.length;
     const sp=P.reduce((x,p,k)=>x+p*A[k],0), pp=P.reduce((x,p)=>x+p*p,0), fac=pp?sp/pp:1, ef=B.reduce((e,_,k)=>e+Math.abs(P[k]*fac-A[k])/Math.max(1,A[k]),0)/B.length;
     R.push({o,err,fac,ef}); })))));
@@ -2208,7 +2213,7 @@ function billPredictPanel(){ const RS=rentalSystems().filter(x=>!isPcs(x.id)||st
   const F=state.ui.vbFound; if(F&&F.sId===sId){ h+=`<div class="prdone" style="background:#eef6fb;border-color:#9cc7de"><b>Best matches with your ${F.months} bill${F.months>1?'s':''}:</b>${F.top.map((r,k)=>`<div class="pd"><b>${k+1}.</b> ${vbDesc(r.o)} → off by <b>${fmtN(r.err*100,2)}%</b> <button class="btn sm" onclick="vbUse(${k})">Use</button></div>`).join('')}
     <div class="pd"><b>★</b> ${vbDesc(F.facBest.o)} with <b>vendor sqm × ${fmtN(F.facBest.fac,4)}</b> → off by <b>${fmtN(F.facBest.ef*100,2)}%</b>${Math.abs(F.facBest.fac-1)>0.005?` <span class="neg">– the bills work out as if the vendor counts ${fmtN(Math.abs(F.facBest.fac-1)*100,1)}% ${F.facBest.fac>1?'more':'less'} sqm than your challans</span>`:''} <button class="btn sm" onclick="vbUse('f')">Use</button></div></div>`; }
   const L0=state.ledger.filter(t=>t.systemId===sId&&t.date).map(t=>t.date).concat(state.itemTx.filter(t=>t.systemId===sId&&t.date).map(t=>t.date)).sort()[0]; if(!L0) return panel('Bill predictor',h+'<p class="note">No challans yet.</p>');
-  const rows=[]; for(let m=monthOf(L0); m<=tm; m=addMonth(m,1)){ const run=m===tm, p=vbPredict(sId,m,o), pf=run?vbPredict(sId,m,o,true):p, a=invoiceFor(sId,m), wo=systemMonthRent(sId,m).rent, d=a!==null&&num(a)>0?num(a)-p:null;
+  const rows=[]; for(let m=monthOf(L0); m<=tm; m=addMonth(m,1)){ const run=m===tm, p=vbPredict(sId,m,o), pf=run?vbPredict(sId,m,o,true):p, a=invoiceRaw(sId,m), wo=systemMonthRent(sId,m).rent, d=a!==null&&num(a)>0?num(a)-p:null;
     rows.push(`<tr class="${run?'dnew':''}"><td class="v"><b>${monthLabel(m)}</b>${run?' <small class="muted">running</small>':''}</td><td class="calc r">${money(wo)}</td><td class="calc r"><b>${money(p)}</b>${run?`<br><small class="muted">full month ≈ ${money(pf)}</small>`:''}</td><td class="calc r">${a!==null&&num(a)>0?money(a):'—'}</td><td class="calc r">${d===null?'—':`<b class="${Math.abs(d)>Math.max(num(state.meta.tolerance),1)?'neg':''}">${d>0?'+':''}${money(d)}</b><br><small class="muted">${fmtN(d/Math.max(1,p)*100,1)}%</small>`}</td><td class="calc r">${a!==null&&num(a)>0?`<span class="${num(a)-wo>1?'neg':''}">${num(a)-wo>0?'+':''}${money(num(a)-wo)}</span>`:`<span class="${pf-wo>1?'neg':''}">≈ ${pf-wo>0?'+':''}${money(pf-wo)}</span>`}</td></tr>`); }
   h+=simpleTable([['Month'],['As per WO (your rent)',1],['Predicted vendor bill',1],['Actual bill',1],['Bill vs prediction',1],['Vendor above WO',1]],rows.reverse());
   return panel('Bill predictor – '+esc(sysName(sId)),h,vbDesc(o)); }
@@ -2240,7 +2245,7 @@ function billCheck(){
   const months=[...new Set(state.invoices.map(i=>i.month).filter(Boolean).concat((state.billLines||[]).map(x=>x.month)))].sort().reverse();
   const m=state.ui.blMonth||months[0]||thisMonth(), sId=state.ui.blSys&&sysObj(state.ui.blSys)?state.ui.blSys:(state.invoices.find(i=>i.month===m)||{}).systemId||sysL[0].id;
   if(!state.ui.blMonth) state.ui.blMonth=m; if(!state.ui.blSys) state.ui.blSys=sId;
-  const inv=invoiceFor(sId,m), calc=systemMonthRent(sId,m).rent, R=billCompare(sId,m);
+  const inv=invoiceRaw(sId,m), calc=systemMonthRent(sId,m).rent, R=billCompare(sId,m);
   let h=`<div class="chips" style="margin-top:14px"><label>Check bill of</label><select onchange="setUI('blMonth',this.value)">${[...new Set([m,...months])].sort().reverse().map(x=>`<option value="${x}" ${x===m?'selected':''}>${monthLabel(x)}</option>`).join('')}</select>${sysL.map(x=>`<button class="btn sm ${x.id===sId?'p':''}" onclick="setUI('blSys','${x.id}')">${esc(x.name)}</button>`).join('')}<button class="btn sm stmtb" onclick="exportRentStatement('${sId}')">⬇ Rent statement – ${esc(sysName(sId))} (Excel)</button></div>`;
   h+=`<div class="kpis">${kpi('Vendor bill',inv!==null?money(inv):'—',inv!==null?'from Vendor invoices above':'enter the bill above')}${kpi('Our rent',money(calc),'from your challans')}${kpi('Extra charged',inv!==null?money(inv-calc):'—',inv!==null&&Math.abs(inv-calc)>0.5?'≈ '+fmtN((inv-calc)/(avgRate(sId)||1),1)+' sqm for the full month':'',inv!==null&&inv-calc>num(state.meta.tolerance)?'warn':'')}${kpi('Found in bill lines',R.lines.length?money(R.extra):'—',R.lines.length?(inv!==null&&inv-calc>0.5?fmtN(Math.min(100,R.extra/(inv-calc)*100),0)+'% of the extra explained':''):'add the bill lines below',R.lines.length&&R.extra>0.5?'warn':'')}</div>`;
   if(R.segs.length){
@@ -10524,7 +10529,8 @@ const lbWkOf=el=>{ const t=String(el||'').toLowerCase().trim(); if(!t) return ''
   const own=(Array.isArray(state.meta.lbWorksX)?state.meta.lbWorksX:[]).find(w=>t.includes(String(w).toLowerCase())); if(own) return own;
   return /^rw|retain/.test(t)?'RW':/pile ?cap|^pc\b/.test(t)?'Pile cap':/footing|raft/.test(t)?'Footing / raft':/col/.test(t)?'Column':/stair/.test(t)?'Staircase':/scaff/.test(t)?'Scaffolding':/slab|soffit/.test(t)?'Slab':/beam/.test(t)?'Beam':/lift|core/.test(t)?'Lift / core':/wall|shear|^sw|\bcw\b/.test(t)?'Wall':''; };
 /* executed row → work: element name first, else its area name (e.g. area "Pile Cap") */
-const lbWkEx=e=>lbWkOf(e.element)||lbWkOf(typeof areaName==='function'?areaName(e.areaId):'')||'Other';
+const LB_FROM_WT={'Pile cap':'Pile cap','Retaining wall':'RW','Column':'Column','SW & CW':'Wall','Slab':'Slab','Scaffolding':'Scaffolding','Other':'Other'};
+const lbWkEx=e=>lbWkOf(e.element)||(typeof wtOf==='function'?LB_FROM_WT[wtOf(e.areaId)]:'')||'Other';   /* no element name → the area's Work type (Project Setup › Areas) */
 function lbNewWork(cid){ const n=(prompt('New work name (e.g. Parapet, Water tank, Chajja)')||'').trim(); if(!n) return; const L=Array.isArray(state.meta.lbWorksX)?state.meta.lbWorksX.slice():[];
   if(!LB_WK().some(w=>w.toLowerCase()===n.toLowerCase())) L.push(n); state.meta.lbWorksX=L; touchMeta('lbWorksX'); const w=LB_WK().find(w=>w.toLowerCase()===n.toLowerCase());
   state.ui.lbW=Object.assign({},state.ui.lbW,{[cid]:[...((state.ui.lbW||{})[cid]||[]),w]}); save(); render(); }
@@ -10635,9 +10641,10 @@ function scProblems(m){ const L=scLeaves(m); return {un:L.filter(x=>!scShares(x)
 /* everything billable up to month end – key → line (cumulative) */
 function scAll(con,m){ const end=scEnd(m), c=scCon(con), O=new Map(), daily=scType(c)==='daily';
   const add=(key,grp,desc,qty,unit,rate,amt,miss,par)=>O.set(key,{key,grp,desc,par:par||'',qty:+(+qty).toFixed(3),unit,rate,amt:Math.round(amt*100)/100,miss:!!miss});
-  scLeaves(m,true).forEach(x=>scShares(x).filter(z=>z.con===con).forEach((z,i)=>{ const r=scRate(con,'ch_sh',x,x.done), rate=r?num(r.rate):0;
+  /* daily-rate contractor: paid by man-days only – his sqm is NOT billed again (it is used only for the cross-check) */
+  if(!daily) scLeaves(m,true).forEach(x=>scShares(x).filter(z=>z.con===con).forEach((z,i)=>{ const r=scRate(con,'ch_sh',x,x.done), rate=r?num(r.rate):0;
     add('b|'+x.id+'|'+(x.split&&x.split.mode==='stage'?(z.f>=0.5?'f':'d'):i),'A',lvPath(x.id).map(y=>y.n).join(' › ')+(z.lbl?' · '+z.lbl:''),z.q*z.f,'sqm',rate,z.q*z.f*rate,!r,lvPath(x.id).slice(0,-1).map(y=>y.n).join(' › ')+(x.split&&x.split.mode==='stage'?' · '+z.lbl:'')); }));
-  scA('scQ').filter(q=>!q.del&&q.con===con&&q.date<=end).forEach(q=>{ const x=q.at?lvO(q.at):null, r=scRate(con,q.ch,x,q.date), ch=scChO(q.ch), rate=r?num(r.rate):0;
+  if(!daily) scA('scQ').filter(q=>!q.del&&q.con===con&&q.date<=end).forEach(q=>{ const x=q.at?lvO(q.at):null, r=scRate(con,q.ch,x,q.date), ch=scChO(q.ch), rate=r?num(r.rate):0;
     add('t|'+q.id,'B',ch.name+(x?' · '+lvPath(x.id).map(y=>y.n).join(' › '):'')+(q.note?' · '+q.note:''),num(q.qty),ch.unit,rate,num(q.qty)*rate,!r); });
   state.labour.filter(r=>r.contractorId===con&&r.date<=end).forEach(r=>{ const k=lbKind(r), hf=num(r.hours===''||r.hours==null?stdH():r.hours)/stdH(), md=(num(r.carpenters)+num(r.helpers)+num(r.foremen))*hf;
     if(k==='day'||(k==='w'&&daily)){ const amt=scPay(con,r); add((k==='day'?'d|':'w|')+r.id,'C',(k==='day'?'Day work':'Daily wages')+' · '+fmtD(r.date)+(r.note?' · '+r.note:''),md,'man-day',md?amt/md:0,amt); }
@@ -11118,6 +11125,310 @@ function elkSet(k,v){ const doIt=()=>{ state.meta[k]=v; touchMeta(k); elkLog(k==
     <p class="note hint">Example: after October is checked and billed, choose “Lock up to a date” → 31-10-2026. October entries then need the Owner PIN; November stays free. Turning the lock on or off needs the Owner PIN too.</p>
     <p class="note hint">Locked: every dated entry – challans, store / consumable / asset / tool movements, issue &amp; return, execution, labour, typed work. Approved RA bills are always locked. Unlock lasts 15 minutes and is written in the log below with the reason.</p>
     ${L.length?simpleTable([['When'],['By'],['What · reason']],L.map(x=>`<tr><td>${new Date(x.at).toLocaleString('en-IN')}</td><td>${esc(x.by||'—')}</td><td>${esc(x.what)}</td></tr>`)):''}`); }; }
+
+/* ================= trk66 · Vendor bill statement (area + delivery-note wise, like the vendor's own statement) · Credit notes: difference → sent → vendor checked → credit note → adjusted ================= */
+const crA=()=>{ if(!Array.isArray(state.crn)) state.crn=[]; return state.crn; };
+const crLive=()=>crA().filter(c=>!c.del);
+const stM2=v=>cur()+' '+fmtN(v,2);
+const stEnd=m=>m+'-'+pad(daysInMonth(m));
+const crNo=c=>c.no||'CR-?';
+/* ---------- credit allocated back to the month that was wrong (cost) ---------- */
+function crMonths(c){ return Object.keys(c.months||{}).sort(); }
+function crAgreedTot(c){ return crMonths(c).reduce((a,m)=>a+num((c.months[m]||{}).agreed),0); }
+function crClaimTot(c){ return crMonths(c).reduce((a,m)=>a+num((c.months[m]||{}).claim),0); }
+function crCreditFor(sId,m){ let t=0; crLive().forEach(c=>{ if(c.systemId!==sId||!num(c.cnAmt)||!c.months||!c.months[m]) return; const A=crAgreedTot(c), C=crClaimTot(c), w=A>0?num(c.months[m].agreed)/A:(C>0?num(c.months[m].claim)/C:0); t+=num(c.cnAmt)*w; }); return t; }
+function invoiceFor(sId,m){ const v=invoiceRaw(sId,m); if(v===null) return null; return v-crCreditFor(sId,m); }   /* cost uses the bill less the credit note */
+/* ---------- step of a correction ---------- */
+const CR_ST=['Difference found','Sent to vendor','Vendor checked','Credit note received','Adjusted in bill'];
+function crStep(c){ if(c.adjDone) return 4; if(num(c.cnAmt)>0&&c.cnNo) return 3; if(c.chkOn) return 2; if(c.sentOn) return 1; return 0; }
+function crAdjLabel(c){ return c.adj==='final'?'Final bill':c.adj==='bill'?(c.adjMonth?monthLabel(c.adjMonth)+' bill':'A bill – choose month'):'Next bill'+(c.adjMonth?' ('+monthLabel(c.adjMonth)+')':''); }
+/* ---------- the statement of one month for one system ---------- */
+function stRows(sId,m){ const sys=sysObj(sId), ms=m+'-01', me=stEnd(m), td=todayStr(), end=me<td?me:td, dc=dispCharged(sId);
+  const L=(state.billLines||[]).filter(x=>x.systemId===sId&&x.month===m&&!x.del);
+  const A=[...new Set(ledgerAreas(sId).concat(L.map(x=>x.areaId)))].filter(Boolean);
+  const out=[];
+  A.forEach(aId=>{ const R=monthRent(sId,aId,m), dim=R.dim, rate=R.rate, dns=[];
+    state.ledger.filter(t=>t.systemId===sId&&t.areaId===aId&&t.date&&num(t.sqm)>0&&(t.type==='Received'||t.type==='Dispatched')).sort((a,b)=>a.date.localeCompare(b.date)).forEach(t=>{
+      if(t.type==='Received'){ const rf=rentFromDate(t,sys), s=rf>ms?rf:ms; if(s>end) return; const d=dayDiff(s,end)+1; dns.push({t,rec:1,sqm:num(t.sqm),days:d,amt:num(t.sqm)*d*rate/dim}); }
+      else { const off=dc?addDays(t.date,1):t.date, s=off>ms?off:ms; if(s>end) return; const d=dayDiff(s,end)+1; dns.push({t,rec:0,sqm:-num(t.sqm),days:d,amt:-num(t.sqm)*d*rate/dim}); } });
+    const sumDn=dns.reduce((a,x)=>a+x.amt,0), other=R.rent-sumDn;
+    const vl=L.filter(x=>x.areaId===aId), vAmt=vl.reduce((a,x)=>a+blAmt(x),0), vSqm=vl.reduce((a,x)=>a+num(x.sqm),0), vDays=[...new Set(vl.map(x=>blDays(x)))];
+    const onEnd=Math.max(0,rentBalOn(sId,aId,end));
+    if(!dns.length&&!vl.length&&Math.abs(R.rent)<0.5) return;
+    out.push({aId,rate,dim,dns,other:Math.abs(other)>0.5?other:0,wo:R.rent,onEnd,vl,vAmt,vSqm,vDays,hasV:vl.length>0,extra:vl.length?vAmt-R.rent:null,noRate:!rate&&dns.length>0});
+  });
+  return out; }
+function stWhy(r,m){ if(!r.hasV) return ''; const W=[], d=r.vDays.length===1?r.vDays[0]:null;
+  if(r.noRate) return 'No WO rate set for this area';
+  const late=r.dns.filter(x=>x.rec&&d&&x.days<d);
+  if(late.length){ const vSD=r.vl.reduce((a,x)=>a+num(x.sqm)*blDays(x),0), aSD=r.dns.reduce((a,x)=>a+x.sqm*x.days,0);
+    W.push(`Billed ${fmtN(r.vSqm,2)} sqm × ${d} days, but ${late.length===1?'1 note':late.length+' notes'} came ${late.map(x=>fmtD(x.t.date).slice(0,5)).join(', ')} – ${fmtN(Math.abs(vSD-aSD),1)} sqm-days ${vSD>=aSD?'extra':'less'}`); }
+  else if(r.vSqm>r.onEnd+0.05) W.push(`Billed ${fmtN(r.vSqm,2)} sqm – only ${fmtN(r.onEnd,2)} on site (${fmtN(r.vSqm-r.onEnd,2)} sqm extra)`);
+  else if(r.vSqm<r.onEnd-0.05) W.push(`Billed ${fmtN(r.onEnd-r.vSqm,2)} sqm less – in your favour`);
+  const vr=r.vSqm&&d?r.vAmt/(r.vSqm*d/r.dim):0; if(vr&&r.rate&&vr>r.rate+0.5) W.push(`Rate billed ≈ ${fmtN(vr,0)} – WO ${fmtN(r.rate,0)}`);
+  if(!W.length&&Math.abs(r.extra)<=1) W.push('Matches');
+  return W.join(' · '); }
+function stTot(sId,m){ const R=stRows(sId,m), wo=R.reduce((a,r)=>a+r.wo,0), inv=invoiceRaw(sId,m), lines=R.reduce((a,r)=>a+r.vAmt,0), anyV=R.some(r=>r.hasV);
+  const billed=inv!==null?inv:(anyV?lines:null); return {R,wo,inv,lines,anyV,billed,extra:billed===null?null:billed-wo}; }
+/* ---------- entry: vendor area line (one line per area per month typed here; several lines → Bills tab) ---------- */
+function stSet(sId,m,aId,k,v){ if(!Array.isArray(state.billLines)) state.billLines=[]; const ms=m+'-01', me=stEnd(m);
+  let L=state.billLines.find(x=>x.systemId===sId&&x.month===m&&x.areaId===aId&&!x.del);
+  if(!L){ L={id:uid(),_u:nowMs(),month:m,systemId:sId,areaId:aId,sqm:0,from:ms,to:me,rate:0,amount:0,remarks:'typed on Statement'}; state.billLines.push(L); }
+  const n=num(v);
+  if(k==='days'){ const d=Math.max(1,Math.min(daysInMonth(m),Math.round(n||daysInMonth(m)))); L.to=me; L.from=addDays(me,-(d-1)); }
+  else L[k]=n;
+  const d=blDays(L); if(num(L.sqm)>0&&d>0&&num(L.amount)>0) L.rate=Math.round(num(L.amount)/(num(L.sqm)*d/daysInMonth(m))*100)/100;
+  L._u=nowMs(); save(); render(); }
+function stDnSet(id,v){ const t=state.ledger.find(x=>x.id===id); if(!t) return; const n=v===''?'':num(v); if(t.vSqm===n) return; setField('ledger',id,'vSqm',n,n!==''); }
+function stDnUse(id){ const t=state.ledger.find(x=>x.id===id); if(!t||t.vSqm===''||t.vSqm==null) return; setField('ledger',id,'sqm',num(t.vSqm),true); toast('Challan sqm changed to the vendor figure'); }
+function stDnKeep(id){ const t=state.ledger.find(x=>x.id===id); if(!t) return; setField('ledger',id,'vSqm','',false); }
+/* ---------- checks before claiming ---------- */
+function stChk(sId,months){ const W=[];
+  const ar=[...new Set(state.ledger.filter(t=>t.systemId===sId&&t.type==='Received'&&num(t.sqm)>0).map(t=>t.areaId))];
+  ar.forEach(aId=>{ const rr=rateRow(sId,aId); if(!rr||!num(rr.rate)) W.push(`<b>${esc(areaName(aId))} has no WO rate.</b> Its rent is <u>not counted</u> until you set it. <button class="btn sm" onclick="go('setup')">Set rate</button>`); });
+  const byA={}; state.rates.filter(r=>r.systemId===sId&&num(r.rate)>0).forEach(r=>{ (byA[r.areaId]=byA[r.areaId]||[]).push(r); });
+  Object.entries(byA).forEach(([aId,rs])=>{ if(rs.length>1) W.push(`<b>${esc(areaName(aId))} has ${rs.length} rate rows</b> (${rs.map(r=>fmtN(r.rate,0)+(num(r.requiredSqm)?' / '+fmtN(r.requiredSqm,2)+' sqm':'')).join(' and ')}) – only the first is used. One of them may belong to another area. <button class="btn sm" onclick="go('setup')">Open Rates</button>`); });
+  state.ledger.filter(t=>t.systemId===sId&&t.vSqm!==''&&t.vSqm!=null&&Math.abs(num(t.vSqm)-num(t.sqm))>0.005).forEach(t=>W.push(`<b>${esc(t.challan||'Challan '+fmtD(t.date))}</b> (${esc(areaName(t.areaId))}) – your entry ${fmtN(t.sqm,2)} sqm, vendor ${fmtN(t.vSqm,2)} sqm. <button class="btn sm" onclick="stDnUse('${t.id}')">Use ${fmtN(t.vSqm,2)}</button> <button class="btn sm" onclick="stDnKeep('${t.id}')">Keep mine</button>`));
+  months.forEach(m=>{ const T=stTot(sId,m); if(T.inv!==null&&T.anyV&&Math.abs(T.inv-T.lines)>1) W.push(`<b>${monthLabel(m)}:</b> area lines add up to ${stM2(T.lines)} but the bill total is ${stM2(T.inv)} (difference ${stM2(T.inv-T.lines)}). Check the area amounts or the bill total.`); });
+  return W; }
+/* ---------- statement table (screen + print) ---------- */
+function stTable(sId,m,print){ const T=stTot(sId,m), R=T.R; if(!R.length) return {html:'<p class="note">No material on site this month.</p>',T};
+  const inp=(aId,k,v,w)=>print?(v===''?'':fmtN(v,k==='days'?0:2)):`<input class="stin" type="number" step="${k==='days'?1:0.01}" value="${v===''?'':v}" style="width:${w}px" onchange="stSet('${sId}','${m}','${aId}','${k}',this.value)">`;
+  let rows='', tS=0, tA=0;
+  R.forEach(r=>{ const one=r.vl.length<=1, L=r.vl[0];
+    const vs=one?inp(r.aId,'sqm',L?num(L.sqm):'',78):fmtN(r.vSqm,2), vd=one?inp(r.aId,'days',L?blDays(L):'',46):r.vDays.join(', '), va=one?inp(r.aId,'amount',L?num(L.amount)||'':'',110):fmtN(r.vAmt,2);
+    tS+=r.vSqm;
+    rows+=`<tr class="star"><td><b>${esc(areaName(r.aId))}</b>${!one&&!print?` <small class="muted">${r.vl.length} bill lines – edit on the Bills tab</small>`:''}</td><td class="r">${r.rate?fmtN(r.rate,0):'<b class="neg">no rate</b>'}</td><td class="r">${vs}</td><td class="r">${vd}</td><td class="r">${va}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
+    r.dns.forEach(x=>{ const t=x.t; tA+=x.rec?x.sqm:0;
+      const dv=print?'':`<input class="stin stdn" type="number" step="0.01" placeholder="vendor" title="Optional: sqm on the vendor's delivery note, if different" value="${t.vSqm===''||t.vSqm==null?'':t.vSqm}" onchange="stDnSet('${t.id}',this.value)">`;
+      rows+=`<tr class="stdn-r"><td style="padding-left:22px">${esc(t.challan||'—')}${x.rec?'':' <small class="muted">returned</small>'}</td><td></td><td class="r">${x.rec?dv:''}</td><td></td><td></td><td>${fmtD(t.date)}</td><td class="r ${x.rec?'':'neg'}">${fmtN(x.sqm,2)}</td><td class="r">${x.days}</td><td class="r ${x.amt<0?'neg':''}">${fmtN(x.amt,2)}</td><td></td><td></td></tr>`; });
+    if(r.other) rows+=`<tr class="stdn-r"><td style="padding-left:22px" colspan="8"><small class="muted">Shifted material / required-sqm limit</small></td><td class="r">${fmtN(r.other,2)}</td><td></td><td></td></tr>`;
+    rows+=`<tr class="stsub"><td style="padding-left:22px">Total ${esc(areaName(r.aId))}</td><td></td><td></td><td></td><td></td><td></td><td class="r">${fmtN(r.onEnd,2)}</td><td></td><td class="r">${fmtN(r.wo,2)}</td><td class="r ${r.extra>0.5?'neg':r.extra<-0.5?'pos':''}">${r.extra===null?'—':fmtN(r.extra,2)}</td><td class="stwhy">${esc(stWhy(r,m))}</td></tr>`; });
+  const tOn=R.reduce((a,r)=>a+r.onEnd,0);
+  rows+=`<tr class="sttot"><td>TOTAL – ${monthLabel(m)}</td><td></td><td class="r">${T.anyV?fmtN(tS,2):''}</td><td></td><td class="r">${T.billed===null?'—':fmtN(T.billed,2)}${T.inv!==null&&T.anyV&&Math.abs(T.inv-T.lines)>1?'<br><small class="neg">lines '+fmtN(T.lines,2)+'</small>':''}</td><td></td><td class="r">${fmtN(tOn,2)}</td><td></td><td class="r">${fmtN(T.wo,2)}</td><td class="r ${T.extra>0.5?'neg':''}">${T.extra===null?'—':fmtN(T.extra,2)}</td><td></td></tr>`;
+  const head=`<tr><th>Area / delivery note</th><th class="r">WO rate</th><th class="r">Vendor sqm</th><th class="r">Vendor days</th><th class="r">Vendor billed (${cur()})</th><th>Received</th><th class="r">Actual sqm</th><th class="r">Days</th><th class="r">Rent as per WO (${cur()})</th><th class="r">Extra (${cur()})</th><th>Why</th></tr>`;
+  return {html:`<div class="tw"><table class="sheet sttab">${head}${rows}</table></div>`,T}; }
+/* ---------- months that have a bill or bill lines ---------- */
+function stMonths(sId){ return [...new Set(state.invoices.filter(i=>i.systemId===sId&&num(i.amount)&&i.month).map(i=>i.month).concat((state.billLines||[]).filter(x=>x.systemId===sId&&!x.del).map(x=>x.month)))].filter(Boolean).sort(); }
+function stSystems(){ return rentalSystems().filter(s=>!isPcs(s.id)); }
+function stCurSys(){ const S=stSystems(); return S.some(s=>s.id===state.ui.stSys)?state.ui.stSys:(S[0]||{}).id; }
+function crFor(sId,m){ return crLive().find(c=>c.systemId===sId&&c.months&&c.months[m]); }
+/* ---------- make a correction ---------- */
+function crMake(sId,months){ const M={}; months.forEach(m=>{ if(crFor(sId,m)) return; const T=stTot(sId,m); if(T.extra===null||T.extra<=0.5) return; M[m]={claim:Math.round(T.extra*100)/100,agreed:''}; });
+  if(!Object.keys(M).length){ toast('Nothing to claim – no extra, or already in a correction'); return; }
+  const n=crA().length+1, c={id:'cr'+uid(),_u:nowMs(),no:'CR-'+pad(n),systemId:sId,months:M,made:todayStr(),sentOn:'',chkOn:'',cnNo:'',cnDate:'',cnAmt:0,adj:'next',adjMonth:'',adjDone:false,notes:''};
+  crA().push(c); state.ui.ivTab='cn'; state.ui.crOpen=c.id; save(); render(); toast(c.no+' made – print the statement and send it to the vendor'); }
+function crSetF(id,k,v){ const c=crA().find(x=>x.id===id); if(!c) return;
+  if(k==='cnAmt') v=num(v); if(k==='adjDone') v=!!v;
+  c[k]=v;
+  if(k==='cnAmt'||k==='cnNo'){ if(num(c.cnAmt)>0&&!c.cnDate) c.cnDate=todayStr(); if(c.adj==='next'&&!c.adjMonth){ const last=state.invoices.filter(i=>i.systemId===c.systemId&&i.month).map(i=>i.month).sort().pop()||thisMonth(); c.adjMonth=addMonth(last>thisMonth()?last:thisMonth(),0); } }
+  if(k==='adj'&&v==='final') c.adjMonth='';
+  c._u=nowMs(); save(); render(); }
+function crSetM(id,m,v){ const c=crA().find(x=>x.id===id); if(!c||!c.months[m]) return; c.months[m].agreed=v===''?'':num(v); if(!c.chkOn&&v!=='') c.chkOn=todayStr(); c._u=nowMs(); save(); render(); }
+function crAgreeAll(id){ const c=crA().find(x=>x.id===id); if(!c) return; crMonths(c).forEach(m=>c.months[m].agreed=c.months[m].claim); c.chkOn=c.chkOn||todayStr(); c._u=nowMs(); save(); render(); }
+function crDel(id){ const c=crA().find(x=>x.id===id); if(!c) return; if(crStep(c)>=3&&!confirm('This correction already has a credit note. Delete it?')) return; c.del=1; c._u=nowMs(); if(state.ui.crOpen===id) state.ui.crOpen=''; save(); render(); }
+/* ---------- print ---------- */
+function stPrint(sId,months,title){ const w=window.open('','_blank'); if(!w){ toast('Allow pop-ups to print'); return; }
+  let gB=0,gW=0; const parts=months.map(m=>{ const S=stTable(sId,m,true); if(S.T.billed!==null){ gB+=S.T.billed; gW+=S.T.wo; } return `<h3>${monthLabel(m)} (${daysInMonth(m)} days) – bill vs rent on actual received sqm</h3>${S.html}<p><b>${monthLabel(m)}:</b> billed ${stM2(S.T.billed||0)} · rent as per WO ${stM2(S.T.wo)} · extra <b>${stM2(S.T.extra||0)}</b></p>`; }).join('');
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:Arial,sans-serif;font-size:11.5px;color:#111;margin:18px}h2{margin:0 0 4px}h3{margin:16px 0 6px;font-size:13px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #bbb;padding:4px 6px}th{background:#e8eef5}td{white-space:nowrap}td:last-child{white-space:normal}.r{text-align:right}.star td{background:#f2f4f8;font-weight:bold}.stsub td{font-weight:bold}.sttot td{font-weight:bold;background:#e3f1f1}.neg{color:#b42318}.pos{color:#1f7a4d}.muted{color:#777}@media print{h3{page-break-after:avoid}table{page-break-inside:auto}}</style></head><body>
+    <h2>${esc(title)}</h2><div>${esc(state.meta.project||'')} · ${esc(sysName(sId))} · rent without GST · printed ${fmtD(todayStr())}</div>
+    <h3>Summary</h3><table><tr><th>Month</th><th class="r">Billed</th><th class="r">Rent as per WO</th><th class="r">Extra</th></tr>${months.map(m=>{ const T=stTot(sId,m); return `<tr><td>${monthLabel(m)}</td><td class="r">${T.billed===null?'—':fmtN(T.billed,2)}</td><td class="r">${fmtN(T.wo,2)}</td><td class="r">${T.extra===null?'—':fmtN(T.extra,2)}</td></tr>`; }).join('')}<tr class="sttot"><td>Total</td><td class="r">${fmtN(gB,2)}</td><td class="r">${fmtN(gW,2)}</td><td class="r">${fmtN(gB-gW,2)}</td></tr></table>
+    ${parts}<p style="margin-top:20px">Prepared by: ____________________ &nbsp; &nbsp; Checked by vendor: ____________________</p></body></html>`);
+  w.document.close(); setTimeout(()=>{ try{ w.print(); }catch(e){} },400); }
+/* ---------- STATEMENT tab ---------- */
+function stPage(){ const S=stSystems(); if(!S.length) return '<p class="note">No rental system with sqm rent.</p>';
+  const sId=stCurSys(), M=stMonths(sId), m=M.includes(state.ui.stMon)?state.ui.stMon:(state.ui.stMon==='all'?'all':M[M.length-1]);
+  let h=`<div class="chips systabs"><label>System</label>${S.map(x=>`<button class="btn sm ${x.id===sId?'p':''}" onclick="setUI('stSys','${x.id}')">${esc(x.name)}</button>`).join('')}</div>`;
+  if(!M.length) return h+`<p class="note">No bill entered for ${esc(sysName(sId))} yet. Enter the bill total on the <b>Bills</b> tab first.</p>`;
+  const T=M.map(mm=>({m:mm,...stTot(sId,mm)})), tb=T.reduce((a,x)=>a+(x.billed||0),0), tw=T.filter(x=>x.billed!==null).reduce((a,x)=>a+x.wo,0), cl=crLive().filter(c=>c.systemId===sId), cnR=cl.reduce((a,c)=>a+num(c.cnAmt),0), clm=cl.filter(c=>crStep(c)<3).reduce((a,c)=>a+crClaimTot(c),0);
+  h+=`<div class="kpis">${kpi(esc(sysName(sId))+' billed · '+monthLabel(M[0]).slice(0,3)+'–'+monthLabel(M[M.length-1]).slice(0,3),money(tb),M.length+' bill'+(M.length>1?'s':'')+', rent without GST')}${kpi('Rent as per WO · actual sqm',money(tw),'delivery-note wise days')}${kpi('Extra charged',`<span class="${tb-tw>0.5?'neg':''}">${money(tb-tw)}</span>`,T.filter(x=>x.extra!==null).map(x=>monthLabel(x.m).slice(0,3)+' '+fmtN(x.extra,0)).join(' · '))}${kpi('Claimed – not settled',money(clm),cl.length?cl.length+' correction'+(cl.length>1?'s':''):'not sent yet')}${kpi('Credit notes received',`<span class="pos">${money(cnR)}</span>`,cl.filter(c=>num(c.cnAmt)).map(c=>c.cnNo).join(', ')||'—')}</div>`;
+  const W=stChk(sId,M); if(W.length) h+=`<div class="stalert"><b class="neg">Check before you claim – ${W.length} point${W.length>1?'s':''} in your data</b>${W.map((x,i)=>`<div>${i+1}. ${x}</div>`).join('')}</div>`;
+  h+=`<div class="chips">${T.map(x=>`<button class="btn sm ${x.m===m?'p':''}" onclick="setUI('stMon','${x.m}')">${monthLabel(x.m)}${x.extra!==null?' · extra '+fmtN(x.extra,0):''}${crFor(sId,x.m)?' · '+crNo(crFor(sId,x.m)):''}</button>`).join('')}<button class="btn sm ${m==='all'?'p':''}" onclick="setUI('stMon','all')">All ${M.length} months</button></div>`;
+  const show=m==='all'?M:[m], open=show.filter(mm=>{ const t=stTot(sId,mm); return !crFor(sId,mm)&&t.extra!==null&&t.extra>0.5; });
+  show.forEach(mm=>{ const S2=stTable(sId,mm,false), c=crFor(sId,mm);
+    h+=panel(`${monthLabel(mm)} (${daysInMonth(mm)} days) – ${esc(sysName(sId))} bill vs rent on actual received sqm`,S2.html+`<p class="note hint"><span class="stin" style="display:inline-block;width:46px;text-align:center">yellow</span> = typed from the vendor bill (area-wise sqm, days, amount). The small box on a delivery note is optional – the vendor's sqm, if it differs from your challan. Everything else comes from your challans and rates.</p>`+(c?`<p>${PILL('wn',crNo(c))} In correction ${crNo(c)} – ${CR_ST[crStep(c)]}. <button class="btn sm" onclick="state.ui.crOpen='${c.id}';setUI('ivTab','cn')">Open</button></p>`:''),`<button class="btn sm" onclick="stPrint('${sId}',['${mm}'],'${esc(sysName(sId).replace(/'/g,''))} – bill statement ${monthLabel(mm)}')">Print statement</button>`); });
+  h+=`<div class="acts" style="margin:6px 0 14px">${open.length?`<button class="btn p" onclick="crMake('${sId}',${JSON.stringify(open).replace(/"/g,'&quot;')})">Make correction for ${open.map(x=>monthLabel(x).slice(0,3)).join(' + ')} (${money(open.reduce((a,x)=>a+stTot(sId,x).extra,0))})</button>`:''}${M.length>1?`<button class="btn" onclick="stPrint('${sId}',${JSON.stringify(M).replace(/"/g,'&quot;')},'${esc(sysName(sId).replace(/'/g,''))} – extra charge statement')">Print all ${M.length} months for the vendor</button>`:''}<span class="muted" style="font-size:12.5px">Next: Sent → Vendor checked → Credit note → Adjusted in next / chosen / final bill</span></div>`;
+  return h; }
+/* ---------- CREDIT NOTES tab ---------- */
+function crSysEmpty(sId){ const A=ledgerAreas(sId), td=todayStr(); return A.length>0&&A.every(a=>rentBalOn(sId,a,td)<=0.005); }
+function crPage(){ const L=crLive().slice().sort((a,b)=>(b.made||'').localeCompare(a.made||''));
+  const st=c=>crStep(c), claimed=L.filter(c=>st(c)<2).reduce((a,c)=>a+crClaimTot(c),0), agreed=L.filter(c=>st(c)===2).reduce((a,c)=>a+crAgreedTot(c),0), rec=L.filter(c=>st(c)>=3).reduce((a,c)=>a+num(c.cnAmt),0), adj=L.filter(c=>st(c)===4).reduce((a,c)=>a+num(c.cnAmt),0), fin=L.filter(c=>st(c)===3&&c.adj==='final').reduce((a,c)=>a+num(c.cnAmt),0);
+  let h=`<div class="kpis">${kpi('Claimed – not yet agreed',money(claimed),L.filter(c=>st(c)<2).length+' correction(s)')}${kpi('Agreed – credit note awaited',money(agreed),L.filter(c=>st(c)===2).length+' correction(s)')}${kpi('Credit notes received',`<span class="pos">${money(rec)}</span>`,L.filter(c=>st(c)>=3).map(c=>c.cnNo).join(', ')||'—')}${kpi('Adjusted in bills',money(adj),money(rec-adj)+' still to adjust')}${kpi('To settle in final bill',money(fin),'')}</div>`;
+  /* final-bill reminder */
+  [...new Set(L.filter(c=>st(c)<4).map(c=>c.systemId))].forEach(sId=>{ if(!crSysEmpty(sId)) return; const O=L.filter(c=>c.systemId===sId&&st(c)<4), amt=O.reduce((a,c)=>a+(num(c.cnAmt)||crAgreedTot(c)||crClaimTot(c)),0);
+    h+=`<div class="stalert"><b class="neg">${esc(sysName(sId))} – all material returned.</b> ${O.length} open correction${O.length>1?'s':''} (${O.map(crNo).join(', ')}), ${money(amt)} – settle in the final bill.</div>`; });
+  if(!L.length) return h+`<p class="note">No corrections yet. Open the <b>Statement</b> tab, check a bill and press <b>Make correction</b>.</p>`;
+  h+=panel('Credit note register – every correction, from difference to adjusted bill',simpleTable([['No.'],['System'],['Months'],['Billed',1],['As per WO',1],['Claimed',1],['Agreed',1],['Credit note'],['Adjust in'],['Status'],['']],L.map(c=>{ const M=crMonths(c), B=M.reduce((a,m)=>a+(invoiceRaw(c.systemId,m)||0),0), W=M.reduce((a,m)=>a+stTot(c.systemId,m).wo,0), s=st(c);
+    return `<tr><td><b>${crNo(c)}</b></td><td>${esc(sysName(c.systemId))}</td><td>${M.map(m=>monthLabel(m).slice(0,3)+' '+m.slice(2,4)).join(', ')}</td><td class="r">${money(B)}</td><td class="r">${money(W)}</td><td class="r">${money(crClaimTot(c))}</td><td class="r">${c.chkOn?'<b>'+money(crAgreedTot(c))+'</b>':'—'}</td><td>${num(c.cnAmt)?esc(c.cnNo)+' · '+fmtD(c.cnDate)+' · '+money(c.cnAmt):'<span class="muted">—</span>'}</td><td>${s>=2?esc(crAdjLabel(c)):'—'}</td><td>${PILL(s===4?'ok':s===0?'bd':'wn',CR_ST[s])}</td><td><button class="btn sm ${state.ui.crOpen===c.id?'p':''}" onclick="setUI('crOpen','${state.ui.crOpen===c.id?'':c.id}')">${state.ui.crOpen===c.id?'Close':'Open'}</button></td></tr>`; })));
+  const c=L.find(x=>x.id===state.ui.crOpen); if(c) h+=crDetail(c);
+  return h; }
+function crDetail(c){ const s=crStep(c), M=crMonths(c), sId=c.systemId, id=c.id;
+  const steps=`<div class="crsteps">${CR_ST.map((t,i)=>`<div class="${i<s?'ok':i===s?'now':''}">${i+1} ${t}</div>`).join('')}</div>`;
+  const rows=M.map(m=>{ const T=stTot(sId,m), a=c.months[m]; return `<tr><td>${monthLabel(m)}</td><td class="r">${stM2(T.billed||0)}</td><td class="r">${stM2(T.wo)}</td><td class="r"><b>${stM2(a.claim)}</b></td><td class="r"><input class="stin" type="number" step="0.01" style="width:110px" value="${a.agreed===''||a.agreed==null?'':a.agreed}" placeholder="vendor agrees" onchange="crSetM('${id}','${m}',this.value)"></td><td class="r">${a.agreed===''||a.agreed==null?'—':stM2(num(a.claim)-num(a.agreed))}</td></tr>`; });
+  const tot=`<tr class="sttot"><td>Total</td><td></td><td></td><td class="r">${stM2(crClaimTot(c))}</td><td class="r">${c.chkOn?stM2(crAgreedTot(c)):'—'}</td><td class="r">${c.chkOn?stM2(crClaimTot(c)-crAgreedTot(c)):''}</td></tr>`;
+  const adjOpts=[['next','Next bill'],['bill','A bill I choose'],['final','Final bill']];
+  const cost=M.map(m=>{ const raw=invoiceRaw(sId,m)||0, cr=crCreditFor(sId,m); return `<tr><td>${monthLabel(m)}</td><td class="r">${money(raw)}</td><td class="r ${cr?'neg':''}">${cr?'− '+money(cr):'—'}</td><td class="r"><b>${money(raw-cr)}</b></td></tr>`; });
+  return panel(`${crNo(c)} · ${esc(sysName(sId))} · ${M.map(monthLabel).join(', ')}`,steps+
+    `<div class="tw"><table class="sheet"><thead><tr><th>Month</th><th class="r">Vendor billed</th><th class="r">Rent as per WO</th><th class="r">We claim</th><th class="r">Vendor agreed</th><th class="r">Not agreed</th></tr></thead><tbody>${rows.join('')}${tot}</tbody></table></div>
+    <div class="frm" style="margin-top:10px">
+      <label>1 → 2 · Sent to vendor on<input type="date" value="${esc(c.sentOn||'')}" onchange="crSetF('${id}','sentOn',this.value)"></label>
+      <label>2 → 3 · Vendor checked on<input type="date" value="${esc(c.chkOn||'')}" onchange="crSetF('${id}','chkOn',this.value)"></label>
+      <label>Credit note no.<input value="${esc(c.cnNo||'')}" onchange="crSetF('${id}','cnNo',this.value)"></label>
+      <label>Credit note date<input type="date" value="${esc(c.cnDate||'')}" onchange="crSetF('${id}','cnDate',this.value)"></label>
+      <label>Credit note amount (${cur()}, without GST)<input type="number" step="0.01" value="${num(c.cnAmt)||''}" onchange="crSetF('${id}','cnAmt',this.value)"></label>
+      <label>Adjust in<select onchange="crSetF('${id}','adj',this.value)">${adjOpts.map(([v,l])=>`<option value="${v}" ${(c.adj||'next')===v?'selected':''}>${l}</option>`).join('')}</select></label>
+      ${c.adj!=='final'?`<label>Bill month<input type="month" value="${esc(c.adjMonth||'')}" onchange="crSetF('${id}','adjMonth',this.value)"></label>`:''}
+      <label>Remarks<input value="${esc(c.notes||'')}" onchange="crSetF('${id}','notes',this.value)"></label></div>
+    <div class="acts" style="margin:8px 0">${!c.chkOn?`<button class="btn" onclick="crAgreeAll('${id}')">Vendor agreed everything</button>`:''}<button class="btn" onclick="stPrint('${sId}',${JSON.stringify(M).replace(/"/g,'&quot;')},'${crNo(c)} – ${esc(sysName(sId).replace(/'/g,''))} extra charge statement')">Print correction statement</button>${s===3?`<button class="btn p" onclick="crSetF('${id}','adjDone',1)">Mark adjusted in ${esc(crAdjLabel(c))}</button>`:''}${s===4?`<button class="btn" onclick="crSetF('${id}','adjDone',0)">Undo adjusted</button>`:''}<button class="btn" onclick="crDel('${id}')">Delete</button></div>
+    ${num(c.cnAmt)?`<h4 style="margin:12px 0 6px">What it changes</h4><div class="tw"><table class="sheet"><thead><tr><th>Month</th><th class="r">Vendor bill</th><th class="r">Credit note</th><th class="r">Net cost</th></tr></thead><tbody>${cost.join('')}</tbody></table></div><p class="note"><b>Cost</b> goes back to the month that was wrong, so cost per sqm is right. <b>Payment</b> is reduced in ${esc(crAdjLabel(c))} – accounts see where the money came back.</p>`:''}`,
+    CR_ST[s]); }
+/* ---------- Vendor Bills page: tabs ---------- */
+{ const o=PAGES.invoices; PAGES.invoices=function(){ const t=['bills','st','cn'].includes(state.ui.ivTab)?state.ui.ivTab:'bills', open=crLive().filter(c=>crStep(c)<4).length;
+  const tabs=`<div class="chips systabs" style="margin-bottom:10px">${[['bills','Bills'],['st','Statement – area & delivery-note wise'],['cn','Credit notes'+(open?' ('+open+' open)':'')]].map(([k,l])=>`<button class="btn sm ${t===k?'p':''}" onclick="setUI('ivTab','${k}')">${l}</button>`).join('')}</div>`;
+  let body=t==='st'?stPage():t==='cn'?crPage():o.apply(this,arguments);
+  if(t==='bills'){ const due=crLive().filter(c=>crStep(c)===3&&c.adj!=='final'&&c.adjMonth); if(due.length) body=`<div class="banner">${due.map(c=>`${PILL('wn',crNo(c))} ${esc(sysName(c.systemId))}: reduce the <b>${monthLabel(c.adjMonth)}</b> bill payment by <b>${money(c.cnAmt)}</b> (credit note ${esc(c.cnNo)}).`).join('<br>')}</div>`+body; }
+  return tabs+body; }; }
+/* ---------- styles ---------- */
+(function(){ const s=document.createElement('style'); s.textContent=`
+.stin{background:#fffbe6;border:1px solid #e6cf7a;border-radius:5px;padding:2px 6px;font-weight:600;text-align:right;font:inherit}
+.stdn{width:70px;border-style:dashed;background:#fffdf3;font-weight:400}
+.sttab td,.sttab th{white-space:nowrap}.sttab .stwhy{white-space:normal;max-width:260px;font-size:12px;color:var(--muted)}
+.star td{background:rgba(31,58,107,.06);font-weight:700;border-top:2px solid rgba(31,58,107,.15)}
+.stsub td{font-weight:700}.sttot td{font-weight:800;background:rgba(13,110,116,.10)}
+.stalert{border:1px solid #f1b8b1;background:#fdf0ee;color:#3a1a16;border-radius:10px;padding:9px 14px;margin:0 0 12px}.stalert div{margin:4px 0}
+.crsteps{display:flex;margin:4px 0 12px}.crsteps div{flex:1;text-align:center;font-size:12px;font-weight:700;padding:7px 4px;border-bottom:4px solid #d7dde8;color:#8a93a6}.crsteps .ok{border-color:#1f7a4d;color:#1f7a4d}.crsteps .now{border-color:#d08a1b;color:#9a5d00}`; document.head.appendChild(s); })();
+
+/* ================= trk67 · Project WBS (step 1): one tree for the whole project on top of Site levels – Sub-structure / Super-structure / General
+   qty planned (rows or a typed total – "total wins"), done %, plan vs actual vs forecast dates, material, contractor, rent ₹/sqm, repetition.
+   Material sets stay the base for rent and cost; the tree only reads them. ================= */
+const WBS_SUB=['Pile cap','Retaining wall'], WBS_GEN=['Scaffolding'];
+/* execution-log rows that are NOT from Site levels ticks belong to the node that links that material group itself */
+function wbsLogNode(e){ if(String(e.id).startsWith('lv_')) return null; const C=LV().filter(x=>x.mg===e.areaId&&(!lvSys(x)||lvSys(x)===e.systemId)); return C.length?C.sort((a,b)=>lvPath(b.id).length-lvPath(a.id).length)[0]:null; }
+let WBS_C=null;
+function wbsCache(){ if(WBS_C&&WBS_C.k===state.execution.length+'|'+LV().length+'|'+LV().reduce((a,x)=>a+num(x._u),0)) return WBS_C;
+  const log=new Map(); state.execution.forEach(e=>{ const n=wbsLogNode(e); if(!n) return; (log.get(n.id)||log.set(n.id,[]).get(n.id)).push(e); });
+  WBS_C={k:state.execution.length+'|'+LV().length+'|'+LV().reduce((a,x)=>a+num(x._u),0),log,Q:new Map(),D:new Map(),A:new Map()}; return WBS_C; }
+const wbsLog=x=>wbsCache().log.get(x.id)||[];
+/* planned qty: own L×H rows, or a typed total; with children the bigger of (typed total, children + own rows) */
+function wbsQ(x){ const C=wbsCache(); if(C.Q.has(x.id)) return C.Q.get(x.id); const K=lvKids(x.id), s=K.reduce((a,k)=>a+wbsQ(k),0)+lvOwn(x), v=Math.max(num(x.tq),s); C.Q.set(x.id,v); return v; }
+/* done qty: ticked elements + execution log of this node + children */
+function wbsD(x){ const C=wbsCache(); if(C.D.has(x.id)) return C.D.get(x.id); const K=lvKids(x.id);
+  let v=wbsLog(x).reduce((a,e)=>a+num(e.sqm),0)+K.reduce((a,k)=>a+wbsD(k),0); if(!K.length&&x.done) v+=lvOwn(x); C.D.set(x.id,v); return v; }
+/* actual dates: first and last work */
+function wbsA(x){ const C=wbsCache(); if(C.A.has(x.id)) return C.A.get(x.id); const d=wbsLog(x).map(e=>e.date).filter(Boolean); if(!lvKids(x.id).length&&x.done) d.push(x.done);
+  lvKids(x.id).forEach(k=>{ const a=wbsA(k); if(a.s) d.push(a.s); if(a.f) d.push(a.f); }); d.sort(); const v={s:d[0]||'',f:d[d.length-1]||''}; C.A.set(x.id,v); return v; }
+function wbsPlan(x){ if(x.ps||x.pf) return {s:x.ps||'',f:x.pf||'',own:1}; const P=lvKids(x.id).map(wbsPlan), S=P.map(p=>p.s).filter(Boolean).sort(), F=P.map(p=>p.f).filter(Boolean).sort(); return {s:S[0]||'',f:F[F.length-1]||'',own:0}; }
+/* done that counts toward % : only inside rows that have a qty (a row without qty cannot make its folder 100 %) */
+function wbsDq(x){ const q=wbsQ(x); if(!q) return 0; const K=lvKids(x.id), kq=K.reduce((a,k)=>a+wbsQ(k),0)+lvOwn(x);
+  if(!K.length||num(x.tq)>kq+0.005) return Math.min(q,wbsD(x));
+  const own=wbsLog(x).reduce((a,e)=>a+num(e.sqm),0); return Math.min(q,K.reduce((a,k)=>a+wbsDq(k),0)+Math.min(own,lvOwn(x)||own)); }
+function wbsPct(x){ const q=wbsQ(x); return q>0?Math.min(100,wbsDq(x)/q*100):null; }
+/* rows inside with work but no qty – their folder cannot be called finished */
+function wbsNoQ(x){ let n=0; const w=y=>lvKids(y.id).forEach(k=>{ if(!wbsQ(k)&&wbsD(k)>0) n++; else w(k); }); w(x); return n; }
+const wbsFin=x=>{ const p=wbsPct(x); return p!==null&&p>=99.95&&!wbsNoQ(x); };
+function wbsFc(x){ const p=wbsPct(x), a=wbsA(x), t=todayStr(); if(p===null||!a.s) return ''; if(wbsFin(x)) return a.f; if(wbsNoQ(x)) return '';
+  const K=lvKids(x.id).filter(k=>wbsQ(k)>0), kq=lvKids(x.id).reduce((s,k)=>s+wbsQ(k),0)+lvOwn(x);
+  if(K.length&&num(x.tq)<=kq+0.005){ const F=K.map(wbsFc); return F.every(Boolean)?F.sort().pop():''; }   /* folder: the latest child */
+  const d=wbsDq(x); if(d<=0) return ''; const days=Math.max(1,dayDiff(a.s,t)+1), sp=d/days; return addDays(t,Math.ceil((wbsQ(x)-d)/sp)); }
+function wbsLate(x){ const P=wbsPlan(x), f=wbsFc(x); return P.f&&f?dayDiff(P.f,f):null; }
+/* material pairs (system › material group) used in this node or inside it */
+function wbsPairs(x){ const S=new Set(), w=y=>{ if(y.mg&&lvSys(y)) S.add(lvSys(y)+'|'+y.mg); lvKids(y.id).forEach(w); }; w(x); if(!S.size&&lvMg(x)&&lvSys(x)) S.add(lvSys(x)+'|'+lvMg(x)); return [...S].map(k=>k.split('|')); }
+function wbsMoney(x){ const P=wbsPairs(x), m=thisMonth(), p0=monthOf(projectStart()||todayStr()); let rm=0,rt=0,ex=0,dT=0,eT=0;
+  P.forEach(([s,a])=>{ const so=sysObj(s); if(!so) return; const rent=so.ownership==='Rental'&&!isPcs(s);
+    if(rent){ rm+=monthRent(s,a,m).rent; for(let k=p0;k<=m;k=addMonth(k,1)) rt+=monthRent(s,a,k).rent; try{ dT+=deployedAvg(s,a,projectStart(),todayStr()); }catch(e){} }
+    const q=state.execution.filter(e=>e.systemId===s&&e.areaId===a).reduce((t,e)=>t+num(e.sqm),0); ex+=q; if(rent) eT+=q; });
+  return {rm,rt,ex,per:ex?rt/ex:0,rep:dT?eT/dT:0,P}; }
+function wbsCode(x){ return lvPath(x.id).map(y=>lvKids(y.p).findIndex(z=>z.id===y.id)+1).join('.'); }
+const wbsOpen=()=>{ const o=state.ui.wbsOpen; return o&&typeof o==='object'?o:(state.ui.wbsOpen={}); };
+function wbsTog(id){ const o=wbsOpen(); o[id]=!o[id]; persist(); render(); }
+function wbsSel(id){ state.ui.wbsSel=state.ui.wbsSel===id?'':id; persist(); render(); }
+function wbsSet(id,k,v){ const x=lvO(id); if(!x) return; x[k]=k==='tq'?(v===''?'':num(v)):v; lvTouch(x); WBS_C=null; save(); render(); }
+function wbsMove(id,p){ const x=lvO(id); if(!x) return; if(p&&lvPath(p).some(y=>y.id===id)){ toast('Cannot move a row inside itself'); render(); return; } x.p=p||''; x.o=lvKids(p).length; lvTouch(x); WBS_C=null; try{ lvSyncAll(); }catch(e){} save(); render(); }
+function wbsAdd(p){ const e=document.getElementById('wbsNew'), N=lvNames(e&&e.value); if(!N.length){ toast('Type a name, e.g. Raft or P1-P10'); return; } const o=lvKids(p).length;
+  N.forEach((n,i)=>LV().push({id:uid(),_u:nowMs(),p:p||'',n,o:o+i,rows:[]})); if(p) wbsOpen()[p]=true; WBS_C=null; save(); render(); }
+function wbsAddTop(){ const e=document.getElementById('wbsTopIn'), N=lvNames(e&&e.value); if(!N.length){ toast('Type a folder name'); return; } const o=lvKids('').length; N.forEach((n,i)=>LV().push({id:uid(),_u:nowMs(),p:'',n,o:o+i,rows:[]})); WBS_C=null; save(); render(); }
+/* first start: tree from the areas and challans already in the app */
+function wbsFromData(){ const pairs=new Map();
+  state.execution.concat(state.ledger.filter(t=>t.type==='Received')).forEach(t=>{ if(!t.systemId||!t.areaId) return; const k=t.systemId+'|'+t.areaId; pairs.set(k,(pairs.get(k)||0)+1); });
+  if(!pairs.size){ toast('No challans or execution yet – add the tree by hand'); return; }
+  const top=n=>{ let x=lvKids('').find(y=>y.n===n); if(!x){ x={id:uid(),_u:nowMs(),p:'',n,o:lvKids('').length,rows:[]}; LV().push(x); } return x; };
+  const F={sub:top('Sub-structure'),sup:top('Super-structure'),gen:top('General – scaffolding · shifting · yard')};
+  const byA={}; [...pairs.keys()].forEach(k=>{ const [s,a]=k.split('|'); (byA[a]=byA[a]||[]).push(s); });
+  let n=0; Object.entries(byA).forEach(([a,S])=>{ const w=wtOf(a), f=WBS_SUB.includes(w)?F.sub:WBS_GEN.includes(w)?F.gen:F.sup;
+    S.forEach(s=>{ if(LV().some(x=>x.mg===a&&lvSys(x)===s)) return; LV().push({id:uid(),_u:nowMs(),p:f.id,n:areaName(a)+(S.length>1?' – '+sysName(s):''),o:lvKids(f.id).length,rows:[],mg:a,sys:s}); n++; }); });
+  [F.sub,F.sup,F.gen].forEach(f=>wbsOpen()[f.id]=true); WBS_C=null; save(); render(); toast(n+' rows made from your data – move them if a folder is wrong'); }
+/* ---------- the page ---------- */
+const WBS_CSS=`<style>
+.wbs td,.wbs th{white-space:nowrap;padding:6px 8px}.wbs .l0 td{background:#1b2440;color:#fff;font-weight:700}.wbs .l0 td .muted{color:#c6cbe0}.wbs .l1 td{background:rgba(13,110,116,.07)}
+.wbs tr.sel td{outline:2px solid #d08a1b;outline-offset:-2px}.wbs .nm{cursor:pointer}.wbs .tg{cursor:pointer;display:inline-block;width:16px;color:#0d6e74;font-weight:700}.wbs .l0 .tg{color:#fff}
+.wbbar{display:inline-block;width:70px;height:7px;background:#e3e7ee;border-radius:4px;overflow:hidden;vertical-align:middle;margin-right:6px}.wbbar i{display:block;height:100%;background:#0d6e74}
+.wbg{position:relative;width:170px;height:16px;background:rgba(0,0,0,.04);border-radius:3px}.wbg i{position:absolute;height:5px;border-radius:3px}.wbg .p{top:2px;background:#aab3c5}.wbg .a{top:9px}.wbg .t{position:absolute;top:-2px;bottom:-2px;width:2px;background:#d43d2f}
+.wbs .fa{color:#8a93a6;font-size:12px}.wbk{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}@media(max-width:900px){.wbk{grid-template-columns:repeat(2,1fr)}}
+</style>`;
+function wbsRange(){ const D=[]; LV().forEach(x=>{ [x.ps,x.pf].forEach(d=>d&&D.push(d)); }); lvKids('').forEach(t=>{ const a=wbsA(t), f=wbsFc(t); [a.s,a.f,f].forEach(d=>d&&D.push(d)); }); D.push(todayStr()); D.sort(); return D.length>1?{s:D[0],f:D[D.length-1]}:null; }
+function wbsBar(x,R){ if(!R) return ''; const W=Math.max(1,dayDiff(R.s,R.f)+1), pos=d=>Math.max(0,Math.min(100,dayDiff(R.s,d)/W*100)), P=wbsPlan(x), a=wbsA(x), f=wbsFc(x), l=wbsLate(x), t=todayStr();
+  const seg=(s,e,c,st)=>s&&e?`<i class="${c}" style="left:${pos(s)}%;width:${Math.max(1.5,pos(e)-pos(s)+100/W)}%;${st||''}"></i>`:'';
+  const pc=wbsPct(x), col=wbsFin(x)?'#1f7a4d':l!==null&&l>0?'#c0392b':'#d08a1b';
+  return `<div class="wbg">${seg(P.s,P.f,'p')}${seg(a.s,wbsFin(x)?a.f:(f||t),'a','background:'+col)}<span class="t" style="left:${pos(t)}%"></span></div>`; }
+function wbsRows(p,dep,R,out){ lvKids(p).forEach(x=>{ const K=lvKids(x.id), open=dep===0?wbsOpen()[x.id]!==false:!!wbsOpen()[x.id], q=wbsQ(x), pc=wbsPct(x), P=wbsPlan(x), a=wbsA(x), f=wbsFc(x), l=wbsLate(x), sel=state.ui.wbsSel===x.id;
+    const own=(k,nm)=>{ const v=k==='sys'?lvSys(x):k==='mg'?lvMg(x):lvCon(x); if(!v) return ''; return x[k]?esc(nm(v)):'<span class="fa">from above</span>'; };
+    const mat=lvSys(x)||lvMg(x)?(x.sys||x.mg?`${esc(lvSys(x)?sysName(lvSys(x)):'—')} › ${esc(lvMg(x)?areaName(lvMg(x)):'—')}`:'<span class="fa">from above</span>'):'';
+    out.push(`<tr class="${dep===0?'l0':dep===1?'l1':''} ${sel?'sel':''}"><td>${wbsCode(x)}</td><td style="padding-left:${8+dep*18}px"><span class="tg" onclick="wbsTog('${x.id}')">${K.length?(open?'▾':'▸'):''}</span><span class="nm" onclick="wbsSel('${x.id}')"><b>${esc(x.n)}</b></span>${x.mg?` <small class="muted">${esc(wtOf(x.mg))}</small>`:''}</td>
+      <td class="r">${q?fmtN(q,0)+' '+esc(lvU(x)):'<span class="fa">—</span>'}</td>
+      <td>${pc===null?(wbsD(x)?fmtN(wbsD(x),0)+' done':'—'):`<span class="wbbar"><i style="width:${pc}%"></i></span>${fmtN(pc,0)} %${wbsNoQ(x)?` <small class="muted">+${wbsNoQ(x)} no qty</small>`:''}${q&&wbsD(x)>q*1.005?` <small class="neg" title="Done is more than the total – check the total qty">done ${fmtN(wbsD(x),0)} &gt; total</small>`:''}`}</td>
+      <td>${P.s||P.f?`<span class="${P.own?'':'fa'}">${fmtD(P.s).slice(0,5)||'?'} → ${fmtD(P.f).slice(0,5)||'?'}</span>`:'—'}</td>
+      <td>${a.s?`${fmtD(a.s).slice(0,5)} → ${wbsFin(x)?fmtD(a.f).slice(0,5):(f?'<i>'+fmtD(f).slice(0,5)+'</i>':'…')}`:'—'}</td>
+      <td class="r">${l===null?'':l>0?`<b class="neg">${l} d late</b>`:`<span class="pos">${l<0?(-l)+' d early':'on time'}</span>`}</td>
+      <td>${mat}</td><td>${own('con',conName)}</td><td>${wbsBar(x,R)}</td></tr>`);
+    if(K.length&&open) wbsRows(x.id,dep+1,R,out);
+    if(sel||(open&&dep===0)) out.push(`<tr><td></td><td colspan="9" style="padding-left:${26+dep*18}px"><span class="tg"></span><a class="muted" style="cursor:pointer" onclick="wbsSel('${x.id}')">＋ add under ${esc(x.n)}</a></td></tr>`); }); }
+function wbsPanel(x){ const q=wbsQ(x), d=wbsD(x), pc=wbsPct(x), P=wbsPlan(x), f=wbsFc(x), l=wbsLate(x), M=wbsMoney(x), K=lvKids(x.id), ns=K.length?Math.max(0,num(x.tq)-(K.reduce((a,k)=>a+wbsQ(k),0)+lvOwn(x))):0;
+  const sel=(k,L,nm,lab)=>`<label>${lab}<select onchange="lvLink('${x.id}','${k}',this.value);WBS_C=null;render()"><option value="">${lvO(x.p)&&lvUp(lvO(x.p),k)?'— same as above —':'— none —'}</option>${L.map(o=>`<option value="${o.id}" ${x[k]===o.id?'selected':''}>${esc(o.name)}</option>`).join('')}</select></label>`;
+  const par=(()=>{ const all=[]; const w=(p,dp)=>lvKids(p).forEach(y=>{ if(y.id===x.id) return; all.push([y.id,' '.repeat(dp*3)+wbsCode(y)+' '+y.n]); w(y.id,dp+1); }); w('',0); return all; })();
+  const k=`<div class="wbk">${kpi('Qty done',`${fmtN(d,0)} / ${q?fmtN(q,0):'?'}`,`${esc(lvU(x))}${pc!==null?' · '+fmtN(pc,0)+' %':' · type the total qty below'}`)}
+    ${kpi(l===null?'Schedule':l>0?`<span class="neg">${l} days late</span>`:l<0?`<span class="pos">${-l} days early</span>`:'On time',f?'forecast '+fmtD(f):'—',P.f?'plan finish '+fmtD(P.f):'no plan dates')}
+    ${kpi('Rent this month',money(M.rm),M.P.length?M.P.map(([s,a])=>esc(sysName(s))+' › '+esc(areaName(a))).join(', '):'no material linked')}
+    ${kpi('Rent cost / sqm',M.per?money(M.per):'—','from project start · '+fmtN(M.ex,0)+' sqm executed')}
+    ${kpi('Repetition',M.rep?fmtN(M.rep,1)+' ×':'—','executed ÷ average sqm on site')}
+    ${kpi('Contractor',lvCon(x)?esc(conName(lvCon(x))):'—',lvCon(x)&&!x.con?'from above':'')}</div>`;
+  const frm=`<div class="frm" style="margin-top:10px">
+    <label>Name<input value="${esc(x.n)}" onchange="lvRen('${x.id}',this.value);WBS_C=null;render()"></label>
+    <label>Total qty (if known)<input type="number" step="0.01" value="${x.tq===''||x.tq==null?'':x.tq}" placeholder="${(x.rows||[]).length?'from L × H rows':''}" onchange="wbsSet('${x.id}','tq',this.value)"></label>
+    <label>Unit<select onchange="lvSetU('${x.id}',this.value);render()">${['sqm','cum','rmt','nos'].map(u=>`<option ${lvU(x)===u?'selected':''}>${u}</option>`).join('')}</select></label>
+    <label>Plan start<input type="date" value="${esc(x.ps||'')}" onchange="wbsSet('${x.id}','ps',this.value)"></label>
+    <label>Plan finish<input type="date" value="${esc(x.pf||'')}" onchange="wbsSet('${x.id}','pf',this.value)"></label>
+    ${sel('sys',state.systems,sysName,'Formwork system')}${sel('mg',state.areas,areaName,'Material group (as on challans)')}${sel('con',state.contractors.filter(c=>!c.leftOn||c.id===x.con),c=>conName(c),'Contractor')}
+    <label>Move under<select onchange="wbsMove('${x.id}',this.value)"><option value="" ${!x.p?'selected':''}>— top level —</option>${par.map(([id,n])=>`<option value="${id}" ${x.p===id?'selected':''}>${esc(n)}</option>`).join('')}</select></label></div>
+    ${ns>0.005?`<p class="note"><b>${fmtN(ns,0)} ${esc(lvU(x))} not split</b> – the total typed here is more than the rows inside. It stays counted here; split it later if you find out.</p>`:''}
+    <div class="lvadd"><input id="wbsNew" class="coi" placeholder="add under ${esc(x.n)} – e.g. Raft, RW South, P1-P10" onkeydown="if(event.key==='Enter')wbsAdd('${x.id}')"><button class="btn p" onclick="wbsAdd('${x.id}')">＋ Add</button>
+    <button class="btn" onclick="state.ui.lvAt='${x.id}';go('lvSetup')">L × H qty rows · ticks (Site levels)</button><button class="btn" onclick="lvDel('${x.id}');WBS_C=null">Delete</button></div>`;
+  return panel(`Selected: ${wbsCode(x)} ${esc(x.n)} – everything about this one row`,k+frm,'same view for any row – an element, a folder or the whole Sub-structure'); }
+PAGES.wbs=()=>{ WBS_C=null; const T=lvKids('');
+  let h=WBS_CSS;
+  if(!T.length) return h+panel('Project WBS – one tree for the whole project',`<p>Build the project as a tree: <b>Sub-structure › Pile caps › P1…</b>, <b>Super-structure › Tower › GF…</b> – any names, any depth. Qty, dates, material and contractor set on a row flow down to everything inside.</p>
+    <p class="note">Rent, repetition and system cost still come from your material sets and challans, as now. The tree only adds work, qty and schedule – nothing is typed twice.</p>
+    <div class="acts" style="margin-top:10px"><button class="btn p" onclick="wbsFromData()">Make the tree from my data</button><span class="muted">puts every material group with challans or execution under Sub-structure / Super-structure / General</span></div>
+    <div class="lvadd"><input id="wbsNew" class="coi" placeholder="or start by hand – e.g. Sub-structure, Super-structure"><button class="btn" onclick="wbsAdd('')">＋ Add</button></div>`);
+  const R=wbsRange(), rows=[]; wbsRows('',0,R,rows);
+  const tq=T.reduce((a,x)=>a+wbsQ(x),0), td=T.reduce((a,x)=>a+wbsD(x),0), tdq=T.reduce((a,x)=>a+wbsDq(x),0), lateN=LV().filter(x=>!lvKids(x.id).length&&(wbsLate(x)||0)>0).length, noQ=LV().filter(x=>!lvKids(x.id).length&&!wbsQ(x)).length;
+  h+=`<div class="kpis">${kpi('Project qty done',fmtN(td,0)+' sqm',tq?fmtN(tdq/tq*100,0)+' % of the '+fmtN(tq,0)+' sqm with a total'+(td-tdq>0.5?' · '+fmtN(td-tdq,0)+' done in rows without total':''):'type the totals to see %')}${kpi('Rows late',lateN?`<span class="neg">${lateN}</span>`:'0','forecast after plan finish')}${kpi('Rows without qty',noQ,'type a total or L × H rows')}${kpi('Rows',LV().length,T.length+' top folders')}</div>`;
+  h+=panel('Project WBS – your own tree, any depth · every row can carry qty, dates, material, contractor',`<div class="tw"><table class="sheet wbs"><thead><tr><th>WBS</th><th>Name</th><th class="r">Qty</th><th>Done</th><th>Plan</th><th>Actual / forecast</th><th class="r">Late</th><th>Material (system › group)</th><th>Contractor</th><th>${R?fmtD(R.s).slice(3)+' … '+fmtD(R.f).slice(3):''}</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>
+    <div class="lvadd"><input id="wbsTopIn" class="coi" placeholder="add a top folder – e.g. External works" onkeydown="if(event.key==='Enter')wbsAddTop()"><button class="btn" onclick="wbsAddTop()">＋ Add top folder</button><button class="btn" onclick="wbsFromData()">Add missing material groups from my data</button></div>
+    <p class="note hint">Click a name to open it. Qty: typed total or the L × H rows inside (the bigger one counts – "total wins"). Done: Site levels ticks + Execution log of the material group linked on that row. Actual starts on the first work and ends on the last; forecast = today's speed. Grey bar = plan, coloured bar = actual / forecast, red line = today.</p>`);
+  const x=lvO(state.ui.wbsSel); if(x) h+=wbsPanel(x);
+  return h; };
+/* menu: Planning › Project WBS (first tab) */
+{ const g=T13.find(x=>x.h==='planning'); if(g){ g.t.unshift(['wbs','Project WBS']); t13Of.wbs=g; T2_ALIAS.wbs='planning'; T2_NAMES.wbs=g.n; const o=PAGES.wbs; PAGES.wbs=function(){ return t13Tabs('wbs')+o.apply(this,arguments); }; } }
+
+/* ---------- dashboard box: Project WBS in one line of numbers ---------- */
+function wbsDash(){ if(!LV().length) return ''; WBS_C=null; const T=lvKids(''), tq=T.reduce((a,x)=>a+wbsQ(x),0), tdq=T.reduce((a,x)=>a+wbsDq(x),0), t=todayStr();
+  const leaf=LV().filter(x=>!lvKids(x.id).length), late=leaf.filter(x=>(wbsLate(x)||0)>0).sort((a,b)=>wbsLate(b)-wbsLate(a));
+  const next=leaf.filter(x=>!wbsFin(x)).map(x=>({x,f:wbsFc(x)||wbsPlan(x).f})).filter(o=>o.f&&o.f>=t).sort((a,b)=>a.f.localeCompare(b.f)).slice(0,3);
+  const lst=(A,fn)=>A.length?A.map(fn).join('<br>'):'<span class="muted">—</span>';
+  return panel('Project WBS',`<div class="kpis" style="margin:0">${kpi('Project done',tq?fmtN(tdq/tq*100,0)+' %':'—',tq?fmtN(tdq,0)+' of '+fmtN(tq,0)+' sqm':'type totals in Project WBS')}
+    ${kpi('Rows late',late.length?`<span class="neg">${late.length}</span>`:'0',lst(late.slice(0,3),x=>`${esc(x.n)} – <b class="neg">${wbsLate(x)} d</b>`))}
+    ${kpi('Next to finish',next.length?fmtD(next[0].f):'—',lst(next,o=>`${esc(o.x.n)} – ${fmtD(o.f).slice(0,5)}`))}</div>
+    <div style="margin-top:6px"><button class="btn sm" onclick="go('wbs')">Open Project WBS</button></div>`); }
 </script>
 </body>
 </html>
