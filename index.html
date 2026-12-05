@@ -661,7 +661,7 @@ select.dzin{width:auto;max-width:230px;text-align:left}
 <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="if(this.files[0])restoreBackup(this.files[0]);this.value=''">
 <input type="file" id="fsPick" style="display:none" onchange="fsOpenFile(this.files[0]);this.value=''">
 
-<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.05-1420"; window.__FORMTRACK_VERNAME="05 Dec 14:20"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
+<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.05-1505"; window.__FORMTRACK_VERNAME="05 Dec 15:05"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
 <script>
 /* FormTrack */
 const STORE_KEY = 'formtrack_data_v2';
@@ -1702,7 +1702,7 @@ PAGES.dashboard=()=>{
     const siteOf=g=>{ if(!g||!g.s||isPcs(g.s)||sysUnit(g.s)!=='sqm'||gbS==='element') return null; const sy=sysObj(g.s)||{}, A=gbS==='area'?(g.a?[g.a]:[]):ledgerAreas(g.s); let on=0,ct=0;
       A.forEach(a=>{ const b=Math.max(0,rentBalOn(g.s,a,siteEnd)), rr=rateRow(g.s,a), req=rr?num(rr.requiredSqm):0; on+=b; ct+=sy.rentOnReq==='Only required sqm'&&req>0?Math.min(b,req):b; }); return {on,ct}; };
     const siteCell=(g,foot,L)=>{ let x; if(foot){ if(gbS==='element') return '—'; const seen=new Set(); x={on:0,ct:0}; (L||[]).forEach(r=>{ const k=gbS==='area'?r.s+'|'+r.a:r.s; if(seen.has(k)) return; seen.add(k); const y=siteOf(r); if(y){ x.on+=y.on; x.ct+=y.ct; } }); } else x=siteOf(g);
-      if(!x) return '<span class="muted">—</span>'; return fmtN(x.on,1)+(Math.abs(x.on-x.ct)>0.05?`<br><small class="muted">rent on ${fmtN(x.ct,1)}</small>`:''); };
+      if(!x) return '<span class="muted">—</span>'; return Math.abs(x.on-x.ct)>0.05?`<b>${fmtN(x.ct,1)}</b><br><small class="muted">on site ${fmtN(x.on,1)}</small>`:fmtN(x.on,1); };
     const cells=(g,u,foot,L)=>{ L=L||cg; const td=foot?'<td class="r">':'<td class="calc r">'; const lu=[...new Set(L.map(x=>sysUnit(x.s)))], oU=lu.length<=1?(lu[0]||'sqm'):null;
       const q= foot? (oU?qty(g.sqm,oU):[...byU(L,x=>0).entries()].map(([uu,x])=>qty(x.q,uu)).join('<br>')) : qty(g.sqm,u);
       const pu=fn=> foot? (oU?cpu(fn(g),g.sqm,oU):perU(L,fn)) : cpu(fn(g),g.sqm,u);
@@ -10000,10 +10000,10 @@ T2_NAMES.trCard='Transfer'; T2_ALIAS.trCard='xfer';
     if(!s||s.isCollapsed||!s.rangeCount){ bar.style.display='none'; clr(); return; }
     const root=s.getRangeAt(0).commonAncestorContainer, host=(root.nodeType===1?root:root.parentElement)||document.body, tb=host.closest('table')||host;
     const rg=s.getRangeAt(0), cOf=n=>((n&&n.nodeType===1?n:n&&n.parentElement)||document.body).closest('td,th'), A=cOf(rg.startContainer), Z=cOf(rg.endContainer);
-    let cells=[...tb.querySelectorAll('td')].filter(td=>{ try{ return s.containsNode(td,true); }catch(e){ return false; } });
+    let cells=[...tb.querySelectorAll('td')].filter(td=>{ if(td.closest('tr[hidden]')||!td.getClientRects().length) return false; try{ return s.containsNode(td,true); }catch(e){ return false; } });   /* hidden (closed) rows are never counted */
     if(A&&Z&&A.closest('table')===Z.closest('table')&&A!==Z){ const c0=Math.min(A.cellIndex,Z.cellIndex), c1=Math.max(A.cellIndex,Z.cellIndex); cells=cells.filter(td=>td.cellIndex>=c0&&td.cellIndex<=c1); }
     clr(); const multi=A&&Z&&A!==Z&&A.closest('table')===Z.closest('table'); if(multi){ cells.forEach(td=>td.classList.add('qsel')); document.body.classList.add('qsel-on'); }   /* show exactly the cells that are counted, like Excel */
-    const nums=[]; let rs=false; cells.forEach(td=>{ if(td.querySelector('input,select,button')) return; const tx=td.innerText; const v=val(tx.split('\n')[0]); if(v!=null){ nums.push(v); if(/₹/.test(tx)) rs=true; } });
+    const nums=[]; let rs=false; cells.forEach(td=>{ if(td.querySelector('input,select,button')) return; const tx=td.innerText, cl=td.cloneNode(true); cl.querySelectorAll('small').forEach(x=>x.remove()); let v=val(cl.textContent); if(v==null) v=val(tx.split('\n')[0]);   /* main figure only – small notes like "+82.30 extra" are not added */ if(v!=null){ nums.push(v); if(/₹/.test(tx)) rs=true; } });
     if(nums.length<2){ bar.style.display='none'; if(!multi) clr(); return; }
     const sum=nums.reduce((a,b)=>a+b,0), f=v=>rs?'₹ '+fmtN(v,0):fmtN(v,Math.abs(v)<100&&v%1?2:(v%1?1:0));
     bar.innerHTML=`Sum <b style="color:#ffd76a">${f(sum)}</b> &nbsp;·&nbsp; Average ${f(sum/nums.length)} &nbsp;·&nbsp; Count ${nums.length}`; bar.style.display='block'; },120); });
