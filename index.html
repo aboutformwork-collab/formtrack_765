@@ -661,7 +661,7 @@ select.dzin{width:auto;max-width:230px;text-align:left}
 <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="if(this.files[0])restoreBackup(this.files[0]);this.value=''">
 <input type="file" id="fsPick" style="display:none" onchange="fsOpenFile(this.files[0]);this.value=''">
 
-<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.01-1437"; window.__FORMTRACK_VERNAME="01 Dec 14:37"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
+<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.04-2128"; window.__FORMTRACK_VERNAME="04 Dec 21:28"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
 <script>
 /* FormTrack */
 const STORE_KEY = 'formtrack_data_v2';
@@ -1796,7 +1796,7 @@ function alertsHtml(){
   const lb=state.meta.lastBackup, days=lb?dayDiff(lb,todayStr()):null;
   if(days===null||days>=7) out.push(['wn',`Last backup: ${lb||'never'}. Download one from "Backup & Settings".`]);
   { const seen=new Set(); state.rates.forEach(r=>{ if(!r.systemId||!r.areaId) return; const k=r.systemId+'|'+r.areaId; if(seen.has(k)) out.push(['bd',`Rental Rates: ${sysName(r.systemId)} · ${areaName(r.areaId)} is entered twice – fix the area of the second row.`]); seen.add(k); });
-    rentalSystems().filter(x=>!isPcs(x.id)).forEach(x=>[...new Set(state.ledger.filter(t=>t.systemId===x.id&&t.areaId).map(t=>t.areaId))].forEach(aId=>{ const rr=rateRow(x.id,aId); if(!rr||!num(rr.rate)) out.push(['bd',`Rental Rates: ${x.name} · ${areaName(aId)} has challans but no rate – its rent uses another area's rate.`]); })); }
+    rentalSystems().filter(x=>!isPcs(x.id)).forEach(x=>[...new Set(state.ledger.filter(t=>t.systemId===x.id&&t.areaId).map(t=>t.areaId))].forEach(aId=>{ const rr=rateRow(x.id,aId); if(!rr||!num(rr.rate)) out.push(['bd',`Rental Rates: ${x.name} · ${areaName(aId)} has challans but no rate – its rent is not counted until the rate is set.`]); })); }
   return out.length? `<ul class="alerts">${out.map(([c,t])=>`<li>${PILL(c,c==='bd'?'ACTION':'CHECK')}<span>${t}</span></li>`).join('')}</ul>` : `<p class="note">No alerts.</p>`;
 }
 
@@ -1836,7 +1836,7 @@ PAGES.rates=()=>{
   const RS=state.rates.filter(r=>sysObj(r.systemId)&&sysObj(r.systemId).ownership==='Rental'), seen=new Set(), K=RS.filter(r=>{ const k=r.systemId+'|'+r.areaId; if(seen.has(k)) return false; seen.add(k); return true; }).reduce((a,r)=>{ const x=RT(r); a.sq+=x.pcs?0:x.on; a.nos+=x.pcs?x.on:0; a.xs+=x.xs; a.day+=x.day; a.full+=x.full; a.mtd+=x.mtd; a.mx+=x.mtdXs; return a; },{sq:0,nos:0,xs:0,day:0,full:0,mtd:0,mx:0});
   h+=`<div class="kpis">${kpi('On site today',fmtN(K.sq,2)+' sqm',(K.nos?fmtN(K.nos)+' nos (per-piece systems) · ':'')+(K.xs>0?fmtN(K.xs,2)+' sqm above required':'all within required'),K.xs>0?'warn':'good')}${kpi('Rent per day today',money(K.day),'at today\'s qty')}${kpi('Full-month rent at today\'s qty',money(K.full),'if nothing comes or goes')}${kpi('Rent '+monthLabel(m0)+' so far',money(K.mtd),K.mx>0?'of which excess '+money(K.mx):'no excess',K.mx>0?'warn':'')}</div>`;
   { const seen=new Map(), dup=[]; state.rates.forEach((r,i)=>{ if(!r.systemId||!r.areaId) return; const k=r.systemId+'|'+r.areaId; if(seen.has(k)) dup.push([seen.get(k)+1,i+1,r]); else seen.set(k,i); });
-    const norate=[]; rentalSystems().filter(x=>!isPcs(x.id)).forEach(x=>[...new Set(state.ledger.filter(t=>t.systemId===x.id&&t.areaId).map(t=>t.areaId))].forEach(aId=>{ const rr=rateRow(x.id,aId); if(!rr||!num(rr.rate)){ const fb=num((state.rates.find(r=>r.systemId===x.id&&num(r.rate))||{}).rate); norate.push(`<b>${esc(x.name)} · ${esc(areaName(aId))}</b> has challans but no rate row – rent is using ${fb?fmtN(fb)+' from another area':'0'}. Add a row for this area.`); } }));
+    const norate=[]; rentalSystems().filter(x=>!isPcs(x.id)).forEach(x=>[...new Set(state.ledger.filter(t=>t.systemId===x.id&&t.areaId).map(t=>t.areaId))].forEach(aId=>{ const rr=rateRow(x.id,aId); if(!rr||!num(rr.rate)){ const fb=num((state.rates.find(r=>r.systemId===x.id&&num(r.rate))||{}).rate); norate.push(`<b>${esc(x.name)} · ${esc(areaName(aId))}</b> has challans but no rate row – its rent is not counted until you add a row for this area.`); } }));
     const msgs=dup.map(([a,b,r])=>`<b>${esc(sysName(r.systemId))} · ${esc(areaName(r.areaId))}</b> is entered twice (rows ${a} and ${b}) – only row ${a} is used for rent. Change the area of row ${b} to the right one.`).concat(norate);
     if(msgs.length) h+=`<div class="banner chkb">${PILL('bd','CHECK')} <span>${msgs.join('<br>')}</span></div>`; }
   h+=panel('Rental rates by area',table('rates',[
@@ -4668,7 +4668,7 @@ function healthChecks(){
     if(nb.length) add('wn','Bills',`${sn}: ${nb.length} bill${nb.length>1?'s':''} not entered`,`${ml(nb)} · our rent ₹${fmtN(sm(nb))} not checked against the vendor`,sm(nb),'invoices','Enter bills');
     if(ne.length) add('wn','Execution',`${sn}: rent but no execution in ${ne.length} month${ne.length>1?'s':''}`,`${ml(ne)} · ₹${fmtN(sm(ne))} rent with 0 sqm – cost per sqm cannot be worked out`,sm(ne),'execution','Add execution');
     ledgerAreas(s.id).forEach(a=>{ if(!a) return; const b=balanceOn(s.id,a,today); if(b<=0.001) return; const rr=rateRow(s.id,a);
-      if(!rr||!num(rr.rate)) add('bd','Rates',`${sn} · ${areaName(a)} has no rent rate`,`${fmtN(b,1)} sqm on site – rent uses another area's rate`,0,'rates','Add rate');
+      if(!rr||!num(rr.rate)) add('bd','Rates',`${sn} · ${areaName(a)} has no rent rate`,`${fmtN(b,1)} sqm on site – its rent is not counted until the rate is set`,0,'rates','Add rate');
       if(rr&&num(rr.requiredSqm)&&b>num(rr.requiredSqm)&&s.rentOnReq!=='Only required sqm') add('wn','Rates',`${sn} · ${areaName(a)}: rent counted on all sqm`,`${fmtN(b,1)} on site vs ${fmtN(rr.requiredSqm,1)} required – set "Rent on: Only required sqm" if vendor agreed`,(b-num(rr.requiredSqm))*num(rr.rate),'setup','Check setting'); });
   });
   state.invoices.filter(i=>num(i.amount)).forEach(i=>{ const d=invoiceDiff(i); if(!d.partial&&Math.abs(d.diff)>num(state.meta.tolerance)) add('bd','Bills',`${sysName(i.systemId).trim()} – ${monthLabel(i.month)} bill ${d.diff>0?'over':'under'}-billed`,`Vendor ₹${fmtN(i.amount)} vs ours ₹${fmtN(d.calc)}`,Math.abs(d.diff),'invoices','Check bill'); });
@@ -11283,9 +11283,9 @@ function crDetail(c){ const s=crStep(c), M=crMonths(c), sId=c.systemId, id=c.id;
     ${num(c.cnAmt)?`<h4 style="margin:12px 0 6px">What it changes</h4><div class="tw"><table class="sheet"><thead><tr><th>Month</th><th class="r">Vendor bill</th><th class="r">Credit note</th><th class="r">Net cost</th></tr></thead><tbody>${cost.join('')}</tbody></table></div><p class="note"><b>Cost</b> goes back to the month that was wrong, so cost per sqm is right. <b>Payment</b> is reduced in ${esc(crAdjLabel(c))} – accounts see where the money came back.</p>`:''}`,
     CR_ST[s]); }
 /* ---------- Vendor Bills page: tabs ---------- */
-{ const o=PAGES.invoices; PAGES.invoices=function(){ const t=['bills','st','cn'].includes(state.ui.ivTab)?state.ui.ivTab:'bills', open=crLive().filter(c=>crStep(c)<4).length;
-  const tabs=`<div class="chips systabs" style="margin-bottom:10px">${[['bills','Bills'],['st','Statement – area & delivery-note wise'],['cn','Credit notes'+(open?' ('+open+' open)':'')]].map(([k,l])=>`<button class="btn sm ${t===k?'p':''}" onclick="setUI('ivTab','${k}')">${l}</button>`).join('')}</div>`;
-  let body=t==='st'?stPage():t==='cn'?crPage():o.apply(this,arguments);
+{ const o=PAGES.invoices; PAGES.invoices=function(){ const t=['bills','st','cn','mc'].includes(state.ui.ivTab)?state.ui.ivTab:'bills', open=crLive().filter(c=>crStep(c)<4).length;
+  const tabs=`<div class="chips systabs" style="margin-bottom:10px">${[['bills','Bills'],['st','Statement – area & delivery-note wise'],['cn','Credit notes'+(open?' ('+open+' open)':'')],['mc','Material check – returns & receipts']].map(([k,l])=>`<button class="btn sm ${t===k?'p':''}" onclick="setUI('ivTab','${k}')">${l}</button>`).join('')}</div>`;
+  let body=t==='st'?stPage():t==='cn'?crPage():t==='mc'&&typeof mcPage==='function'?mcPage():o.apply(this,arguments);
   if(t==='bills'){ const due=crLive().filter(c=>crStep(c)===3&&c.adj!=='final'&&c.adjMonth); if(due.length) body=`<div class="banner">${due.map(c=>`${PILL('wn',crNo(c))} ${esc(sysName(c.systemId))}: reduce the <b>${monthLabel(c.adjMonth)}</b> bill payment by <b>${money(c.cnAmt)}</b> (credit note ${esc(c.cnNo)}).`).join('<br>')}</div>`+body; }
   return tabs+body; }; }
 /* ---------- styles ---------- */
@@ -11553,6 +11553,156 @@ function wbsFillTargets(){ const m0=thisMonth(); let n=0, kept=0;
 (function(){ const s=document.createElement('style'); s.textContent=`
 .westeps>div:not(.wehint){display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px}.westeps>div:not(.wehint)>b{min-width:92px}.weseg{display:inline-flex;border:1px solid #c9d1de;border-radius:8px;overflow:hidden}.weseg button{border:0;border-right:1px solid #c9d1de;background:transparent;padding:5px 12px;font-weight:600;cursor:pointer;color:inherit}.weseg button:last-child{border-right:0}.weseg button.on{background:#0d6e74;color:#fff}
 .weq{width:120px;font-size:16px;font-weight:700;text-align:right}.wem{width:70px;text-align:right}.wehint{background:#fff7e6;border:1px solid #f0d49a;color:#4a3a14;border-radius:8px;padding:7px 10px;margin:4px 0 0;font-size:13px}`; document.head.appendChild(s); })();
+
+/* ================= trk69 · audit fixes: a link to a page that is not in this role's menu no longer drops you on Home silently ================= */
+{ const o=go; go=function(r){ const prev=state.route; const res=o.apply(this,arguments);
+  try{ const home=NAV[0]&&NAV[0].items[0]&&NAV[0].items[0][0];
+    if(r&&PAGES[r]&&r!==home&&state.route===home&&prev&&prev!==home&&prev!==r){
+      const role=(typeof tkRole==='function'?tkRole():'')||(document.body.classList.contains('cows')?'company':'site');
+      state.route=prev; persist(); render();
+      toast('That page is not in the '+(role==='ho'?'HO':role==='hod'?'HoD':role==='company'?'Company':'Site')+' menu – switch HO / Site at the top-left to open it'); } }catch(e){}
+  return res; }; }
+/* shared work ("which material set did each work use?"): a row entered under a system that is in the rule stays with THAT system's own material –
+   only work entered under another system is shared by set sqm. (Before: a system's own rows were re-split with the other system.) */
+wsSplit=function(E){ const W=wmS(); if(!Object.keys(W).length) return E; const cache=new Map(), out=[];
+  E.forEach(e=>{ if(!Array.isArray(W[e.areaId])||sysUnit(e.systemId)!=='sqm') return out.push(e); const M=W[e.areaId]; if(!M.length) return out.push(e);
+    const own=M.filter(m=>m.sys===e.systemId);
+    if(!own.length&&ledgerAreas(e.systemId).includes(e.areaId)) return out.push(e);           /* own material here, not in the rule: keeps its work */
+    const use=own.length?own:M, ck=e.areaId+'|'+(own.length?e.systemId:'*');
+    if(!cache.has(ck)) cache.set(ck,wmShares(use)); const S=cache.get(ck);
+    use.forEach((m,i)=>{ if(S[i]>0) out.push(Object.assign({},e,{id:e.id+'#'+i,systemId:m.sys,areaId:m.area,sqm:num(e.sqm)*S[i],_ws:1})); }); });
+  return out; };
+
+/* ================= trk70 · Material check with the vendor: every return (and receipt) item by item – our gate pass qty vs vendor qty – "use vendor qty" – area sqm kept equal to item sqm ================= */
+const mcIt=id=>(state.items||[]).find(i=>i.id===id)||{};
+const mcSq=t=>num(t.nos)*num(mcIt(t.itemId).sqmPerNo);
+const mcOur=t=>t.gpNos!==undefined&&t.gpNos!==''?num(t.gpNos):num(t.nos);                         /* our count (gate pass / delivery note) */
+const mcVen=t=>t.vNos===undefined||t.vNos===''?null:num(t.vNos);                                     /* vendor count, if typed */
+const mcKey=(d,doc)=>d+'|'+(doc||'');
+function mcSystems(){ return rentalSystems().filter(s=>(state.itemTx||[]).some(t=>t.systemId===s.id)); }
+function mcTx(sId,type,key){ return (state.itemTx||[]).filter(t=>t.systemId===sId&&t.type===type&&!t.del&&(key==null||mcKey(t.date,t.doc)===key)); }
+function mcDocs(sId,type){ const M=new Map(); mcTx(sId,type).forEach(t=>{ const k=mcKey(t.date,t.doc); if(!M.has(k)) M.set(k,{k,date:t.date,doc:t.doc||'',T:[]}); M.get(k).T.push(t); });
+  return [...M.values()].sort((a,b)=>b.date.localeCompare(a.date)); }
+/* area lines (Inward / Outward) of the same challan */
+function mcLed(sId,type,D){ const L=state.ledger.filter(l=>l.systemId===sId&&l.type===type&&l.date===D.date&&!l.del); const doc=String(D.doc||'').trim();
+  if(!doc) return L; return L.filter(l=>String(l.challan||'').includes(doc)); }   /* only the lines of this challan – an accessories-only note has none */
+function mcStat(D){ const T=D.T, typed=T.filter(t=>mcVen(t)!==null), diff=T.filter(t=>mcVen(t)!==null&&mcVen(t)!==mcOur(t)), done=T.length&&T.every(t=>t.vchk);
+  return {typed:typed.length,diff:diff.length,done,our:T.reduce((a,t)=>a+mcOur(t),0),ven:typed.length?T.reduce((a,t)=>a+(mcVen(t)??mcOur(t)),0):null,
+    oSq:T.reduce((a,t)=>a+mcOur(t)*num(mcIt(t.itemId).sqmPerNo),0),vSq:T.reduce((a,t)=>a+(mcVen(t)??mcOur(t))*num(mcIt(t.itemId).sqmPerNo),0),nowSq:T.reduce((a,t)=>a+mcSq(t),0)}; }
+function mcGuard(d,what,fn){ if(typeof elkLockedDate==='function'&&elkLockedDate(d)){ elkAsk(what,fn); return; } fn(); }
+/* ---------- edits ---------- */
+function mcSetV(id,v){ const t=(state.itemTx||[]).find(x=>x.id===id); if(!t) return; t.vNos=v===''?'':num(v); t._u=nowMs(); save(); render(); }
+function mcAddRow(sId,type,key){ const D=mcDocs(sId,type).find(x=>x.k===key); const iid=(document.getElementById('mcAddI')||{}).value, q=(document.getElementById('mcAddQ')||{}).value;
+  if(!D||!iid||q===''){ toast('Choose the item and type the vendor qty'); return; }
+  if(D.T.some(t=>t.itemId===iid)){ toast('This item is already in the list – type its vendor qty there'); return; }
+  state.itemTx.push({id:'itx-'+uid(),_u:nowMs(),date:D.date,systemId:sId,areaId:'',doc:D.doc,itemId:iid,type,nos:0,gpNos:0,vNos:num(q),remarks:'Shown by vendor, not on our gate pass'}); save(); render(); }
+function mcPaste(sId,type,key){ const D=mcDocs(sId,type).find(x=>x.k===key), txt=(document.getElementById('mcPaste')||{}).value||''; if(!D) return;
+  let n=0, miss=[]; txt.split(/\r?\n/).forEach(line=>{ const p=line.trim().split(/[\t,;\s]+/).filter(Boolean); if(p.length<2) return;
+    const code=p[0], q=num(p[p.length-1]); if(!code||isNaN(q)) return;
+    const its=(state.items||[]).filter(i=>i.systemId===sId&&String(i.code)===code); if(!its.length){ miss.push(code); return; }
+    const t=D.T.find(t=>its.some(i=>i.id===t.itemId)); if(t){ t.vNos=q; t._u=nowMs(); n++; }
+    else { state.itemTx.push({id:'itx-'+uid(),_u:nowMs(),date:D.date,systemId:sId,areaId:'',doc:D.doc,itemId:its[0].id,type,nos:0,gpNos:0,vNos:q,remarks:'Shown by vendor, not on our gate pass'}); n++; } });
+  save(); render(); toast(n+' vendor qty filled'+(miss.length?' · not found: '+miss.slice(0,6).join(', '):'')); }
+function mcSameAll(sId,type,key){ const D=mcDocs(sId,type).find(x=>x.k===key); if(!D) return; D.T.forEach(t=>{ if(mcVen(t)===null){ t.vNos=mcOur(t); t._u=nowMs(); } }); save(); render(); }
+function mcApply(sId,type,key){ const D=mcDocs(sId,type).find(x=>x.k===key); if(!D) return; const S=mcStat(D);
+  if(S.typed<D.T.length){ toast('Type the vendor qty for every item first ('+(D.T.length-S.typed)+' left) – or press "Same as ours" for the rest'); return; }
+  mcGuard(D.date,'Vendor check of '+(D.doc||fmtD(D.date)),()=>{ D.T.forEach(t=>{ if(t.gpNos===undefined||t.gpNos==='') t.gpNos=num(t.nos); t.nos=mcVen(t); t.vchk=todayStr(); t._u=nowMs(); });
+    try{ clearCaches(); }catch(e){} save(); render(); toast('Vendor qty used for '+(D.doc||fmtD(D.date))+' – now check the area split below'); }); }
+function mcUndo(sId,type,key){ const D=mcDocs(sId,type).find(x=>x.k===key); if(!D) return;
+  mcGuard(D.date,'Undo vendor check of '+(D.doc||fmtD(D.date)),()=>{ D.T.forEach(t=>{ if(t.gpNos!==undefined&&t.gpNos!==''){ t.nos=num(t.gpNos); } delete t.vchk; t._u=nowMs(); }); try{ clearCaches(); }catch(e){} save(); render(); toast('Back to our gate pass qty'); }); }
+function mcLedSet(id,v){ setField('ledger',id,'sqm',v,true); }
+function mcLedAdd(sId,type,key){ const D=mcDocs(sId,type).find(x=>x.k===key), a=(document.getElementById('mcLA')||{}).value, q=num((document.getElementById('mcLQ')||{}).value); if(!D||!a||!(q>0)){ toast('Choose the area and type sqm'); return; }
+  const L=mcLed(sId,type,D), ch=(L[0]||{}).challan||((type==='Dispatched'?'Return ':'DN ')+(D.doc||''));
+  mcGuard(D.date,'Add area line dated '+fmtD(D.date),()=>{ state.ledger.push({id:uid(),_u:nowMs(),date:D.date,systemId:sId,areaId:a,type,item:'',sqm:q,nos:0,amount:0,challan:ch,remarks:'Area split after vendor check'}); try{ clearCaches(); }catch(e){} save(); render(); }); }
+/* ---------- page ---------- */
+function mcPage(){ const S=mcSystems(); if(!S.length) return '<p class="note">No item-wise material yet (Item-wise Material page).</p>';
+  const sId=S.some(s=>s.id===state.ui.mcSys)?state.ui.mcSys:S[0].id, type=state.ui.mcT==='Received'?'Received':'Dispatched', Ds=mcDocs(sId,type);
+  let h=`<div class="chips systabs"><label>System</label>${S.map(x=>`<button class="btn sm ${x.id===sId?'p':''}" onclick="setUI('mcSys','${x.id}')">${esc(x.name)}</button>`).join('')}</div>
+    <div class="chips"><button class="btn sm ${type==='Dispatched'?'p':''}" onclick="setUI('mcT','Dispatched')">Returns (dispatch check)</button><button class="btn sm ${type==='Received'?'p':''}" onclick="setUI('mcT','Received')">Receipts (delivery-note check)</button></div>`;
+  if(!Ds.length) return h+`<p class="note">No ${type==='Dispatched'?'returns':'receipts'} item-wise for ${esc(sysName(sId))}.</p>`;
+  const rows=Ds.map(D=>{ const st=mcStat(D), L=mcLed(sId,type,D), ls=L.reduce((a,l)=>a+num(l.sqm),0), bad=Math.abs(ls-st.nowSq)>0.01;
+    return `<tr class="${state.ui.mcDoc===D.k?'dnew':''}"><td>${fmtD(D.date)}</td><td><b>${esc(D.doc||'—')}</b></td><td class="r">${D.T.length}</td><td class="r">${fmtN(st.our,0)}</td><td class="r">${st.ven===null?'—':fmtN(st.ven,0)}</td><td class="r">${fmtN(st.oSq,3)}</td><td class="r">${st.typed?fmtN(st.vSq,3):'—'}</td><td class="r ${bad?'neg':''}">${fmtN(ls,3)}${bad?' ≠':''}</td>
+      <td>${st.done?PILL('ok','Vendor checked'+(D.T[0].vchk?' '+fmtD(D.T[0].vchk).slice(0,5):'')):st.typed?PILL('wn',st.diff+' difference'+(st.diff===1?'':'s')):PILL('na','Not checked')}${bad?' '+PILL('bd','area sqm ≠ item sqm'):''}</td>
+      <td><button class="btn sm ${state.ui.mcDoc===D.k?'p':''}" onclick="setUI('mcDoc','${state.ui.mcDoc===D.k?'':D.k}')">${state.ui.mcDoc===D.k?'Close':'Open'}</button></td></tr>`; });
+  h+=panel(`${type==='Dispatched'?'Returns to':'Receipts from'} ${esc(sysName(sId))} – our count vs vendor count`,simpleTable([['Date'],[type==='Dispatched'?'Return note':'Delivery note'],['Items',1],['Our nos',1],['Vendor nos',1],['Our sqm',1],['Vendor sqm',1],['Area lines sqm',1],['Status'],['']],rows)
+    +`<p class="note hint">Our nos = gate pass / delivery note as entered. Vendor nos = what the vendor counted (their return note or statement). After “Use vendor qty”, Store, rent and the Item-wise page use the vendor-checked qty; our original count stays for the record. Area lines = the sqm per area on Inward / Outward, used for rent – they must add up to the item sqm.</p>`);
+  const D=Ds.find(x=>x.k===state.ui.mcDoc); if(D) h+=mcDocPanel(sId,type,D);
+  return h; }
+function mcDocPanel(sId,type,D){ const st=mcStat(D), key=D.k, L=mcLed(sId,type,D), ls=L.reduce((a,l)=>a+num(l.sqm),0);
+  const rows=D.T.slice().sort((a,b)=>String(mcIt(a.itemId).code).localeCompare(String(mcIt(b.itemId).code))).map(t=>{ const it=mcIt(t.itemId), o=mcOur(t), v=mcVen(t), d=v===null?null:v-o, sp=num(it.sqmPerNo);
+    return `<tr><td>${esc(it.code||'')}</td><td>${esc(it.item||'?')}</td><td class="r">${sp?fmtN(sp,3):'—'}</td><td class="r">${fmtN(o,0)}</td>
+      <td class="r">${t.vchk?`<b>${fmtN(v??t.nos,0)}</b>`:`<input class="stin" type="number" step="1" style="width:80px" value="${v===null?'':v}" onchange="mcSetV('${t.id}',this.value)">`}</td>
+      <td class="r ${d?d>0?'neg':'pos':''}">${d===null?'':d>0?'+'+d:d}</td><td class="r">${d&&sp?fmtN(d*sp,3):''}</td>
+      <td class="muted" style="font-size:12px">${d===null?'':d===0?'OK':type==='Dispatched'?(d<0?'Vendor received less than gate pass':'Vendor shows more than gate pass'):(d<0?'Vendor billed less than received':'Vendor shows more than we received')}</td></tr>`; });
+  const foot=`<tr class="sttot"><td></td><td>Total</td><td></td><td class="r">${fmtN(st.our,0)}</td><td class="r">${st.ven===null?'—':fmtN(st.ven,0)}</td><td class="r">${st.ven===null?'':fmtN(st.ven-st.our,0)}</td><td class="r">${st.typed?fmtN(st.vSq-st.oSq,3):''}</td><td>sqm: ours ${fmtN(st.oSq,3)} · vendor ${fmtN(st.vSq,3)}</td></tr>`;
+  const its=(state.items||[]).filter(i=>i.systemId===sId&&!D.T.some(t=>t.itemId===i.id)).sort((a,b)=>String(a.code).localeCompare(String(b.code)));
+  let b=`<div class="tw"><table class="sheet"><thead><tr><th>Item</th><th>Description</th><th class="r">Sqm / pc</th><th class="r">Our nos</th><th class="r">Vendor nos</th><th class="r">Diff</th><th class="r">Diff sqm</th><th>Remark</th></tr></thead><tbody>${rows.join('')}${foot}</tbody></table></div>`;
+  if(!st.done) b+=`<div class="frm" style="margin-top:8px"><label>Item the vendor shows, not on our list<select id="mcAddI"><option value="">— item —</option>${its.map(i=>`<option value="${i.id}">${esc(i.code+' · '+i.item)}</option>`).join('')}</select></label><label>Vendor nos<input id="mcAddQ" type="number" step="1" style="width:90px"></label><label>&nbsp;<button class="btn sm" onclick="mcAddRow('${sId}','${type}','${key}')">＋ Add</button></label></div>
+    <details style="margin-top:6px"><summary class="muted" style="cursor:pointer">Paste vendor qty from Excel (item code and qty, one per line)</summary><textarea id="mcPaste" rows="5" style="width:100%;max-width:420px" placeholder="77081	31&#10;77089	15"></textarea><div><button class="btn sm" onclick="mcPaste('${sId}','${type}','${key}')">Fill vendor qty</button></div></details>`;
+  b+=`<div class="acts" style="margin:10px 0">${st.done?`<span>${PILL('ok','Vendor checked')} Store, rent and Item-wise use the vendor qty. Our count kept for the record.</span> <button class="btn sm" onclick="mcUndo('${sId}','${type}','${key}')">Undo</button>`
+    :`<button class="btn sm" onclick="mcSameAll('${sId}','${type}','${key}')">Same as ours for the rest</button><button class="btn p" onclick="mcApply('${sId}','${type}','${key}')">Use vendor qty – vendor checked</button>`}</div>`;
+  /* area split */
+  const bad=Math.abs(ls-st.nowSq)>0.01, A=state.areas.filter(a=>!L.some(l=>l.areaId===a.id));
+  b+=`<h4 style="margin:12px 0 6px">Area split of this ${type==='Dispatched'?'return':'delivery'} (for rent)</h4>
+    <div class="tw"><table class="sheet"><thead><tr><th>Area</th><th class="r">Sqm</th><th>Challan</th></tr></thead><tbody>${L.map(l=>`<tr><td>${esc(areaName(l.areaId))}</td><td class="r"><input class="stin" type="number" step="0.001" style="width:100px" value="${num(l.sqm)}" onchange="mcLedSet('${l.id}',this.value)"></td><td>${esc(l.challan||'')}</td></tr>`).join('')}
+    <tr class="sttot"><td>Total area lines</td><td class="r">${fmtN(ls,3)}</td><td>${bad?`<b class="neg">item-wise sqm is ${fmtN(st.nowSq,3)} – difference ${fmtN(st.nowSq-ls,3)}</b>`:PILL('ok','equal to item-wise sqm')}</td></tr></tbody></table></div>
+    <div class="frm" style="margin-top:6px"><label>Add area<select id="mcLA"><option value="">— area —</option>${A.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></label><label>Sqm<input id="mcLQ" type="number" step="0.001" style="width:100px"></label><label>&nbsp;<button class="btn sm" onclick="mcLedAdd('${sId}','${type}','${key}')">＋ Add area line</button></label></div>
+    <p class="note hint">Rent is worked out from these area lines. When the vendor counts a different qty, split the new sqm over the areas the panels came from, so the total matches the item-wise sqm.</p>`;
+  return panel(`${type==='Dispatched'?'Return':'Delivery note'} ${esc(D.doc||'—')} · ${fmtD(D.date)} · ${esc(sysName(sId))}`,b,st.done?'vendor checked':st.typed?st.diff+' differences':'type the vendor qty'); }
+
+/* ================= trk71 · How rent is calculated – step by step, for any system and month (the same numbers the app uses, shown as working) ================= */
+const rsF=v=>fmtN(v,2);
+function rsPeriods(sId,aId,m,cap){ const ms=m+'-01', me=m+'-'+pad(daysInMonth(m)), t=todayStr(), end=me<t?me:t, P=[];
+  if(ms>t) return P; let d=ms;
+  while(d<=end){ const b=Math.max(0,rentBalOn(sId,aId,d)), c=cap>0?Math.min(b,cap):b, last=P[P.length-1];
+    if(last&&Math.abs(last.b-b)<1e-9){ last.to=d; last.days++; } else P.push({from:d,to:d,days:1,b,c}); d=addDays(d,1); }
+  return P; }
+function rsWork(sId,m,upto){ const E=(typeof wsSplit==='function'?wsSplit(state.execution):state.execution).filter(e=>e.systemId===sId&&(upto?monthOf(e.date)<=m:monthOf(e.date)===m)); return sumSqm(E); }
+function rsTaken(sId,m){ try{ if(typeof rpUsed==='function'){ const u=rpUsed(sId,m); return {v:u.v,src:u.src}; } }catch(e){} return {v:systemMonthRent(sId,m).rent,src:'App calculation'}; }
+let RS_SUM=null;
+function rsPage(){ RS_SUM=null; const S=rentalSystems(); if(!S.length) return '<p class="note">No rental system.</p>';
+  const sId=S.some(s=>s.id===state.ui.rsSys)?state.ui.rsSys:S[0].id, sy=sysObj(sId), p0=monthOf(projectStart()||todayStr()), tm=thisMonth();
+  const M=[]; for(let k=p0;k<=tm;k=addMonth(k,1)) M.push(k); const m=M.includes(state.ui.rsMon)?state.ui.rsMon:(M.includes(addMonth(tm,-1))?addMonth(tm,-1):tm);
+  const dim=daysInMonth(m), onReq=sy.rentOnReq==='Only required sqm', dc=dispCharged(sId);
+  let h=`<div class="chips systabs"><label>System</label>${S.map(x=>`<button class="btn sm ${x.id===sId?'p':''}" onclick="setUI('rsSys','${x.id}')">${esc(x.name)}</button>`).join('')}</div>
+    <div class="chips"><label>Month</label>${M.map(k=>`<button class="btn sm ${k===m?'p':''}" onclick="setUI('rsMon','${k}')">${monthLabel(k)}</button>`).join('')}</div>`;
+  const step=(n,t,b)=>`<div class="rsst"><div class="rsn">${n}</div><div style="flex:1;min-width:0"><div class="rst">${t}</div>${b}</div></div>`;
+  let body='';
+  /* 1 rules */
+  const A=ledgerAreas(sId);
+  body+=step(1,'The rules for this vendor (Project Setup)',`<div class="rsrule"><div>Rent basis<b>${esc(sy.rentBasis||'Sqm per month')}</b></div><div>Rent counted on<b>${onReq?'Required sqm only':'All sqm on site'}</b><span>${onReq?'extra material not charged':''}</span></div><div>Rent starts<b>${esc(RML(sy.rentMode||RENT_MODES[0]))}</b>${sy.rentMode===RENT_MODES[2]&&sy.rentStart?`<span>${fmtD(sy.rentStart)}</span>`:''}</div><div>Return day<b>${dc?'Charged':'Not charged'}</b><span>${dc?'off rent from the next day':'off rent the same day'}</span></div></div>
+    ${isPcs(sId)?'':simpleTable([['Area'],['WO rate (₹/sqm/month)',1],['Required sqm',1]],A.map(a=>{ const r=monthRent(sId,a,m); return `<tr><td>${esc(areaName(a))}</td><td class="r">${r.rate?fmtN(r.rate,2):'<b class="neg">no rate – rent not counted</b>'}</td><td class="r">${r.req?fmtN(r.req,2):'—'}</td></tr>`; }))}`);
+  if(isPcs(sId)){ /* per piece per day */
+    let tot=0; const rows=[]; A.forEach(a=>{ const r=monthRent(sId,a,m); Object.entries(r.byItem||{}).forEach(([iid,x])=>{ const it=(state.items||[]).find(i=>i.id===iid)||{}; tot+=x.rent; rows.push(`<tr><td>${esc(it.code||'')} ${esc(it.item||'')}</td><td class="r">${fmtN(it.ratePcDay,3)}</td><td class="r">${fmtN(x.pd,0)}</td><td><span class="rsf">${fmtN(x.pd,0)} × ${fmtN(it.ratePcDay,3)}</span></td><td class="r">${rsF(x.rent)}</td></tr>`); }); });
+    body+=step(2,'Rent = piece-days × rate per piece per day',simpleTable([['Item'],['Rate (₹/pc/day)',1],['Piece-days',1],['Working'],['Rent (₹)',1]],rows,`<tr class="sttot"><td>${monthLabel(m)} rent</td><td></td><td></td><td></td><td class="r">${rsF(tot)}</td></tr>`)+`<p class="note">Piece-days = pieces on site each day, added up over the month.</p>`);
+  } else {
+    let n=2; RS_SUM=0; A.forEach(a=>{ const R=monthRent(sId,a,m), rate=R.rate, cap=onReq&&R.req>0?R.req:0, P=rsPeriods(sId,a,m,cap); if(!P.some(p=>p.b>0)&&!R.rent) return;
+      const me=m+'-'+pad(dim); let run=0;
+      const L=state.ledger.filter(l=>l.systemId===sId&&l.areaId===a&&l.date&&l.date<=me&&(l.type==='Received'||l.type==='Dispatched')&&num(l.sqm)).sort((x,y)=>x.date.localeCompare(y.date));
+      const ch=L.map(l=>{ run+=(l.type==='Received'?1:-1)*num(l.sqm); return `<tr><td>${fmtD(l.date)}</td><td>${esc(l.challan||'—')}</td><td>${l.type==='Received'?'Received':'Returned'}${l.type==='Received'&&rentFromDate(l,sy)!==l.date?` <small class="muted">rent from ${fmtD(rentFromDate(l,sy))}</small>`:''}</td><td class="r ${l.type==='Dispatched'?'neg':''}">${l.type==='Dispatched'?'−':''}${fmtN(l.sqm,3)}</td><td class="r">${fmtN(run,3)}</td></tr>`; });
+      let sum=0, nc=0; const r2=x=>Math.round(x*100+1e-7)/100; const pr=P.map(p=>{ const v=r2(p.c*rate*p.days/dim); sum+=v; nc+=(p.b-p.c)*rate*p.days/dim;
+        return `<tr><td>${fmtD(p.from).slice(0,5)}${p.days>1?' – '+fmtD(p.to).slice(0,5):''}</td><td class="r">${p.days}</td><td class="r">${fmtN(p.b,3)}</td>${cap?`<td class="r"><b>${fmtN(p.c,3)}</b></td><td class="r muted">${p.b>p.c?fmtN(p.b-p.c,3):''}</td>`:''}<td><span class="rsf">${fmtN(p.c,3)} × ${fmtN(rate,0)} × ${p.days} ÷ ${dim}</span></td><td class="r">${rsF(v)}</td></tr>`; });
+      const other=Math.abs(R.rent-sum)>0.05?R.rent-sum:0, shown=r2(sum+other); RS_SUM+=shown;
+      body+=step(n++,`${esc(areaName(a))} – rate ${rate?fmtN(rate,0):'<span class="neg">not set</span>'}${cap?` · counted up to ${fmtN(cap,2)} sqm`:''}`,
+        `<details${L.length<=8?' open':''}><summary class="muted" style="cursor:pointer">Challans up to ${fmtD(me)} (${L.length})</summary>${simpleTable([['Date'],['Challan'],['Type'],['Sqm',1],['On site after',1]],ch)}</details>
+        ${simpleTable([['Period'],['Days',1],['On site (sqm)',1],...(cap?[[`Counted (max ${fmtN(cap,0)})`,1],['Not counted',1]]:[]),['Working = sqm × rate × days ÷ days in month'],['Rent (₹)',1]],pr,`<tr class="sttot"><td>${esc(areaName(a))} – ${monthLabel(m)}</td><td></td><td></td>${cap?'<td></td><td></td>':''}<td></td><td class="r">${rsF(shown)}</td></tr>`)}
+        ${Math.abs(other)>0.5?`<p class="note">Includes ${rsF(other)} from material shifted between areas.</p>`:''}${cap&&nc>0.5?`<p class="note">Not charged because of the ${fmtN(cap,0)} sqm limit: <b>${money(nc)}</b></p>`:''}${!rate&&P.some(p=>p.b>0)?`<p class="note neg"><b>No rate for this area – its rent is 0 until the rate is set in Project Setup › Rates.</b></p>`:''}
+        <p class="note hint">${dc?'A return date is still charged; the material is off rent from the next day.':'Material is off rent on the return date.'}</p>`); });
+  }
+  /* bill + system cost */
+  const SR=systemMonthRent(sId,m), WOS=RS_SUM!=null?RS_SUM:SR.rent, inv=invoiceRaw(sId,m), cn=typeof crCreditFor==='function'?crCreditFor(sId,m):0;
+  body+=step('✓','Month total and the vendor bill',simpleTable([['Item'],['Amount (₹)',1]],[`<tr><td><b>Rent as per WO – ${monthLabel(m)}</b>${SR.partial?' <small class="muted">month to date</small>':''}</td><td class="r"><b>${rsF(RS_SUM!=null?RS_SUM:SR.rent)}</b></td></tr>`,
+    `<tr><td>Vendor bill</td><td class="r">${inv===null?'<span class="muted">not entered</span>':rsF(inv)}</td></tr>`,
+    inv!==null?`<tr><td>Difference (bill − WO rent)</td><td class="r ${inv-WOS>0.5?'neg':inv-WOS<-0.5?'pos':''}">${inv-WOS>0?'+':''}${rsF(inv-WOS)} ${Math.abs(inv-WOS)<=1?PILL('ok','Matches'):''}</td></tr>`:'',
+    cn?`<tr><td>Credit note for this month</td><td class="r pos">− ${rsF(cn)}</td></tr>`:'']));
+  h+=`<div class="panel"><div class="ph"><span>${esc(sy.name)} · ${monthLabel(m)} (${dim} days)</span><small>every number is the app's own calculation</small></div><div class="pb" style="padding:0">${body}</div></div>`;
+  return h; }
+PAGES.rentSteps=()=>rsPage();
+{ const g=T13.find(x=>x.h==='rent'); if(g){ const i=g.t.findIndex(([k])=>k==='rent'); g.t.splice(i+1,0,['rentSteps','How rent is calculated']); t13Of.rentSteps=g; T2_ALIAS.rentSteps='rent'; T2_NAMES.rentSteps=g.n; const o=PAGES.rentSteps; PAGES.rentSteps=function(){ return t13Tabs('rentSteps')+o.apply(this,arguments); }; } }
+(function(){ const s=document.createElement('style'); s.textContent=`
+.rsst{display:flex;gap:12px;align-items:flex-start;padding:10px 14px;border-bottom:1px solid rgba(0,0,0,.07)}.rsn{flex:none;width:26px;height:26px;border-radius:50%;background:#0d6e74;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+.rst{font-weight:700;margin-bottom:6px}.rsrule{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}.rsrule div{background:rgba(31,58,107,.05);border:1px solid rgba(31,58,107,.12);border-radius:8px;padding:7px 10px;font-size:12.5px}.rsrule b{display:block;font-size:14.5px}.rsrule span{display:block;color:var(--muted);font-size:12px}
+.rsf{font-family:Consolas,monospace;background:#fff8e6;border:1px solid #f0d49a;border-radius:6px;padding:1px 6px;color:#3a2e10;white-space:nowrap}@media(max-width:900px){.rsrule{grid-template-columns:repeat(2,1fr)}}`; document.head.appendChild(s); })();
 </script>
 </body>
 </html>
