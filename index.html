@@ -661,7 +661,7 @@ select.dzin{width:auto;max-width:230px;text-align:left}
 <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="if(this.files[0])restoreBackup(this.files[0]);this.value=''">
 <input type="file" id="fsPick" style="display:none" onchange="fsOpenFile(this.files[0]);this.value=''">
 
-<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.05-1338"; window.__FORMTRACK_VERNAME="05 Dec 13:38"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
+<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.05-1357"; window.__FORMTRACK_VERNAME="05 Dec 13:57"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
 <script>
 /* FormTrack */
 const STORE_KEY = 'formtrack_data_v2';
@@ -11782,7 +11782,9 @@ function scRun(){ if(SC_CACHE) return SC_CACHE; const M=scMonths(), R=rentalSyst
     if(over.length) add('wn',`${esc(s.name)}: vendor billed <b>more than rent as per WO</b> – ${over.join(' · ')} → make a correction / credit note`,'invoices','Bills');
     if(miss.length) add('wn',`${esc(s.name)}: bill not entered – ${miss.join(', ')}`,'invoices','Bills');
     if(mine.length) add('wn',`${esc(s.name)}: system cost uses <b>“My amount”</b> far from the app rent – ${mine.join(' · ')}`,'rent','System cost'); });
-  const dup=new Map(); state.invoices.filter(i=>num(i.amount)&&i.month).forEach(i=>{ const k=i.systemId+'|'+i.month; dup.set(k,(dup.get(k)||0)+1); }); dup.forEach((n,k)=>{ if(n>1){ const [s,m]=k.split('|'); add('bd',`${esc(sysName(s))} ${monthLabel(m)}: <b>${n} bills</b> entered for the same month – added together`,'invoices','Bills'); } });
+  const dup=new Map(); state.invoices.filter(i=>num(i.amount)&&i.month).forEach(i=>{ const k=i.systemId+'|'+i.month; if(!dup.has(k)) dup.set(k,[]); dup.get(k).push(i); }); dup.forEach((L,k)=>{ if(L.length>1){ const [s,m]=k.split('|'); add('bd',`${esc(sysName(s))} ${monthLabel(m)}: <b>${L.length} bills</b> entered for the same month – added together: ${L.map(i=>esc(i.invoiceNo||'(no number)')+' '+money(num(i.amount))).join(' + ')}. Delete the one entered twice.`,'invoices','Bills'); } });
+  state.invoices.filter(i=>num(i.amount)&&i.invoiceNo&&i.systemId).forEach(i=>{ const other=rentalSystems().find(o=>o.id!==i.systemId&&o.name.trim().length>2&&new RegExp('\\b'+o.name.trim().split(/\s+/)[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i').test(i.invoiceNo)&&!new RegExp('\\b'+sysName(i.systemId).trim().split(/\s+/)[0]+'\\b','i').test(i.invoiceNo));
+    if(other) add('bd',`Bill <b>${esc(i.invoiceNo)}</b> (${money(num(i.amount))}, ${monthLabel(i.month)}) is entered under <b>${esc(sysName(i.systemId))}</b> but its number says <b>${esc(other.name.trim())}</b> – check the system.`,'invoices','Bills'); });
   /* work */
   { const W=typeof wmS==='function'?wmS():{}, U=new Map(); state.execution.forEach(e=>{ if(!num(e.sqm)||!e.systemId||!e.areaId||sysUnit(e.systemId)!=='sqm'||!state.ledger.some(t=>t.systemId===e.systemId)) return;
       if(state.ledger.some(t=>t.systemId===e.systemId&&t.areaId===e.areaId&&t.type==='Received')) return; if(Array.isArray(W[e.areaId])&&W[e.areaId].some(x=>x.sys===e.systemId)) return;
@@ -11911,6 +11913,23 @@ function msTg(c,tr){ const A=document.querySelectorAll('tr.msa.'+c), open=A.leng
 function msTg2(c,tr){ event&&event.stopPropagation(); const R=document.querySelectorAll('tr.'+c), open=R.length&&R[0].hidden; R.forEach(r=>r.hidden=!open); tr.classList.toggle('open',open); }
 function msAll(on){ document.querySelectorAll('tr.msa').forEach(r=>r.hidden=!on); document.querySelectorAll('tr.msi').forEach(r=>r.hidden=true); document.querySelectorAll('tr.msr,tr.msr2').forEach(r=>r.classList.toggle('open',on&&r.classList.contains('msr'))); }
 (()=>{ const st=document.createElement('style'); st.textContent='tr.msr,tr.msr2{cursor:pointer}tr.msr:hover td,tr.msr2:hover td{background:#f6f8fb}tr.msr2.open .msc{transform:rotate(90deg)}tr.msi td{font-size:12px;color:#5a6474;background:#fff}.msc{display:inline-block;width:10px;color:#8a94a6;transition:transform .15s}tr.msr.open .msc{transform:rotate(90deg)}tr:not(.msr):not(.msr2) .msc{visibility:hidden}tr.msa td{font-size:12.5px;color:#4a5568;background:#fbfcfe}'; document.head.appendChild(st); })();
+
+/* ================= trk75 · "Reconnect storage file" never fails silently: says what went wrong and offers to choose the file again ================= */
+function fsPickAgain(why){ askConfirm(why+' Choose your storage file (FormTrack-data.json) again? Your data in the app is kept.',()=>fsConnect('open'),'Choose file'); }
+fsReconnect=async function(){
+  if(!FS.handle){ fsPickAgain('The app has lost the link to the storage file.'); return; }
+  let p='';
+  try{ p=await FS.handle.requestPermission({mode:'readwrite'}); }
+  catch(e){ fsPickAgain('The browser could not ask for permission ('+(e&&e.name||'error')+').'); return; }
+  if(p!=='granted'){ fsPickAgain('Saving to the file was not allowed (the browser pop-up was closed or blocked).'); return; }
+  let r=null;
+  try{ r=await fsReadMerge(); }
+  catch(e){ const nf=e&&(e.name==='NotFoundError'||/not.*found|could not be found/i.test(e.message||''));
+    fsPickAgain(nf?'The storage file was moved, renamed or deleted.':'The storage file could not be read ('+((e&&e.message)||'error')+').'); return; }
+  FS.status='ok'; await fsWrite(); render();
+  if(FS.status==='ok') toast(r?r.text:'Storage file reconnected – saving automatically.');
+  else toast('Connected, but could not save to the file. Close it if it is open in another program (Excel, Notepad, OneDrive sync), then click the button again.');
+};
 </script>
 </body>
 </html>
