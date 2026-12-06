@@ -661,7 +661,7 @@ select.dzin{width:auto;max-width:230px;text-align:left}
 <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="if(this.files[0])restoreBackup(this.files[0]);this.value=''">
 <input type="file" id="fsPick" style="display:none" onchange="fsOpenFile(this.files[0]);this.value=''">
 
-<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.06-1920"; window.__FORMTRACK_VERNAME="06 Dec 19:20"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
+<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.06-2139"; window.__FORMTRACK_VERNAME="06 Dec 21:39"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
 <script>
 /* FormTrack */
 const STORE_KEY = 'formtrack_data_v2';
@@ -12067,6 +12067,101 @@ function lbCyApply(d,V){ let n=0; const now=nowMs();
   let ok=true; try{ o.apply(this,arguments); }catch(e){ ok=false; if(e!=='stop') throw e; }
   if(ok){ const n=lbCyApply(d,V); if(n){ try{ clearCaches(); }catch(e){} save(); render(); toast('Saved – '+n+' work line'+(n>1?'s':'')+' also in Daily Progress'); } } }; }
 (()=>{ const st=document.createElement('style'); st.textContent='.lbcy{display:block!important;grid-column:1/-1;overflow-x:auto}.lbcy>label{display:inline-flex;gap:6px;align-items:center;margin-top:4px}.lbcy>label select{width:180px}.lbwr{display:grid;grid-template-columns:52px 54px 62px 104px minmax(84px,1fr) minmax(140px,1.3fr) 108px;gap:4px;min-width:620px;gap:6px;align-items:center;margin:3px 0}.lbwr.lbwh span{font-size:11.5px;color:#6b7280;font-weight:600}.lbwr .coi{width:100%;min-width:0}'; document.head.appendChild(st); })();
+
+/* ================= trk81 · Your own work types (Staircase, STP, UG tank …): type them once in Project Setup › Areas, then pick them in each area's Work type
+   – they also appear in labour "Where did they work" and in every work-wise table ================= */
+function wtSync(){ const X=Array.isArray(state.meta.workTypesX)?state.meta.workTypesX:[]; X.forEach(w=>{ if(w&&!WORK_TYPES.includes(w)) WORK_TYPES.splice(Math.max(0,WORK_TYPES.length-1),0,w); if(w) LB_FROM_WT[w]=w; }); }
+function wtAdd(){ const e=document.getElementById('wtNew'), n=((e&&e.value)||'').trim().replace(/\s+/g,' '); if(!n){ toast('Type a work type, e.g. Staircase'); return; }
+  if(WORK_TYPES.some(w=>w.toLowerCase()===n.toLowerCase())){ toast(n+' is already in the list'); return; }
+  state.meta.workTypesX=[...(Array.isArray(state.meta.workTypesX)?state.meta.workTypesX:[]),n];
+  const L=Array.isArray(state.meta.lbWorksX)?state.meta.lbWorksX:[]; if(!L.some(w=>String(w).toLowerCase()===n.toLowerCase())) state.meta.lbWorksX=[...L,n];   /* also in labour "+ work" */
+  state.meta._u=nowMs(); wtSync(); save(); render(); toast(n+' added – choose it in the Work type of the area'); }
+function wtDel(n){ const used=state.areas.some(a=>a.workType===n); if(used){ toast(n+' is used by an area – change that area first'); return; }
+  state.meta.workTypesX=(state.meta.workTypesX||[]).filter(w=>w!==n); const i=WORK_TYPES.indexOf(n); if(i>=0) WORK_TYPES.splice(i,1); delete LB_FROM_WT[n]; state.meta._u=nowMs(); save(); render(); }
+{ const o=wtGuess; wtGuess=function(n){ const t=String(n||'').toLowerCase(); const X=(state.meta.workTypesX||[]).find(w=>t.includes(String(w).toLowerCase())); return X||o.apply(this,arguments); }; }
+{ const o=render; render=function(){ try{ wtSync(); }catch(e){} return o.apply(this,arguments); }; }
+{ const o=PAGES.setup; PAGES.setup=function(){ try{ wtSync(); }catch(e){} const h=o.apply(this,arguments), k='<span>Areas</span>', i=h.indexOf(k); if(i<0) return h; const j=h.indexOf('<div class="pb">',i); if(j<0) return h; const at=j+16;
+  const X=state.meta.workTypesX||[];
+  const box=`<div class="acts" style="margin:0 0 8px;align-items:center;flex-wrap:wrap;gap:6px"><b style="font-size:12.5px">Your work types:</b>${X.map(w=>`<span class="pill" style="display:inline-flex;gap:4px;align-items:center">${esc(w)} <a href="#" title="Remove" onclick="wtDel('${esc(w).replace(/'/g,"\\'")}');return false" style="color:inherit;text-decoration:none">✕</a></span>`).join('')||'<span class="muted" style="font-size:12.5px">none yet</span>'}
+    <input id="wtNew" class="coi" style="width:180px" placeholder="e.g. Staircase, STP, UG tank" onkeydown="if(event.key==='Enter')wtAdd()"><button class="btn sm p" onclick="wtAdd()">＋ Add work type</button></div>`;
+  return h.slice(0,at)+box+h.slice(at); }; }
+
+/* ================= trk82 · Element cycle from Enter labour: each day – men, activity (Shuttering / Shuttering done / Casting / De-shuttering / De-shuttering done), element, qty (sqm or rmt), delay.
+   The element keeps every day's entry, so shuttering days, casting delay, de-shuttering delay (IS 456 cl. 11.3 stripping time), full cycle, cycle without delays, man-days and repetitions are worked out ================= */
+const CY_ACT=['','Shuttering','Shuttering done','Casting','De-shuttering','De-shuttering done','On hold'];
+const CY_DLY=['Material not arrived','Rebar late','Concrete late','Pump / crane','Labour short','Rain','Drawing awaited','Inspection / approval','No front','Other'];
+const cyNorm=t=>String(t||'').trim().toLowerCase().replace(/\s+/g,' ');
+const cyDiff=(a,b)=>a&&b?Math.round((Date.parse(b)-Date.parse(a))/864e5):null;
+function cyStrip(w){ const S=state.meta.cyStrip||{}; if(S[w]!=null&&S[w]!=='') return num(S[w]); return /slab|deck/i.test(w)?3:/beam/i.test(w)?7:1; }   /* IS 456:2000 cl. 11.3.1 – vertical faces 16–24 h → 1 day; slab soffit (props left) 3 days; beam soffit (props left) 7 days */
+function cyAllow(){ return state.meta.cyCastAllow!=null&&state.meta.cyCastAllow!==''?num(state.meta.cyCastAllow):1; }   /* days allowed between shuttering done and casting */
+function cyRowFor(cid,w,d){ return state.execution.find(e=>e.cyc&&e.days&&e.days[d]&&e.days[d].c===cid&&e.lbw===w); }
+function cyRecalc(R){ const D=Object.keys(R.days||{}).sort(); if(!D.length) return false; const first=a=>D.find(d=>a.includes(R.days[d].act));
+  R.shutDate=first(['Shuttering','Shuttering done'])||first([''])||D[0]; R.workDays=D.filter(d=>num(R.days[d].n)>0); R.shutEnd=first(['Shuttering done'])||''; R.castDate=first(['Casting'])||'';
+  R.deshutStart=first(['De-shuttering','De-shuttering done'])||''; R.deshutDate=first(['De-shuttering done'])||'';
+  let sq=0,rm=0,mS=0,mD=0; const dl={w:[],c:[],d:[]}, after=d=>(R.castDate&&d>=R.castDate)||(R.deshutStart&&d>=R.deshutStart);
+  D.forEach(d=>{ const x=R.days[d]; if(num(x.q)){ if(x.u==='rmt') rm+=num(x.q); else sq+=num(x.q); } const ph=/De-shuttering/.test(x.act)?'d':/Shuttering/.test(x.act)?'s':(x.act==='Casting'||x.act==='On hold')?'':(after(d)?'d':'s');
+    if(ph==='s') mS+=num(x.n); else if(ph==='d') mD+=num(x.n); if(x.dl||x.act==='On hold'){ (x.act==='Casting'?dl.c:ph==='d'?dl.d:dl.w).push(d+'|'+(x.dl||'On hold')); } R.contractorId=x.c||R.contractorId; });
+  R.sqm=sq; R.rmt=rm; R.mdS=mS; R.mdD=mD; R.date=R.shutEnd||R.castDate||R.shutDate; R.dlW=dl.w; R.dlC=dl.c; R.dlD=dl.d;
+  R.delay=(dl.c[0]||dl.d[0]||dl.w[0]||'').split('|')[1]||''; R.stg=R.days[D[D.length-1]].act; return true; }
+lbSplitBox=function(cid,x,p){ const W=LB_WK(), d=state.ui.lbD||todayStr(), used=new Set([...Object.keys(x.split||{}),...Object.keys((p&&p.split)||{}),...((state.ui.lbW||{})[cid]||[]),...state.execution.filter(e=>e.cyc&&e.days&&e.days[d]&&e.days[d].c===cid).map(e=>e.lbw)]); if(!used.size) ['Column','Slab','Wall','RW'].forEach(w=>used.add(w));
+  const row=(w,i)=>{ const R=cyRowFor(cid,w,d), y=(R&&R.days[d])||{}, open=R?null:state.execution.filter(e=>e.cyc&&e.lbw===w&&e.contractorId===cid&&!e.deshutDate&&e.shutDate<d).sort((a,b)=>b.shutDate.localeCompare(a.shutDate))[0];
+    const on=R?R.systemId+'|'+R.areaId:open?open.systemId+'|'+open.areaId:lbOnDef(cid,w), O=lbOnOpts(w), el=R?R.element:open?open.element:'', u=y.u||(R&&R.rmt&&!R.sqm?'rmt':'')||(open&&open.rmt&&!open.sqm?'rmt':'')||'sqm';
+    return `<div class="lbwr"><b>${esc(w)}</b><input id="lbS_${cid}_${i}" class="coi n" type="number" min="0" value="${/Casting|On hold/.test(y.act||'')?'':((x.split||{})[w]||'')}" placeholder="${/Casting|On hold/.test(y.act||'')?'–':((p&&p.split&&p.split[w])||'')}" ${/Casting|On hold/.test(y.act||'')?'disabled title="No workers on this element today"':''} oninput="lbSum('${cid}')">
+      <select id="lbG_${cid}_${i}" class="coi" onchange="cyActCh('${cid}',${i},this.value)">${CY_ACT.map(s=>`<option ${(y.act||'')===s?'selected':''}>${s}</option>`).join('')}</select>
+      <input id="lbE_${cid}_${i}" class="coi" value="${esc(el)}" placeholder="e.g. RW South, C1-C6" title="${open?'continuing '+esc(open.element)+' – started '+fmtD(open.shutDate):''}">
+      <input id="lbQ_${cid}_${i}" class="coi n" type="number" min="0" step="0.01" value="${num(y.q)?y.q:''}" placeholder="qty">
+      <select id="lbU_${cid}_${i}" class="coi"><option ${u==='sqm'?'selected':''}>sqm</option><option ${u==='rmt'?'selected':''}>rmt</option></select>
+      <select id="lbO_${cid}_${i}" class="coi"><option value="">— system › group —</option>${O.map(o=>`<option value="${o.k}" ${o.k===on?'selected':''}>${esc(o.n)}</option>`).join('')}</select>
+      <select id="lbY_${cid}_${i}" class="coi"><option value=""></option>${CY_DLY.map(r=>`<option ${y.dl===r?'selected':''}>${r}</option>`).join('')}</select></div>`; };
+  return `<div class="lbdw lbsp lbcy"><span class="lbdt">Where did they work – workers and activity on each element <b id="lbSt_${cid}" style="margin-left:6px"></b></span>
+    <div class="lbwr lbwh"><span>Work</span><span>Workers</span><span>Activity</span><span>Element</span><span>Qty</span><span>Unit</span><span>System › material group</span><span>Delay</span></div>
+    ${W.map((w,i)=>used.has(w)?row(w,i):'').join('')}
+    <label style="margin-top:4px">＋ work<select class="coi" onchange="if(this.value==='__new'){ lbNewWork('${cid}'); return; } state.ui.lbW=Object.assign({},state.ui.lbW,{['${cid}']:[...((state.ui.lbW||{})['${cid}']||[]),this.value]});render()"><option value=""></option>${W.filter(w=>!used.has(w)).map(w=>`<option>${esc(w)}</option>`).join('')}<option value="__new">＋ New work…</option></select></label>
+    <p class="muted" style="font-size:11.5px;margin:6px 0 0">Qty once, on <b>Shuttering done</b>. Casting: date only – no carpenters or helpers. Same element name every day – the app joins the days.</p></div>`; };
+let CY_X={};
+{ const o=lbSave; lbSave=function(){ const d=state.ui.lbD||todayStr(); CY_X={}; lbCons(d).forEach(c=>LB_WK().forEach((w,i)=>{ const g=id=>{ const e=document.getElementById(id); return e?e.value.trim():null; }; if(g('lbG_'+c.id+'_'+i)===null) return; CY_X[c.id+'|'+w]={n:num(g('lbS_'+c.id+'_'+i)),u:g('lbU_'+c.id+'_'+i)||'sqm'}; }));
+  return o.apply(this,arguments); }; }
+lbCyApply=function(d,V){ let n=0; const now=nowMs();
+  V.forEach(v=>{ const X=CY_X[v.cid+'|'+v.w]||{n:0,u:'sqm'}, [s,a]=(v.on||'|').split('|'), el=(v.el||v.w).trim(); let R=cyRowFor(v.cid,v.w,d);
+    if(!v.q&&!v.stg&&!v.dl&&!(X.n&&v.el)){ if(R){ delete R.days[d]; R._u=now; if(!cyRecalc(R)){ state.execution=state.execution.filter(e=>e!==R); tomb(R.id); } n++; } return; }
+    if(!s||!a){ if(v.stg||v.q||v.el) toast(v.w+': choose the system › material group'); return; }
+    if(R&&(R.systemId!==s||R.areaId!==a||cyNorm(R.element)!==cyNorm(el))){ delete R.days[d]; if(!cyRecalc(R)){ state.execution=state.execution.filter(e=>e!==R); tomb(R.id); } R=null; }
+    if(!R) R=state.execution.filter(e=>e.cyc&&e.systemId===s&&e.areaId===a&&cyNorm(e.element)===cyNorm(el)&&!e.deshutDate&&(e.shutDate||d)<=d).sort((x,y)=>(y.shutDate||'').localeCompare(x.shutDate||''))[0];
+    if(!R){ if(/^De-shuttering|^Casting/.test(v.stg)&&!v.q) { toast(v.w+' · '+el+': no shuttering found for this element – check the name'); } R={id:'el|'+uid(),cyc:1,systemId:s,areaId:a,element:el,lbw:v.w,contractorId:v.cid,remarks:'from Enter labour',days:{}}; state.execution.push(R); }
+    R.days=R.days||{}; R.days[d]={n:X.n,act:v.stg,q:v.q,u:X.u,dl:v.dl,c:v.cid}; R.lbw=v.w; R._u=now; cyRecalc(R); n++; });
+  return n; };
+/* ---- reports ---- */
+function cyCalc(R){ const today=todayStr(), w=R.lbw||'', st=cyStrip(w), sh=R.shutEnd?cyDiff(R.shutDate,R.shutEnd)+1:null, gap=R.castDate&&R.shutEnd?cyDiff(R.shutEnd,R.castDate):null, cD=gap!=null?Math.max(0,gap-cyAllow()):0,
+    wait=R.castDate&&R.deshutStart?cyDiff(R.castDate,R.deshutStart):null, dD=wait!=null?Math.max(0,wait-st):0, ds=R.deshutDate&&R.deshutStart?cyDiff(R.deshutStart,R.deshutDate)+1:null,
+    full=R.deshutDate?cyDiff(R.shutDate,R.deshutDate)+1:null, WK=new Set(R.workDays||[]), cnt=(a,b)=>{ if(!a||!b||b<a) return 0; let k=0; for(const d of dayRange(a,b)) if(!WK.has(d)) k++; return k; },
+    iS=cnt(R.shutDate,R.shutEnd||(R.castDate?'':today)), iD=R.deshutStart?cnt(R.deshutStart,R.deshutDate||today):0, wD=iS+iD, net=full!=null?Math.max(1,full-cD-dD-wD):null,
+    last=[...WK].sort().pop()||'', idleNow=last&&(!R.shutEnd||(R.deshutStart&&!R.deshutDate))?cyDiff(last,today):0, md=num(R.mdS)+num(R.mdD);
+  return {w,sh,gap,cD,wait,st,dD,ds,full,wD,iS,iD,net,last,idleNow,md,mdS:num(R.mdS),mdD:num(R.mdD),q:num(R.sqm)||num(R.rmt),u:num(R.sqm)?'sqm':num(R.rmt)?'rmt':'',run:R.deshutDate?null:cyDiff(R.shutDate,today)+1}; }
+const cyF=(v,dp)=>v==null?'—':fmtN(v,dp||0), cyDl=L=>(L||[]).map(x=>x.split('|')[1]).filter(Boolean);
+elCyclePanel=function(){ const m=state.ui.month||thisMonth(), E=state.execution.filter(e=>e.cyc&&e.shutDate&&monthOf(e.shutDate)<=m&&(!e.deshutDate||monthOf(e.deshutDate)>=m||monthOf(e.date)===m)).sort((a,b)=>b.shutDate.localeCompare(a.shutDate));
+  if(!E.length) return ''; const red=v=>v?`<b class="neg">${v} d</b>`:'0';
+  const rows=E.map(R=>{ const c=cyCalc(R), why=[...cyDl(R.dlW),...cyDl(R.dlC),...cyDl(R.dlD)];
+    return `<tr><td><b>${esc(R.element)}</b><br><small class="muted">${esc(c.w)} · ${R.contractorId?esc(conName(R.contractorId)):'—'}</small></td><td class="r">${c.q?fmtN(c.q,1)+' '+c.u:'—'}</td><td>${fmtD(R.shutDate)}</td>
+      <td class="r">${c.sh!=null?c.sh+' d':'<span class="muted">running</span>'}</td><td>${R.castDate?fmtD(R.castDate):'—'}</td><td class="r">${R.castDate&&R.shutEnd?red(c.cD):'—'}</td>
+      <td class="r">${c.wait!=null?red(c.dD)+' <small class="muted">(min '+c.st+' d)</small>':'—'}</td><td class="r">${c.ds!=null?c.ds+' d':R.deshutStart?'<span class="muted">running</span>':'—'}</td>
+      <td class="r"><b>${c.full!=null?c.full+' d':'<span class="muted">'+c.run+' d so far</span>'}</b></td><td class="r">${c.wD?`<b class="neg">${c.wD} d</b>`:'0'}${c.idleNow>1?`<br><small class="neg">no work for ${c.idleNow} d now</small>`:''}</td><td class="r">${c.net!=null?c.net+' d':'—'}</td>
+      <td class="r">${cyF(c.mdS,1)}</td><td class="r">${cyF(c.mdD,1)}</td><td class="r"><b>${cyF(c.md,1)}</b></td><td class="r">${c.q&&c.mdS?fmtN(c.q/c.mdS,2):'—'}</td><td class="r">${c.q&&c.md?fmtN(c.q/c.md,2):'—'}</td>
+      <td>${why.length?`<span class="neg">${why.map(esc).join(', ')}</span>`:'—'}</td></tr>`; });
+  return panel('By element – cycle, delays and man-days',simpleTable([['Element'],['Qty',1],['Shuttering start'],['Shuttering time',1],['Casting'],['Casting delay',1],['De-shuttering delay',1],['De-shuttering time',1],['Full cycle',1],['Days not worked',1],['Cycle without delays',1],['Man-days shuttering',1],['Man-days de-shuttering',1],['Man-days total',1],['Qty / man-day shuttering',1],['Qty / man-day total',1],['Delays']],rows)
+    +`<p class="note hint">Casting delay = days from shuttering done to casting beyond ${cyAllow()} day allowed. De-shuttering delay = days from casting to de-shuttering beyond the minimum stripping time – IS 456:2000 cl. 11.3.1 (vertical faces 16–24 h → 1 day; slab soffit with props left 3 days; beam soffit with props left 7 days). Days not worked = days in shuttering or de-shuttering with no workers on this element (gang elsewhere, on hold …). Cycle without delays = full cycle − casting delay − de-shuttering delay − days not worked.</p>`,'from Enter labour · each day’s men are added, so changing strength is counted'); };
+function cyWorkPanel(){ const m=state.ui.month||thisMonth(), E=state.execution.filter(e=>e.cyc&&e.deshutDate&&monthOf(e.deshutDate)<=m); if(!E.length) return '';
+  const G=new Map(); E.forEach(R=>{ const c=cyCalc(R), k=c.w+'|'+c.u; if(!G.has(k)) G.set(k,{w:c.w,u:c.u,n:0,q:0,sh:[],cD:[],dD:[],ds:[],full:[],net:[],mdS:0,mdD:0,why:new Map()}); const g=G.get(k);
+    g.n++; g.q+=c.q; g.wd=(g.wd||[]); g.wd.push(c.wD); [['sh',c.sh],['cD',c.cD],['dD',c.dD],['ds',c.ds],['full',c.full],['net',c.net]].forEach(([k2,v])=>{ if(v!=null) g[k2].push(v); }); g.mdS+=c.mdS; g.mdD+=c.mdD;
+    [...cyDl(R.dlW),...cyDl(R.dlC),...cyDl(R.dlD)].forEach(r=>g.why.set(r,(g.why.get(r)||0)+1)); });
+  const av=A=>A.length?A.reduce((a,b)=>a+b,0)/A.length:null, d1=v=>v==null?'—':fmtN(v,1)+' d';
+  const rows=[...G.values()].map(g=>{ const net=av(g.net), md=g.mdS+g.mdD;
+    return `<tr><td><b>${esc(g.w)}</b></td><td class="r">${g.n}</td><td class="r">${fmtN(g.q,1)} ${g.u}</td><td class="r">${d1(av(g.sh))}</td><td class="r">${d1(av(g.cD))}</td><td class="r">${d1(av(g.dD))}</td><td class="r">${d1(av(g.ds))}</td><td class="r"><b>${d1(av(g.full))}</b></td><td class="r">${d1(av(g.wd||[]))}</td><td class="r"><b>${d1(net)}</b></td><td class="r"><b>${net?fmtN(30/net,1):'—'}</b></td>
+      <td class="r">${fmtN(g.mdS,1)}</td><td class="r">${g.mdS?fmtN(g.q/g.mdS,2):'—'}</td><td class="r">${fmtN(md,1)}</td><td class="r">${md?fmtN(g.q/md,2):'—'}</td><td>${[...g.why.entries()].sort((a,b)=>b[1]-a[1]).map(([r,k])=>esc(r)+(k>1?' ×'+k:'')).join(', ')||'—'}</td></tr>`; });
+  return panel('Cycle by work – average of finished elements',simpleTable([['Work'],['Elements',1],['Qty',1],['Shuttering time',1],['Casting delay',1],['De-shuttering delay',1],['De-shuttering time',1],['Full cycle',1],['Days not worked',1],['Cycle without delays',1],['Repetitions / month',1],['Man-days shuttering',1],['Qty / man-day shuttering',1],['Man-days total',1],['Qty / man-day total',1],['Delay reasons']],rows),'repetitions / month = 30 ÷ cycle without delays – how many times one set can be used in a month'); }
+{ const o=PAGES.execution; PAGES.execution=function(){ const h=o.apply(this,arguments); let x=''; try{ x=cyWorkPanel(); }catch(e){ console.warn(e); } return h+x; }; }
+(()=>{ const st=document.createElement('style'); st.textContent='.lbcy .lbwr{grid-template-columns:50px 52px 116px minmax(86px,1fr) 58px 60px minmax(128px,1.2fr) 100px!important;gap:4px!important;min-width:690px!important}'; document.head.appendChild(st); })();
+
+function cyActCh(cid,i,v){ const e=document.getElementById('lbS_'+cid+'_'+i); if(!e) return; if(v==='Casting'||v==='On hold'){ e.value=''; e.disabled=true; e.placeholder='–'; e.title='No workers on this element today'; } else { e.disabled=false; e.placeholder=''; e.title=''; } lbSum(cid); }
 </script>
 </body>
 </html>
