@@ -661,7 +661,7 @@ select.dzin{width:auto;max-width:230px;text-align:left}
 <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="if(this.files[0])restoreBackup(this.files[0]);this.value=''">
 <input type="file" id="fsPick" style="display:none" onchange="fsOpenFile(this.files[0]);this.value=''">
 
-<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.06-2139"; window.__FORMTRACK_VERNAME="06 Dec 21:39"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
+<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.07-1254"; window.__FORMTRACK_VERNAME="07 Dec 12:54"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
 <script>
 /* FormTrack */
 const STORE_KEY = 'formtrack_data_v2';
@@ -10990,10 +10990,10 @@ function scMd(cid,m){ return state.labour.filter(r=>r.contractorId===cid&&monthO
 { const o=PAGES.scSum; PAGES.scSum=function(){ const h=o.apply(this,arguments), m=state.ui.month||thisMonth(), C=state.contractors;
   const first=c=>{ const D=[...state.labour.filter(r=>r.contractorId===c.id).map(r=>r.date),...state.storeTx.filter(t=>t.contractorId===c.id).map(t=>t.date)].filter(Boolean).sort(); return D[0]||''; };
   const days=c=>{ const a=c.start||first(c); if(!a) return ''; const b=c.leftOn||todayStr(); return Math.max(0,Math.round((new Date(b)-new Date(a))/864e5)+1); };
-  const reg=simpleTable([['Contractor'],['Type'],['Work started'],['Left site'],['Status'],['Days on site',1]],C.map(c=>`<tr><td class="v"><b>${esc(c.name)}</b></td><td>${scType(c)==='daily'?'daily rate':'measurement'}</td>
+  const reg=simpleTable([['Contractor'],['Type'],['Work started'],['Left site'],['Status'],['Days on site',1],['']],C.map(c=>`<tr><td class="v">${(state.ui.scEd||{})[c.id]?`<input class="coi" id="scNm_${c.id}" style="font-weight:700;width:calc(100% - 70px);min-width:140px" value="${esc(c.name)}" onkeydown="if(event.key==='Enter')scRename('${c.id}',this.value)"> <button class="btn sm p" onclick="scRename('${c.id}',document.getElementById('scNm_${c.id}').value)">Save</button>`:`<b>${esc(c.name)}</b> <button class="btn sm" title="Locked – click to change the name" onclick="scUnlock('${c.id}')">🔒 Edit</button>`}</td><td>${scType(c)==='daily'?'daily rate':'measurement'}</td>
       <td><input type="date" class="coi" value="${esc(c.start||'')}" onchange="scSet('${c.id}','start',this.value)">${!c.start&&first(c)?` <small class="muted">first entry ${fmtD(first(c))}</small>`:''}</td>
       <td><input type="date" class="coi" value="${esc(c.leftOn||'')}" onchange="if(this.value&&this.value<('${c.start||''}'||'0')){ toast('Left date is before start date'); render(); return; } scSet('${c.id}','leftOn',this.value)"></td>
-      <td>${c.leftOn?PILL('na','Left'):PILL('ok','Working')}</td><td class="calc r">${days(c)||'—'}</td></tr>`));
+      <td>${c.leftOn?PILL('na','Left'):PILL('ok','Working')}</td><td class="calc r">${days(c)||'—'}</td><td>${(state.ui.scEd||{})[c.id]?`<button class="btn sm" title="Delete this contractor" onclick="scDelCon('${c.id}')">✕</button> <button class="btn sm" onclick="scLock('${c.id}')">Cancel</button>`:''}</td></tr>`));
   const box=panel('Contractors – add · work start · left site',`<div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px"><label style="display:flex;flex-direction:column;font-size:11.5px;color:#6b625b;font-weight:600">Name<input id="crNew" class="coi" style="width:240px" placeholder="New contractor name" onkeydown="if(event.key==='Enter')scAddCon()"></label><label style="display:flex;flex-direction:column;font-size:11.5px;color:#6b625b;font-weight:600">Work start<input id="crNewD" type="date" class="coi" value="${todayStr()}"></label><button class="btn p" onclick="scAddCon()">＋ Add contractor</button></div>`+reg,'type the date he left – he stays in reports, bills and the register');
   /* month by month */
   const M0=[...state.labour.map(r=>r.date),...state.execution.map(e=>e.date)].filter(Boolean).sort()[0], MS=[]; if(M0){ for(let x=monthOf(M0);x<=m;x=addMonth(x,1)) MS.push(x); }
@@ -11016,6 +11016,17 @@ function scMd(cid,m){ return state.labour.filter(r=>r.contractorId===cid&&monthO
       (st?'from '+fmtD(st):'')+(sel.leftOn?' to '+fmtD(sel.leftOn):' – working')+' · click the name again to close'); }
   else if(CC.length) mm+=`<p class="muted" style="font-size:12.5px">Click a contractor's name in the table above to see all his months – labour, sqm, bills and payments.</p>`;
   const k='<div class="panel"><div class="ph"><span>All sub-contractors', i=h.indexOf(k); return (i>=0?h.slice(0,i)+box+h.slice(i):h+box)+mm; }; }
+
+function scRename(cid,v){ const c=state.contractors.find(x=>x.id===cid), n=String(v||'').trim().replace(/\s+/g,' '); if(!c) return; if(!n){ toast('Name cannot be empty'); render(); return; }
+  if(state.contractors.some(x=>x.id!==cid&&x.name.trim().toLowerCase()===n.toLowerCase())){ toast(n+' already exists'); render(); return; }
+  const old=c.name; c.name=n; c._u=nowMs(); scLock(cid,1); save(); render(); toast('Renamed '+old+' → '+n+' – everywhere, old entries too'); }
+function scUses(cid){ const n=k=>(state[k]||[]).filter(r=>r.contractorId===cid).length; return {lab:n('labour'),ex:n('execution'),st:n('storeTx'),bill:(state.scBills||[]).filter(b=>b.contractorId===cid||b.cid===cid).length,ow:n('ownedTx'),cons:n('consTx'),pr:n('practices')}; }
+function scDelCon(cid){ const c=state.contractors.find(x=>x.id===cid); if(!c) return; const U=scUses(cid), tot=Object.values(U).reduce((a,b)=>a+b,0);
+  if(tot){ const N={lab:'labour',ex:'work done',st:'store',bill:'bills',ow:'company assets',cons:'consumables',pr:'observations'}; toast(c.name+' has '+Object.entries(U).filter(([k,v])=>v).map(([k,v])=>v+' '+N[k]).join(', ')+' – it cannot be deleted. Correct the name, or set the Left site date.'); return; }
+  askConfirm('Delete contractor “'+esc(c.name)+'”? It has no entries.',()=>{ state.contractors=state.contractors.filter(x=>x!==c); tomb(c.id); scLock(cid,1); save(); render(); toast('Deleted '+c.name); },'Delete'); }
+
+function scUnlock(cid){ const c=state.contractors.find(x=>x.id===cid); if(!c) return; askConfirm('Unlock “'+esc(c.name)+'” to change the name? The new name is used in every old entry, bill and report.',()=>{ state.ui.scEd=Object.assign({},state.ui.scEd,{[cid]:1}); render(); setTimeout(()=>{ const e=document.getElementById('scNm_'+cid); if(e){ e.focus(); e.select(); } },30); },'Unlock'); }
+function scLock(cid,quiet){ const E=Object.assign({},state.ui.scEd||{}); delete E[cid]; state.ui.scEd=E; if(!quiet) render(); }
 
 /* ================= trk63 · Labour: Daily labour report · Monthly summary (by category · by work · contractor × work) ================= */
 function lbAlloc(r){ /* man-days and ₹ of one row, spread on the works it was split to */
@@ -12088,7 +12099,7 @@ function wtDel(n){ const used=state.areas.some(a=>a.workType===n); if(used){ toa
 
 /* ================= trk82 · Element cycle from Enter labour: each day – men, activity (Shuttering / Shuttering done / Casting / De-shuttering / De-shuttering done), element, qty (sqm or rmt), delay.
    The element keeps every day's entry, so shuttering days, casting delay, de-shuttering delay (IS 456 cl. 11.3 stripping time), full cycle, cycle without delays, man-days and repetitions are worked out ================= */
-const CY_ACT=['','Shuttering','Shuttering done','Casting','De-shuttering','De-shuttering done','On hold'];
+const CY_ACT=['','Shuttering','Shuttering done','Steel work','Casting','De-shuttering','De-shuttering done','On hold'];
 const CY_DLY=['Material not arrived','Rebar late','Concrete late','Pump / crane','Labour short','Rain','Drawing awaited','Inspection / approval','No front','Other'];
 const cyNorm=t=>String(t||'').trim().toLowerCase().replace(/\s+/g,' ');
 const cyDiff=(a,b)=>a&&b?Math.round((Date.parse(b)-Date.parse(a))/864e5):null;
@@ -12097,27 +12108,28 @@ function cyAllow(){ return state.meta.cyCastAllow!=null&&state.meta.cyCastAllow!
 function cyRowFor(cid,w,d){ return state.execution.find(e=>e.cyc&&e.days&&e.days[d]&&e.days[d].c===cid&&e.lbw===w); }
 function cyRecalc(R){ const D=Object.keys(R.days||{}).sort(); if(!D.length) return false; const first=a=>D.find(d=>a.includes(R.days[d].act));
   R.shutDate=first(['Shuttering','Shuttering done'])||first([''])||D[0]; R.workDays=D.filter(d=>num(R.days[d].n)>0); R.shutEnd=first(['Shuttering done'])||''; R.castDate=first(['Casting'])||'';
-  R.deshutStart=first(['De-shuttering','De-shuttering done'])||''; R.deshutDate=first(['De-shuttering done'])||'';
+  R.deshutStart=first(['De-shuttering','De-shuttering done'])||''; R.steelDate=first(['Steel work'])||''; R.deshutDate=first(['De-shuttering done'])||'';
   let sq=0,rm=0,mS=0,mD=0; const dl={w:[],c:[],d:[]}, after=d=>(R.castDate&&d>=R.castDate)||(R.deshutStart&&d>=R.deshutStart);
-  D.forEach(d=>{ const x=R.days[d]; if(num(x.q)){ if(x.u==='rmt') rm+=num(x.q); else sq+=num(x.q); } const ph=/De-shuttering/.test(x.act)?'d':/Shuttering/.test(x.act)?'s':(x.act==='Casting'||x.act==='On hold')?'':(after(d)?'d':'s');
+  D.forEach(d=>{ const x=R.days[d]; if(num(x.q)){ if(x.u==='rmt') rm+=num(x.q); else sq+=num(x.q); } const ph=/De-shuttering/.test(x.act)?'d':/Shuttering/.test(x.act)?'s':(x.act==='Casting'||x.act==='On hold'||x.act==='Steel work')?'':(after(d)?'d':'s');
     if(ph==='s') mS+=num(x.n); else if(ph==='d') mD+=num(x.n); if(x.dl||x.act==='On hold'){ (x.act==='Casting'?dl.c:ph==='d'?dl.d:dl.w).push(d+'|'+(x.dl||'On hold')); } R.contractorId=x.c||R.contractorId; });
   R.sqm=sq; R.rmt=rm; R.mdS=mS; R.mdD=mD; R.date=R.shutEnd||R.castDate||R.shutDate; R.dlW=dl.w; R.dlC=dl.c; R.dlD=dl.d;
   R.delay=(dl.c[0]||dl.d[0]||dl.w[0]||'').split('|')[1]||''; R.stg=R.days[D[D.length-1]].act; return true; }
 lbSplitBox=function(cid,x,p){ const W=LB_WK(), d=state.ui.lbD||todayStr(), used=new Set([...Object.keys(x.split||{}),...Object.keys((p&&p.split)||{}),...((state.ui.lbW||{})[cid]||[]),...state.execution.filter(e=>e.cyc&&e.days&&e.days[d]&&e.days[d].c===cid).map(e=>e.lbw)]); if(!used.size) ['Column','Slab','Wall','RW'].forEach(w=>used.add(w));
+  const HID=(state.ui.lbHide||{})[cid]||[]; HID.forEach(w=>{ if(!cyRowFor(cid,w,d)&&!(x.split||{})[w]) used.delete(w); });
   const row=(w,i)=>{ const R=cyRowFor(cid,w,d), y=(R&&R.days[d])||{}, open=R?null:state.execution.filter(e=>e.cyc&&e.lbw===w&&e.contractorId===cid&&!e.deshutDate&&e.shutDate<d).sort((a,b)=>b.shutDate.localeCompare(a.shutDate))[0];
     const on=R?R.systemId+'|'+R.areaId:open?open.systemId+'|'+open.areaId:lbOnDef(cid,w), O=lbOnOpts(w), el=R?R.element:open?open.element:'', u=y.u||(R&&R.rmt&&!R.sqm?'rmt':'')||(open&&open.rmt&&!open.sqm?'rmt':'')||'sqm';
-    return `<div class="lbwr"><b>${esc(w)}</b><input id="lbS_${cid}_${i}" class="coi n" type="number" min="0" value="${/Casting|On hold/.test(y.act||'')?'':((x.split||{})[w]||'')}" placeholder="${/Casting|On hold/.test(y.act||'')?'–':((p&&p.split&&p.split[w])||'')}" ${/Casting|On hold/.test(y.act||'')?'disabled title="No workers on this element today"':''} oninput="lbSum('${cid}')">
+    return `<div class="lbwr" id="lbRow_${cid}_${i}"><b>${esc(w)}</b><input id="lbS_${cid}_${i}" class="coi n" type="number" min="0" value="${/Casting|On hold|Steel/.test(y.act||'')?'':((x.split||{})[w]||'')}" placeholder="${/Casting|On hold|Steel/.test(y.act||'')?'–':((p&&p.split&&p.split[w])||'')}" ${/Casting|On hold|Steel/.test(y.act||'')?'disabled title="No workers on this element today"':''} oninput="lbSum('${cid}')">
       <select id="lbG_${cid}_${i}" class="coi" onchange="cyActCh('${cid}',${i},this.value)">${CY_ACT.map(s=>`<option ${(y.act||'')===s?'selected':''}>${s}</option>`).join('')}</select>
       <input id="lbE_${cid}_${i}" class="coi" value="${esc(el)}" placeholder="e.g. RW South, C1-C6" title="${open?'continuing '+esc(open.element)+' – started '+fmtD(open.shutDate):''}">
       <input id="lbQ_${cid}_${i}" class="coi n" type="number" min="0" step="0.01" value="${num(y.q)?y.q:''}" placeholder="qty">
       <select id="lbU_${cid}_${i}" class="coi"><option ${u==='sqm'?'selected':''}>sqm</option><option ${u==='rmt'?'selected':''}>rmt</option></select>
       <select id="lbO_${cid}_${i}" class="coi"><option value="">— system › group —</option>${O.map(o=>`<option value="${o.k}" ${o.k===on?'selected':''}>${esc(o.n)}</option>`).join('')}</select>
-      <select id="lbY_${cid}_${i}" class="coi"><option value=""></option>${CY_DLY.map(r=>`<option ${y.dl===r?'selected':''}>${r}</option>`).join('')}</select></div>`; };
+      <select id="lbY_${cid}_${i}" class="coi"><option value=""></option>${CY_DLY.map(r=>`<option ${y.dl===r?'selected':''}>${r}</option>`).join('')}</select><button class="btn sm lbx" title="Remove this line" onclick="lbRowX('${cid}','${esc(w).replace(/'/g,"\\'")}',${i})">✕</button></div>`; };
   return `<div class="lbdw lbsp lbcy"><span class="lbdt">Where did they work – workers and activity on each element <b id="lbSt_${cid}" style="margin-left:6px"></b></span>
-    <div class="lbwr lbwh"><span>Work</span><span>Workers</span><span>Activity</span><span>Element</span><span>Qty</span><span>Unit</span><span>System › material group</span><span>Delay</span></div>
+    <div class="lbwr lbwh"><span>Work</span><span>Workers</span><span>Activity</span><span>Element</span><span>Qty</span><span>Unit</span><span>System › material group</span><span>Delay</span><span></span></div>
     ${W.map((w,i)=>used.has(w)?row(w,i):'').join('')}
-    <label style="margin-top:4px">＋ work<select class="coi" onchange="if(this.value==='__new'){ lbNewWork('${cid}'); return; } state.ui.lbW=Object.assign({},state.ui.lbW,{['${cid}']:[...((state.ui.lbW||{})['${cid}']||[]),this.value]});render()"><option value=""></option>${W.filter(w=>!used.has(w)).map(w=>`<option>${esc(w)}</option>`).join('')}<option value="__new">＋ New work…</option></select></label>
-    <p class="muted" style="font-size:11.5px;margin:6px 0 0">Qty once, on <b>Shuttering done</b>. Casting: date only – no carpenters or helpers. Same element name every day – the app joins the days.</p></div>`; };
+    <label style="margin-top:4px">＋ work<select class="coi" onchange="if(this.value==='__new'){ lbNewWork('${cid}'); return; } lbRowAdd('${cid}',this.value)"><option value=""></option>${W.filter(w=>!used.has(w)).map(w=>`<option>${esc(w)}</option>`).join('')}<option value="__new">＋ New work…</option></select></label>
+    <p class="muted" style="font-size:11.5px;margin:6px 0 0">Qty once, on <b>Shuttering done</b>. Steel work and Casting: date only – no carpenters or helpers. Same element name every day – the app joins the days.</p></div>`; };
 let CY_X={};
 { const o=lbSave; lbSave=function(){ const d=state.ui.lbD||todayStr(); CY_X={}; lbCons(d).forEach(c=>LB_WK().forEach((w,i)=>{ const g=id=>{ const e=document.getElementById(id); return e?e.value.trim():null; }; if(g('lbG_'+c.id+'_'+i)===null) return; CY_X[c.id+'|'+w]={n:num(g('lbS_'+c.id+'_'+i)),u:g('lbU_'+c.id+'_'+i)||'sqm'}; }));
   return o.apply(this,arguments); }; }
@@ -12125,8 +12137,8 @@ lbCyApply=function(d,V){ let n=0; const now=nowMs();
   V.forEach(v=>{ const X=CY_X[v.cid+'|'+v.w]||{n:0,u:'sqm'}, [s,a]=(v.on||'|').split('|'), el=(v.el||v.w).trim(); let R=cyRowFor(v.cid,v.w,d);
     if(!v.q&&!v.stg&&!v.dl&&!(X.n&&v.el)){ if(R){ delete R.days[d]; R._u=now; if(!cyRecalc(R)){ state.execution=state.execution.filter(e=>e!==R); tomb(R.id); } n++; } return; }
     if(!s||!a){ if(v.stg||v.q||v.el) toast(v.w+': choose the system › material group'); return; }
-    if(R&&(R.systemId!==s||R.areaId!==a||cyNorm(R.element)!==cyNorm(el))){ delete R.days[d]; if(!cyRecalc(R)){ state.execution=state.execution.filter(e=>e!==R); tomb(R.id); } R=null; }
-    if(!R) R=state.execution.filter(e=>e.cyc&&e.systemId===s&&e.areaId===a&&cyNorm(e.element)===cyNorm(el)&&!e.deshutDate&&(e.shutDate||d)<=d).sort((x,y)=>(y.shutDate||'').localeCompare(x.shutDate||''))[0];
+    if(R&&(R.systemId!==s||R.areaId!==a||(v.wbsId?R.wbs!==v.wbsId:cyNorm(R.element)!==cyNorm(el)))){ delete R.days[d]; if(!cyRecalc(R)){ state.execution=state.execution.filter(e=>e!==R); tomb(R.id); } R=null; }
+    if(!R) R=state.execution.filter(e=>e.cyc&&(v.wbsId?e.wbs===v.wbsId:(e.systemId===s&&e.areaId===a&&cyNorm(e.element)===cyNorm(el)))&&!e.deshutDate&&(e.shutDate||d)<=d).sort((x,y)=>(y.shutDate||'').localeCompare(x.shutDate||''))[0];
     if(!R){ if(/^De-shuttering|^Casting/.test(v.stg)&&!v.q) { toast(v.w+' · '+el+': no shuttering found for this element – check the name'); } R={id:'el|'+uid(),cyc:1,systemId:s,areaId:a,element:el,lbw:v.w,contractorId:v.cid,remarks:'from Enter labour',days:{}}; state.execution.push(R); }
     R.days=R.days||{}; R.days[d]={n:X.n,act:v.stg,q:v.q,u:X.u,dl:v.dl,c:v.cid}; R.lbw=v.w; R._u=now; cyRecalc(R); n++; });
   return n; };
@@ -12159,9 +12171,164 @@ function cyWorkPanel(){ const m=state.ui.month||thisMonth(), E=state.execution.f
       <td class="r">${fmtN(g.mdS,1)}</td><td class="r">${g.mdS?fmtN(g.q/g.mdS,2):'—'}</td><td class="r">${fmtN(md,1)}</td><td class="r">${md?fmtN(g.q/md,2):'—'}</td><td>${[...g.why.entries()].sort((a,b)=>b[1]-a[1]).map(([r,k])=>esc(r)+(k>1?' ×'+k:'')).join(', ')||'—'}</td></tr>`; });
   return panel('Cycle by work – average of finished elements',simpleTable([['Work'],['Elements',1],['Qty',1],['Shuttering time',1],['Casting delay',1],['De-shuttering delay',1],['De-shuttering time',1],['Full cycle',1],['Days not worked',1],['Cycle without delays',1],['Repetitions / month',1],['Man-days shuttering',1],['Qty / man-day shuttering',1],['Man-days total',1],['Qty / man-day total',1],['Delay reasons']],rows),'repetitions / month = 30 ÷ cycle without delays – how many times one set can be used in a month'); }
 { const o=PAGES.execution; PAGES.execution=function(){ const h=o.apply(this,arguments); let x=''; try{ x=cyWorkPanel(); }catch(e){ console.warn(e); } return h+x; }; }
-(()=>{ const st=document.createElement('style'); st.textContent='.lbcy .lbwr{grid-template-columns:50px 52px 116px minmax(86px,1fr) 58px 60px minmax(128px,1.2fr) 100px!important;gap:4px!important;min-width:690px!important}'; document.head.appendChild(st); })();
+(()=>{ const st=document.createElement('style'); st.textContent='.lbl{grid-template-columns:minmax(120px,.7fr) 72px 72px 72px minmax(600px,4fr)!important}.lbcy .lbwr{grid-template-columns:50px 52px 116px minmax(86px,1fr) 58px 60px minmax(128px,1.2fr) 100px 30px!important;gap:4px!important;min-width:720px!important}.lbx{padding:2px 6px!important;min-width:0!important}'; document.head.appendChild(st); })();
 
-function cyActCh(cid,i,v){ const e=document.getElementById('lbS_'+cid+'_'+i); if(!e) return; if(v==='Casting'||v==='On hold'){ e.value=''; e.disabled=true; e.placeholder='–'; e.title='No workers on this element today'; } else { e.disabled=false; e.placeholder=''; e.title=''; } lbSum(cid); }
+function cyActCh(cid,i,v){ const e=document.getElementById('lbS_'+cid+'_'+i); if(!e) return; if(v==='Casting'||v==='On hold'||v==='Steel work'){ e.value=''; e.disabled=true; e.placeholder='–'; e.title='No workers on this element today'; } else { e.disabled=false; e.placeholder=''; e.title=''; } lbSum(cid); }
+
+function lbRowX(cid,w,i){ ['lbS_','lbQ_','lbE_'].forEach(k=>{ const e=document.getElementById(k+cid+'_'+i); if(e) e.value=''; }); ['lbG_','lbY_'].forEach(k=>{ const e=document.getElementById(k+cid+'_'+i); if(e) e.value=''; });
+  const r=document.getElementById('lbRow_'+cid+'_'+i); if(r) r.style.display='none';
+  const H=Object.assign({},state.ui.lbHide||{}); H[cid]=[...new Set([...(H[cid]||[]),w])]; state.ui.lbHide=H;
+  const L=Object.assign({},state.ui.lbW||{}); L[cid]=(L[cid]||[]).filter(x=>x!==w); state.ui.lbW=L; try{ persist(); }catch(e){} lbSum(cid);
+  const d=state.ui.lbD||todayStr(); if(cyRowFor(cid,w,d)||((lbDay(cid,d).split)||{})[w]) toast(w+' line cleared – press Save all to remove today’s entry'); }
+function lbRowAdd(cid,w){ const H=Object.assign({},state.ui.lbHide||{}); H[cid]=(H[cid]||[]).filter(x=>x!==w); state.ui.lbHide=H; state.ui.lbW=Object.assign({},state.ui.lbW,{[cid]:[...((state.ui.lbW||{})[cid]||[]),w]}); render(); }
+
+/* ================= trk83 · Clear names: daily entry is "Daily Labour & Work"; the executed-qty list is a record ("Work Done Record") that fills itself ================= */
+const NM83=[['Daily Progress','Work Done Record'],['Labour Deployment','Daily Labour & Work']];
+const nm83=h=>NM83.reduce((s,[a,b])=>s.split('>'+a+'<').join('>'+b+'<').split('>'+a+' ').join('>'+b+' '),h);
+['execution','tkEntry'].forEach(k=>{ if(T2_NAMES[k]==='Daily Progress') T2_NAMES[k]='Work Done Record'; }); if(!T2_NAMES.labour||/Labour Deployment|^Labour$/.test(T2_NAMES.labour)) T2_NAMES.labour='Daily Labour & Work';
+{ const o=sideHTML; sideHTML=function(){ return nm83(o.apply(this,arguments)); }; }
+{ const o=PAGES.execution; PAGES.execution=function(){ return nm83(o.apply(this,arguments)).split('Executed sqm Log').join('Work Done Record').split('same Execution log').join('same Work Done Record').split('shuttered / poured quantity').join('fills itself from daily entry').replace(/<span>Execution log – ([^<]*)<\/span><small>[^<]*<\/small>/,'<span>Work done record – $1</span><small>fills itself from Daily Labour &amp; Work · add or correct rows here</small>'); }; }
+{ const o=PAGES.labour; PAGES.labour=function(){ return nm83(o.apply(this,arguments)).replace('>Enter labour – ','>Daily labour &amp; work – '); }; }
+
+/* ================= trk84 · Old stage-tracking pages hidden (Stage Entry, Work Stages & Cycle, Areas · Floors · Pours, Scope by floor) –
+   element cycle is now entered in Daily Labour & Work. Switch them back on in Project Setup if ever needed ================= */
+const HIDE84=['tkEntry','tkStages','tkSetup','fscope'], REDIR84={tkEntry:'execution',tkStages:'setup',tkSetup:'setup',fscope:'setup'};
+let BAK84=null;
+function hide84(){ const on=!state.meta.showStages; const lists=[]; try{ T13.forEach(g=>lists.push(g.t)); }catch(e){} try{ SG.forEach(g=>lists.push(g.t)); }catch(e){} try{ T2_TABS.forEach(T=>lists.push(T)); }catch(e){}
+  if(!BAK84) BAK84=lists.map(L=>L.slice());
+  lists.forEach((L,i)=>{ const src=BAK84[i]||L; const want=on?src.filter(x=>!HIDE84.includes(x[0])):src.slice(); if(want.length!==L.length||want.some((x,j)=>x!==L[j])){ L.length=0; want.forEach(x=>L.push(x)); } }); }
+{ const o=render; render=function(){ try{ hide84(); if(!state.meta.showStages&&HIDE84.includes(state.route)) state.route=REDIR84[state.route]; }catch(e){} return o.apply(this,arguments); }; }
+{ const o=PAGES.setup; PAGES.setup=function(){ return o.apply(this,arguments)+`<p class="muted" style="font-size:12px;margin:14px 2px"><label style="cursor:pointer"><input type="checkbox" ${state.meta.showStages?'checked':''} onchange="state.meta.showStages=this.checked?1:0;state.meta._u=nowMs();save();render()"> Show the old stage-tracking pages (Stage Entry, Work Stages &amp; Cycle, Areas · Floors · Pours, Scope by floor)</label></p>`; }; }
+/* Progress Map needs villas / floors from Areas · Floors · Pours – hide its menu while the old stage pages are hidden and nothing is set up */
+{ const o=sideHTML; sideHTML=function(){ const h=o.apply(this,arguments); let has=false; try{ has=!!(typeof tkS==='function'&&((tkS().items||[]).length||(tkS().areas||[]).length)); }catch(e){}
+  if(state.meta.showStages||has) return h; return h.replace(/<button class="nl[^"]*" onclick="go\('tkMap'\)"[\s\S]*?<\/button>/,''); }; }
+{ const o=render; render=function(){ try{ if(!state.meta.showStages&&state.route==='tkMap'){ let has=false; try{ has=!!(tkS().items||[]).length||!!(tkS().areas||[]).length; }catch(e){} if(!has) state.route='dashboard'; } }catch(e){} return o.apply(this,arguments); }; }
+
+/* ================= trk85 · Project WBS is the one list of everything: villas, buildings › floors › pours, RW lines, column numbers – set by you.
+   Daily Labour & Work picks the element from the WBS, and every WBS folder shows a status map (like the villa map) from the element cycles ================= */
+{ const o=lvNames; lvNames=function(t){ const s=String(t||'').trim(), m=s.match(/^(.*?)(\d+)\s*-\s*(?:\1)?(\d+)$/); if(m){ const a=+m[2], b=+m[3]; if(b>=a&&b-a>=200&&b-a<2000) return Array.from({length:b-a+1},(_,i)=>m[1]+(a+i)); } return o.apply(this,arguments); }; }
+/* element list from the WBS (rows with nothing under them) */
+function wbsLeafLabels(){ const L=LV(), hasKid=new Set(L.map(x=>x.p||'')); return L.filter(x=>!hasKid.has(x.id)).map(x=>({id:x.id,lab:lvPath(x.id).map(y=>y.n).join(' › ')})); }
+function wbsShort(id){ const P=lvPath(id); return P.slice(-2).map(y=>y.n).join(' › '); }
+{ const o=lbSplitBox; lbSplitBox=function(){ return o.apply(this,arguments).replace(/<input id="lbE_/g,'<input list="wbsEl" autocomplete="off" id="lbE_'); }; }
+{ const o=PAGES.labour; PAGES.labour=function(){ const h=o.apply(this,arguments); if(!LV().length) return h; return h+`<datalist id="wbsEl">${wbsLeafLabels().map(x=>`<option value="${esc(x.lab)}"></option>`).join('')}</datalist>`; }; }
+{ const o=lbCyApply; lbCyApply=function(d,V){ const M=new Map(wbsLeafLabels().map(x=>[x.lab.toLowerCase(),x.id])), S=new Map(LV().map(x=>[wbsShort(x.id).toLowerCase(),x.id]));
+  V.forEach(v=>{ const k=String(v.el||'').trim().toLowerCase(), id=M.get(k)||S.get(k); if(id){ v.wbsId=id; v.el=lvPath(id).map(y=>y.n).join(' › '); }   /* full path – “Slab › Pour 2” is on every floor */ });
+  const n=o.apply(this,arguments); V.forEach(v=>{ if(!v.wbsId) return; const R=cyRowFor(v.cid,v.w,d); if(R&&R.wbs!==v.wbsId){ R.wbs=v.wbsId; R._u=nowMs(); } }); return n; }; }
+/* status of one WBS row from the element cycles under it */
+const WM_ST=[['late','Late','#c0392b'],['shut','Shuttering','#1f6fa8'],['steel','Steel work','#b7791f'],['shd','Shuttered · not cast','#7a5af5'],['cast','Cast · not de-shuttered','#16324f'],['wait','Between stages','#8a94a6'],['done','Completed','#2e7d4f'],['none','Not started','#e5e9ef']];
+function wmLateDays(w){ const S=state.meta.cyStd||{}; if(S[w]) return num(S[w]); const F=state.execution.filter(e=>e.cyc&&e.lbw===w&&e.deshutDate&&e.shutDate).map(e=>cyDiff(e.shutDate,e.deshutDate)+1); return F.length?Math.max(3,Math.ceil(F.reduce((a,b)=>a+b,0)/F.length*1.3)):(/slab/i.test(w)?14:7); }
+function wmIndex(){ const I=new Map(); state.execution.filter(e=>e.cyc&&e.wbs).forEach(e=>{ lvPath(e.wbs).forEach(y=>{ if(!I.has(y.id)) I.set(y.id,[]); I.get(y.id).push(e); }); }); return I; }
+function wmStatus(x,I,leafN){ const E=I.get(x.id)||[], today=todayStr(); if(!E.length) return {k:'none'}; const open=E.filter(e=>!e.deshutDate);
+  if(open.length){ const late=open.find(e=>cyDiff(e.shutDate,today)+1>wmLateDays(e.lbw||'')); const pick=k=>open.find(k); const e=pick(e=>e.castDate&&!e.deshutDate)||pick(e=>e.shutEnd&&!e.castDate)||open[0];
+    const k=e.castDate?'cast':(e.steelDate&&e.stg==='Steel work')?'steel':e.shutEnd?'shd':'shut'; return {k:late?'late':k,stage:k,e:late||e}; }
+  const done=new Set(E.map(e=>e.wbs)).size; return {k:done>=leafN?'done':'wait',e:E.sort((a,b)=>(b.deshutDate||'').localeCompare(a.deshutDate||''))[0]}; }
+function wmLeafCount(x){ const L=LV(), hasKid=new Set(L.map(y=>y.p||'')); if(!hasKid.has(x.id)) return 1; let n=0; const walk=id=>lvKids(id).forEach(y=>{ if(hasKid.has(y.id)) walk(y.id); else n++; }); walk(x.id); return n; }
+function wbsMapPanel(pid){ const K=lvKids(pid); if(K.length<2) return ''; const I=wmIndex(), S=K.map(x=>({x,s:wmStatus(x,I,wmLeafCount(x))})), f=state.ui.wmF||'';
+  const cnt=k=>S.filter(z=>z.s.k===k).length, mx=Math.max(...K.map(x=>String(x.n).length)), wide=mx>5, nm=x=>String(x.n).length>16?String(x.n).slice(0,15)+'…':x.n;
+  const chips=`<div class="wmk">${WM_ST.map(([k,l,c])=>`<button class="wmc ${f===k?'on':''}" onclick="setUI('wmF',state.ui.wmF==='${k}'?'':'${k}')"><span style="background:${c}"></span>${l}<b>${cnt(k)}</b></button>`).join('')}<button class="wmc ${!f?'on':''}" onclick="setUI('wmF','')">All<b>${S.length}</b></button></div>`;
+  const tiles=`<div class="wmg" style="${wide?'grid-template-columns:repeat(auto-fill,minmax('+Math.min(150,Math.max(70,mx*8+16))+'px,1fr))':''}">${S.map(({x,s})=>{ const st=WM_ST.find(z=>z[0]===s.k), dim=f&&f!==s.k; return `<a class="wmt" title="${esc(x.n)} – ${st[1]}${s.e?' · '+esc(s.e.element):''}" style="background:${dim?'#f3f5f8':st[2]};color:${dim?'#b7bfcc':(s.k==='none'?'#5b6472':'#fff')}" onclick="setUI('wbsSel','${x.id}')">${esc(nm(x))}</a>`; }).join('')}</div>`;
+  const late=S.filter(z=>z.s.k==='late'&&z.s.e).map(z=>Object.assign({},z.s.e,{_row:z.x.n})).sort((a,b)=>a.shutDate.localeCompare(b.shutDate));
+  const more=late.length>15?late.length-15:0; const lt=late.length?`<h4 style="margin:12px 0 6px">Late – oldest first${more?' (first 15 of '+late.length+')':''}</h4>`+simpleTable([['Row'],['Element'],['Stage'],['Started'],['Days',1],['Allowed',1],['Reason']],late.slice(0,15).map(e=>`<tr><td><b>${esc(e._row)}</b></td><td>${esc(e.element)}</td><td>${e.castDate?'cast – not de-shuttered':(e.steelDate&&e.stg==='Steel work')?'steel work':e.shutEnd?'shuttered – not cast':'shuttering'}</td><td>${fmtD(e.shutDate)}</td><td class="r"><b class="neg">${cyDiff(e.shutDate,todayStr())+1}</b></td><td class="r">${wmLateDays(e.lbw||'')}</td><td>${esc(e.delay||(e.dlW||[]).concat(e.dlC||[],e.dlD||[]).map(z=>z.split('|')[1]).pop()||'—')}</td></tr>`)):'';
+  let ss=''; try{ ss=wmStageSum(pid,I); }catch(e){ console.warn(e); }
+  return panel('Status map – '+esc(lvO(pid)?lvO(pid).n:'Project')+' · '+S.length,chips+tiles+ss+lt,'from Daily Labour &amp; Work · click a box to open it · late = running longer than the usual cycle'); }
+{ const o=PAGES.wbs; PAGES.wbs=function(){ const h=o.apply(this,arguments); let m=''; try{ const sel=state.ui.wbsSel&&lvO(state.ui.wbsSel)?state.ui.wbsSel:''; m=wbsMapPanel(sel)||(sel&&lvO(sel).p?wbsMapPanel(lvO(sel).p):''); }catch(e){ console.warn(e); } if(!m) return h;
+  const i=h.indexOf('<div class="panel"><div class="ph"><span>Selected:'); if(i<0) return h+m; const j=h.indexOf('<div class="panel"',i+10); return j<0?h+m:h.slice(0,j)+m+h.slice(j); }; }
+(()=>{ const st=document.createElement('style'); st.textContent='.wmk{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.wmc{display:inline-flex;align-items:center;gap:6px;border:1px solid #d9dee6;background:#fff;border-radius:8px;padding:5px 10px;font:inherit;font-size:12.5px;cursor:pointer}.wmc.on{border-color:#1f5fa8;box-shadow:inset 0 0 0 1px #1f5fa8}.wmc span{width:11px;height:11px;border-radius:3px;display:inline-block}.wmc b{margin-left:2px}.wmg{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px}.wmt{display:flex;align-items:center;justify-content:center;height:26px;border-radius:5px;font-size:11px;font-weight:600;cursor:pointer;text-decoration:none;overflow:hidden;white-space:nowrap}'; document.head.appendChild(st); })();
+
+/* stage-wise count under a folder: by element name (Columns, FF slab …) or by work when names are all different (RW-1, RW-2 …) */
+function wmStageSum(pid,I){ const L=LV(), hasKid=new Set(L.map(x=>x.p||'')), leaves=[]; const walk=id=>lvKids(id).forEach(y=>{ if(hasKid.has(y.id)) walk(y.id); else leaves.push(y); }); walk(pid); if(!leaves.length) return '';
+  const names=new Set(leaves.map(x=>String(x.n).trim())), byName=names.size<=12&&names.size<leaves.length, today=todayStr();
+  const G=new Map(); leaves.forEach(x=>{ const E=(I.get(x.id)||[]).sort((a,b)=>(b.shutDate||'').localeCompare(a.shutDate||'')), e=E[0];
+    const k=byName?String(x.n).trim():((e&&e.lbw)||'Not started yet'); if(!G.has(k)) G.set(k,{k,n:0,none:0,shut:0,steel:0,shd:0,cast:0,done:0,late:0,cyc:[],cD:[],dD:[],why:new Map()}); const g=G.get(k); g.n++;
+    if(!e){ g.none++; return; } const c=cyCalc(e);
+    if(e.deshutDate){ g.done++; if(c.full!=null) g.cyc.push(c.full); g.cD.push(c.cD); g.dD.push(c.dD); }
+    else { const st=e.castDate?'cast':(e.steelDate&&e.stg==='Steel work')?'steel':e.shutEnd?'shd':'shut'; g[st]++; if(cyDiff(e.shutDate,today)+1>wmLateDays(e.lbw||'')) g.late++; }
+    [...cyDl(e.dlW),...cyDl(e.dlC),...cyDl(e.dlD)].forEach(r=>g.why.set(r,(g.why.get(r)||0)+1)); });
+  const av=A=>A.length?fmtN(A.reduce((a,b)=>a+b,0)/A.length,1)+' d':'—', z=v=>v||'—';
+  const rows=[...G.values()].map(g=>`<tr><td><b>${esc(g.k)}</b></td><td class="r">${g.n}</td><td class="r">${z(g.none)}</td><td class="r">${z(g.shut)}</td><td class="r">${z(g.steel)}</td><td class="r">${z(g.shd)}</td><td class="r">${z(g.cast)}</td><td class="r"><b>${z(g.done)}</b> <small class="muted">${g.n?fmtN(g.done/g.n*100,0)+'%':''}</small></td><td class="r">${g.late?`<b class="neg">${g.late}</b>`:'—'}</td><td class="r">${av(g.cyc)}</td><td class="r">${av(g.cD)}</td><td class="r">${av(g.dD)}</td><td><small>${[...g.why.entries()].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([r,k])=>esc(r)+' ×'+k).join(', ')||'—'}</small></td></tr>`);
+  return `<h4 style="margin:12px 0 6px">Stage of work – ${byName?'by element':'by work'}</h4>`+simpleTable([[byName?'Element':'Work'],['Total',1],['Not started',1],['Shuttering',1],['Steel work',1],['Shuttered · not cast',1],['Cast · not de-shuttered',1],['Completed',1],['Late',1],['Avg cycle',1],['Avg casting delay',1],['Avg de-shuttering delay',1],['Delay reasons']],rows); }
+/* your choice: show or hide the map on this row */
+{ const o=wbsMapPanel; wbsMapPanel=function(pid){ const x=lvO(pid); if(x&&x.noMap) return panel('Status map – '+esc(x.n),`<button class="btn sm" onclick="wmSet('${pid}',0)">Show status map here</button>`); const h=o.apply(this,arguments); return h&&pid?h.replace('</small></div><div class="pb">',`</small></div><div class="pb"><div style="text-align:right;margin:-4px 0 6px"><button class="btn sm" onclick="wmSet('${pid}',1)">Hide map for this row</button></div>`):h; }; }
+function wmSet(id,v){ const x=lvO(id); if(!x) return; x.noMap=v?1:0; lvTouch(x); save(); render(); }
+
+/* ================= trk86 · Your own stages for any structure (building, podium, villa, RW, tank …): set the stage list once, per work, in Project Setup.
+   Each stage has a kind so the app knows where the cycle starts, where casting is and where it ends ================= */
+const CY_KINDS=[['shut','Formwork work – shuttering side'],['shutdone','Shuttering finished (qty here)'],['event','Other stage – no formwork workers (steel, MEP, inspection, curing …)'],['cast','Casting / pour'],['deshut','Formwork work – de-shuttering side'],['end','De-shuttering finished (cycle ends)']];
+const CY_DEF=[{n:'Shuttering',k:'shut'},{n:'Shuttering done',k:'shutdone'},{n:'Steel work',k:'event'},{n:'Casting',k:'cast'},{n:'De-shuttering',k:'deshut'},{n:'De-shuttering done',k:'end'}];
+function cySets(){ const S=Array.isArray(state.meta.cySets)?state.meta.cySets:[]; return S.length?S:[{id:'std',name:'Standard',works:'',stages:CY_DEF}]; }
+function cySetFor(w){ const S=cySets(), wl=String(w||'').toLowerCase(); return S.find(s=>String(s.works||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean).includes(wl))||S.find(s=>!String(s.works||'').trim())||S[0]; }
+function cyKind(w,n){ if(!n) return ''; if(n==='On hold') return 'hold'; const st=(cySetFor(w).stages||[]).find(s=>s.n===n)||CY_DEF.find(s=>s.n===n)||(cySets().flatMap(s=>s.stages||[]).find(s=>s.n===n)); return st?st.k:(/de-?shutter/i.test(n)?(/done|finish/i.test(n)?'end':'deshut'):/cast|pour|concret/i.test(n)?'cast':/shutter/i.test(n)?(/done|finish/i.test(n)?'shutdone':'shut'):'event'); }
+cyRecalc=function(R){ const D=Object.keys(R.days||{}).sort(); if(!D.length) return false; const K=d=>cyKind(R.lbw,R.days[d].act), first=ks=>D.find(d=>ks.includes(K(d)));
+  R.shutDate=first(['shut','shutdone'])||D.find(d=>!R.days[d].act)||D[0]; R.workDays=D.filter(d=>num(R.days[d].n)>0); R.shutEnd=first(['shutdone'])||''; R.castDate=first(['cast'])||'';
+  R.deshutStart=first(['deshut','end'])||''; R.deshutDate=first(['end'])||''; R.steelDate=first(['event'])||'';
+  let sq=0,rm=0,mS=0,mD=0; const dl={w:[],c:[],d:[]}, after=d=>(R.castDate&&d>=R.castDate)||(R.deshutStart&&d>=R.deshutStart);
+  D.forEach(d=>{ const x=R.days[d], k=K(d); if(num(x.q)){ if(x.u==='rmt') rm+=num(x.q); else sq+=num(x.q); } const ph=(k==='deshut'||k==='end')?'d':(k==='shut'||k==='shutdone')?'s':(k==='cast'||k==='hold'||k==='event')?'':(after(d)?'d':'s');
+    if(ph==='s') mS+=num(x.n); else if(ph==='d') mD+=num(x.n); if(x.dl||k==='hold'){ (k==='cast'?dl.c:ph==='d'?dl.d:dl.w).push(d+'|'+(x.dl||'On hold')); } R.contractorId=x.c||R.contractorId; });
+  R.sqm=sq; R.rmt=rm; R.mdS=mS; R.mdD=mD; R.date=R.shutEnd||R.castDate||R.shutDate; R.dlW=dl.w; R.dlC=dl.c; R.dlD=dl.d;
+  R.delay=(dl.c[0]||dl.d[0]||dl.w[0]||'').split('|')[1]||''; const last=[...D].reverse().find(d=>R.days[d].act&&K(d)!=='hold')||D[D.length-1]; R.stg=R.days[last].act||''; R.curK=K(last)||'shut'; return true; };
+/* the Activity list of each work line = that work's stages */
+{ const o=lbSplitBox; lbSplitBox=function(cid,x,p){ const h=o.apply(this,arguments), W=LB_WK();
+  return h.replace(/<select id="lbG_([^"]+?)_(\d+)" class="coi"([^>]*)>([\s\S]*?)<\/select>/g,(all,c,i,attr,inner)=>{ const w=W[+i]||'', m=inner.match(/<option selected>([^<]*)<\/option>/), cur=m?m[1]:'';
+    const L=['',...(cySetFor(w).stages||[]).map(s=>s.n),'On hold']; if(cur&&!L.includes(cur)) L.push(cur);
+    return `<select id="lbG_${c}_${i}" class="coi"${attr}>${L.map(n=>`<option ${n===cur?'selected':''}>${esc(n)}</option>`).join('')}</select>`; }); }; }
+{ const o=window.cyActCh; window.cyActCh=function(cid,i,v){ const W=LB_WK(), k=cyKind(W[+i]||'',v), e=document.getElementById('lbS_'+cid+'_'+i); if(!e) return; if(k==='cast'||k==='event'||k==='hold'){ e.value=''; e.disabled=true; e.placeholder='–'; e.title='No formwork workers at this stage'; } else { e.disabled=false; e.placeholder=''; e.title=''; } lbSum(cid); }; }
+/* status map + stage table use the stage kinds and names */
+{ const o=wmStatus; wmStatus=function(x,I,leafN){ const r=o.apply(this,arguments); if(r.e&&!r.e.deshutDate&&r.k!=='late'){ const k=r.e.curK; if(k==='event'&&!r.e.castDate) r.k='steel'; else if(k==='event'&&r.e.castDate) r.k='cast'; } return r; }; }
+WM_ST.forEach(z=>{ if(z[0]==='steel') z[1]='Steel / other stage'; });
+wmStageSum=function(pid,I){ const L=LV(), hasKid=new Set(L.map(x=>x.p||'')), leaves=[]; const walk=id=>lvKids(id).forEach(y=>{ if(hasKid.has(y.id)) walk(y.id); else leaves.push(y); }); walk(pid); if(!leaves.length) return '';
+  const keep=lvKids(pid).length<=12, rel=x=>{ const P=lvPath(x.id), i=P.findIndex(y=>y.id===pid), R=P.slice(i+(keep?1:2)).map(y=>String(y.n).trim()); return R.length?R.join(' › '):String(x.n).trim(); };   /* villa › floor › element → "FF › Slab" */
+  const names=new Set(leaves.map(rel)), byName=window.WM_FORCE==='el'?true:window.WM_FORCE==='work'?false:(names.size<=24&&(keep||names.size<leaves.length)), today=todayStr(), G=new Map(), STG=[];
+  leaves.forEach(x=>{ const E=(I.get(x.id)||[]).sort((a,b)=>(b.shutDate||'').localeCompare(a.shutDate||'')), e=E[0], k=byName?rel(x):((e&&e.lbw)||'Not started yet');
+    if(!G.has(k)) G.set(k,{k,n:0,none:0,st:new Map(),done:0,late:0,cyc:[],cD:[],dD:[],why:new Map()}); const g=G.get(k); g.n++; if(!e){ g.none++; return; } const c=cyCalc(e);
+    (cySetFor(e.lbw).stages||[]).forEach(s=>{ if(s.k!=='end'&&!STG.includes(s.n)) STG.push(s.n); });
+    if(e.deshutDate){ g.done++; if(c.full!=null) g.cyc.push(c.full); g.cD.push(c.cD); g.dD.push(c.dD); }
+    else { const n=e.stg&&e.stg!=='On hold'?e.stg:(cySetFor(e.lbw).stages||[{n:'Shuttering'}])[0].n; if(!STG.includes(n)) STG.push(n); g.st.set(n,(g.st.get(n)||0)+1); if(cyDiff(e.shutDate,today)+1>wmLateDays(e.lbw||'')) g.late++; }
+    [...cyDl(e.dlW),...cyDl(e.dlC),...cyDl(e.dlD)].forEach(r=>g.why.set(r,(g.why.get(r)||0)+1)); });
+  const av=A=>A.length?fmtN(A.reduce((a,b)=>a+b,0)/A.length,1)+' d':'—', z=v=>v||'—';
+  const USE=STG.filter(n=>[...G.values()].some(g=>g.st.get(n))); STG.length=0; USE.forEach(n=>STG.push(n));   /* only stages where something is now */
+  const rows=[...G.values()].map(g=>`<tr><td><b>${esc(g.k)}</b></td><td class="r">${g.n}</td><td class="r">${z(g.none)}</td>${STG.map(n=>`<td class="r">${z(g.st.get(n))}</td>`).join('')}<td class="r"><b>${z(g.done)}</b> <small class="muted">${g.n?fmtN(g.done/g.n*100,0)+'%':''}</small></td><td class="r">${g.late?`<b class="neg">${g.late}</b>`:'—'}</td><td class="r">${av(g.cyc)}</td><td class="r">${av(g.cD)}</td><td class="r">${av(g.dD)}</td><td><small>${[...g.why.entries()].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([r,k])=>esc(r)+' ×'+k).join(', ')||'—'}</small></td></tr>`);
+  return `<h4 style="margin:12px 0 6px">Stage of work – ${byName?'by element':'by work'} <small class="muted">(now at each stage)</small></h4>`+simpleTable([[byName?'Element':'Work'],['Total',1],['Not started',1],...STG.map(n=>[n,1]),['Completed',1],['Late',1],['Avg cycle',1],['Avg casting delay',1],['Avg de-shuttering delay',1],['Delay reasons']],rows); };
+/* Project Setup: your stage lists */
+function cyEd(){ if(!Array.isArray(state.meta.cySets)||!state.meta.cySets.length) state.meta.cySets=[{id:'std',name:'Standard',works:'',stages:CY_DEF.map(s=>({...s}))}]; return state.meta.cySets; }
+function cySv(){ state.meta._u=nowMs(); save(); render(); }
+function cySetF(i,k,v){ cyEd()[i][k]=v; cySv(); }
+function cyStF(i,j,k,v){ const s=cyEd()[i].stages[j]; if(k==='n'){ v=String(v||'').trim(); if(!v){ toast('Stage name cannot be empty'); render(); return; } } s[k]=v; cySv(); }
+function cyStAdd(i){ const e=document.getElementById('cyNew_'+i), n=(e&&e.value||'').trim(); if(!n){ toast('Type a stage, e.g. MEP sleeves'); return; } const S=cyEd()[i].stages, at=S.findIndex(s=>s.k==='cast'); S.splice(at>=0?at:S.length,0,{n,k:cyKind('',n)}); cySv(); }
+function cyStMv(i,j,d){ const S=cyEd()[i].stages, k=j+d; if(k<0||k>=S.length) return; [S[j],S[k]]=[S[k],S[j]]; cySv(); }
+function cyStDel(i,j){ const S=cyEd()[i].stages; if(['shut','cast','end'].includes(S[j].k)&&S.filter(s=>s.k===S[j].k).length<2){ toast('Each list needs one '+(CY_KINDS.find(z=>z[0]===S[j].k)||[])[1]+' stage'); return; } S.splice(j,1); cySv(); }
+function cySetAdd(){ const e=document.getElementById('cySetNew'), n=(e&&e.value||'').trim(); if(!n){ toast('Type a name, e.g. Slab – podium'); return; } cyEd().push({id:uid(),name:n,works:'',stages:CY_DEF.map(s=>({...s}))}); cySv(); }
+function cySetDel(i){ if(cyEd().length<2){ toast('Keep at least one stage list'); return; } askConfirm('Delete stage list “'+esc(cyEd()[i].name)+'”? Old entries keep their stage names.',()=>{ cyEd().splice(i,1); cySv(); },'Delete'); }
+function cyStagesPanel(){ const S=cySets(), W=LB_WK();
+  return panel('Work stages – your own, for any structure',S.map((s,i)=>`<div class="cyset"><div class="cysh"><input class="coi" style="font-weight:700;width:200px" value="${esc(s.name)}" onchange="cyEd();cySetF(${i},'name',this.value)"> <span class="muted" style="font-size:12px">used for works:</span> <input class="coi" style="width:260px" value="${esc(s.works||'')}" placeholder="blank = all works not listed elsewhere" list="cyWk" onchange="cyEd();cySetF(${i},'works',this.value)"> <button class="btn sm" onclick="cySetDel(${i})">Delete list</button></div>
+    ${simpleTable([['#',1],['Stage'],['Kind'],['']],(s.stages||[]).map((st,j)=>`<tr><td class="r">${j+1}</td><td><input class="coi" value="${esc(st.n)}" onchange="cyEd();cyStF(${i},${j},'n',this.value)"></td><td><select class="coi" onchange="cyEd();cyStF(${i},${j},'k',this.value)">${CY_KINDS.map(([k,l])=>`<option value="${k}" ${st.k===k?'selected':''}>${l}</option>`).join('')}</select></td><td style="white-space:nowrap"><button class="btn sm" onclick="cyEd();cyStMv(${i},${j},-1)">↑</button> <button class="btn sm" onclick="cyEd();cyStMv(${i},${j},1)">↓</button> <button class="btn sm" onclick="cyEd();cyStDel(${i},${j})">✕</button></td></tr>`))}
+    <div class="acts" style="margin:6px 0 14px"><input id="cyNew_${i}" class="coi" style="width:220px" placeholder="e.g. MEP sleeves, Inspection, Curing" onkeydown="if(event.key==='Enter'){cyEd();cyStAdd(${i})}"><button class="btn sm p" onclick="cyEd();cyStAdd(${i})">＋ Add stage</button></div></div>`).join('')
+    +`<div class="acts"><input id="cySetNew" class="coi" style="width:220px" placeholder="new list, e.g. Slab – podium"><button class="btn sm" onclick="cySetAdd()">＋ Add stage list</button></div><datalist id="cyWk">${W.map(w=>`<option value="${esc(w)}"></option>`).join('')}</datalist>
+    <p class="note hint">Each work (Column, Slab, RW, Staircase …) uses the list where its name is written; the list with a blank “used for works” is for everything else. Kinds: formwork workers are counted only on the two “Formwork work” kinds; the cycle starts at the first shuttering stage, casting delay is measured to the “Casting” stage, and the cycle ends at “De-shuttering finished”.</p>`,'Daily Labour & Work shows these stages in Activity'); }
+{ const o=PAGES.setup; PAGES.setup=function(){ const h=o.apply(this,arguments); if(state.ui.t2&&state.ui.t2.setup&&state.ui.t2.setup!=='setup') return h; let p=''; try{ p=cyStagesPanel(); }catch(e){ console.warn(e); } const k='<p class="muted" style="font-size:12px;margin:14px 2px"><label style="cursor:pointer"><input type="checkbox"'; const i=h.lastIndexOf(k); return i<0?h+p:h.slice(0,i)+p+h.slice(i); }; }
+(()=>{ const st=document.createElement('style'); st.textContent='.cyset{border:1px solid #e3e8ef;border-radius:10px;padding:10px 12px;margin-bottom:10px}.cysh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}'; document.head.appendChild(st); })();
+
+/* ================= trk87 · Status map – your choices: what to show, how to group, when "late" starts, casting allowance and stripping time per work ================= */
+function wmCfg(){ const c=state.meta.wmCfg&&typeof state.meta.wmCfg==='object'?state.meta.wmCfg:{}; return Object.assign({chips:1,tiles:1,stages:1,late:1,group:'auto'},c); }
+function wmCfgSet(k,v){ state.meta.wmCfg=Object.assign({},wmCfg(),{[k]:v}); state.meta._u=nowMs(); save(); render(); }
+function wmWorkSet(map,w,v){ const o=Object.assign({},state.meta[map]||{}); if(v===''||v==null) delete o[w]; else o[w]=num(v); state.meta[map]=o; state.meta._u=nowMs(); save(); render(); }
+{ const o=wbsMapPanel; wbsMapPanel=function(pid){ let h=o.apply(this,arguments); if(!h||h.indexOf('Show status map here')>=0) return h; const C=wmCfg();
+  if(!C.chips) h=h.replace(/<div class="wmk">[\s\S]*?<\/div>(?=<div class="wmg")/,'');
+  if(!C.tiles) h=h.replace(/<div class="wmg"[^>]*>[\s\S]*?<\/div>(?=<h4|<\/div>|$)/,'');
+  if(!C.stages) h=h.replace(/<h4 style="margin:12px 0 6px">Stage of work[\s\S]*?(?=<h4 style="margin:12px 0 6px">Late|<\/div><\/div>$)/,'');
+  if(!C.late) h=h.replace(/<h4 style="margin:12px 0 6px">Late[\s\S]*?(?=<\/div><\/div>$)/,'');
+  const W=[...new Set(state.execution.filter(e=>e.cyc&&e.lbw).map(e=>e.lbw))].sort(), ck=(k,l)=>`<label style="margin-right:12px;cursor:pointer"><input type="checkbox" ${C[k]?'checked':''} onchange="wmCfgSet('${k}',this.checked?1:0)"> ${l}</label>`;
+  const inp=(map,w,ph)=>`<input class="coi n" style="width:64px" type="number" min="0" step="0.5" value="${(state.meta[map]||{})[w]!=null?(state.meta[map]||{})[w]:''}" placeholder="${ph}" onchange="wmWorkSet('${map}','${esc(w).replace(/'/g,"\\'")}',this.value)">`;
+  const set=`<details class="wmset"><summary>⚙ My choices for the map</summary><div style="padding:8px 2px">
+    <div style="margin-bottom:8px"><b style="margin-right:8px">Show:</b>${ck('chips','Status counts')}${ck('tiles','Boxes')}${ck('stages','Stage of work table')}${ck('late','Late list')}</div>
+    <div style="margin-bottom:8px"><b style="margin-right:8px">Stage table grouped:</b><select class="coi" onchange="wmCfgSet('group',this.value)">${[['auto','Auto'],['el','By element / floor'],['work','By work (Column, Slab, RW …)']].map(([k,l])=>`<option value="${k}" ${C.group===k?'selected':''}>${l}</option>`).join('')}</select>
+      <b style="margin:0 8px 0 18px">Casting allowed after shuttering done:</b><input class="coi n" style="width:64px" type="number" min="0" step="0.5" value="${state.meta.cyCastAllow!=null&&state.meta.cyCastAllow!==''?state.meta.cyCastAllow:''}" placeholder="1" onchange="state.meta.cyCastAllow=this.value===''?'':num(this.value);state.meta._u=nowMs();save();render()"> days</div>
+    ${W.length?simpleTable([['Work'],['Late after (days from shuttering start)',1],['Minimum stripping time (days)',1]],W.map(w=>`<tr><td><b>${esc(w)}</b></td><td class="r">${inp('cyStd',w,String(wmLateDays(w)))}</td><td class="r">${inp('cyStrip',w,String(cyStrip(w)))}</td></tr>`)):''}
+    <p class="note hint" style="margin:6px 0 0">Blank = the app’s own value (shown in grey). Minimum stripping time default from IS 456:2000 cl. 11.3.1 – vertical faces 1 day, slab soffit 3 days, beam soffit 7 days (props left under).</p></div></details>`;
+  return h.replace(/(<div class="pb">)/,'$1'+set); }; }
+{ const o=wmStageSum; wmStageSum=function(pid,I){ const g=wmCfg().group; if(g==='auto') return o.apply(this,arguments);
+  window.WM_FORCE=g; try{ return o.apply(this,arguments); } finally{ window.WM_FORCE=null; } }; }
+(()=>{ const st=document.createElement('style'); st.textContent='.wmset{border:1px dashed #cfd8e3;border-radius:8px;padding:4px 10px;margin:0 0 10px}.wmset summary{cursor:pointer;font-weight:600;font-size:12.5px;color:#1f5fa8}'; document.head.appendChild(st); })();
 </script>
 </body>
 </html>
