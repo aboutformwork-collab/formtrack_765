@@ -661,7 +661,7 @@ select.dzin{width:auto;max-width:230px;text-align:left}
 <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="if(this.files[0])restoreBackup(this.files[0]);this.value=''">
 <input type="file" id="fsPick" style="display:none" onchange="fsOpenFile(this.files[0]);this.value=''">
 
-<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.07-1914"; window.__FORMTRACK_VERNAME="07 Dec 19:14"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
+<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.08-1022"; window.__FORMTRACK_VERNAME="08 Dec 10:22"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
 <script>
 /* FormTrack */
 const STORE_KEY = 'formtrack_data_v2';
@@ -12486,6 +12486,51 @@ function crBillPanel(con,m){ const c=scCon(con), r=crRoleOf(c); if(r==='fw') ret
     daily?'daily-rate contractor – paid by man-days, qty is for the cross-check only':'goes into the RA bill under B automatically – do not type the same qty again in Typed qty');
 }
 { const o=PAGES.scBills; PAGES.scBills=function(){ const h=o.apply(this,arguments), con=scCur(); let x=''; try{ x=con?crBillPanel(con,state.ui.month||thisMonth()):''; }catch(e){ console.warn(e); } return h+x; }; }
+
+/* ================= trk90 · Repetition – "How is it worked out?" step by step with the real numbers for any row ================= */
+function repHowSet(v){ setUI('repHow',v); }
+function repHow(){ const rr=repetitionRows(); if(!rr.length) return '';
+  const key=r=>r.s.id+'|'+(r.a||''), sel=state.ui.repHow, r=rr.find(x=>key(x)===sel)||rr[0], s=r.s, m=state.ui.month||thisMonth(), today=todayStr(), start=projectStart();
+  const F=(v,d=1)=>fmtN(v,d), B=v=>`<b>${v}</b>`;
+  const EM=execRows({m,s:s.id,a:r.a||undefined}), ET=execRows({upto:m,s:s.id,a:r.a||undefined});
+  const st=[];
+  /* 1 – executed */
+  st.push(['Executed sqm',`From <b>Work Done Record</b> (${esc(s.name)}${r.a?' · '+esc(areaName(r.a)):''}).<br>${monthLabel(m)}: ${EM.length} entr${EM.length===1?'y':'ies'} = ${B(F(r.eM))} sqm · Project start ${fmtD(start)} to ${monthLabel(m)}: ${ET.length} entries = ${B(F(r.eT))} sqm`]);
+  /* 2 – on site today */
+  let t2='';
+  if(r.owned) t2=`Own material – sqm in the <b>Owned Material</b> register = ${B(F(r.oT))} sqm (no challans, it stays on site).`;
+  else if(!r.a){ let x=null; try{ x=msSys(s); }catch(e){}
+    if(x){ t2=(x.man?`Received = your <b>manual received sqm</b> ${B(F(x.man))} (challans show ${F(x.recC)} sqm)`:`Received from challans = ${B(F(x.rec))} sqm`)+` − returned ${B(F(x.ret))} sqm = on site ${B(F(x.on))} sqm`
+      +(x.xs>0.05?` − extra above required, not counted ${B(F(x.xs))} sqm`:'')+` → ${B(F(r.oT))} sqm`+(s.rentOnReq==='Only required sqm'?' <small class="muted">(rent on required sqm only – same cap used here)</small>':''); } }
+  else if(r.items){ t2=`Item challans: nos × sqm per item, received − returned up to today = ${B(F(r.oT))} sqm.`; }
+  else { let rc=0,dp=0; state.ledger.forEach(t=>{ if(t.systemId!==s.id||t.areaId!==r.a||!t.date||t.date>today) return; if(t.type==='Received') rc+=num(t.sqm); else if(t.type==='Dispatched') dp+=num(t.sqm); });
+    const sh=shiftNet(s.id,r.a,today), on=balanceOn(s.id,r.a,today);
+    t2=`Received challans ${B(F(rc))} − returned ${B(F(dp))}${Math.abs(sh)>0.05?` ${sh>0?'+':'−'} shifted ${B(F(Math.abs(sh)))}`:''} = ${B(F(on))} sqm`;
+    if(r.oT<on-0.05) t2+=` → capped at required sqm ${B(F(r.oT))} <small class="muted">(rent on required sqm only)</small>`; }
+  st.push(['Material on site today ('+fmtD(today)+')',t2||'—']);
+  /* 3 – average on site */
+  let nd=0, sm=0;
+  if(r.owned){ st.push(['Average material on site','Own material – the same '+B(F(r.dT))+' sqm every day.']); }
+  else { const to=periodEnd(m)>today?today:periodEnd(m); let k=1;
+    if(r.items&&!r.a){ const man=num(s.siteSqm), rc=(state.itemTx||[]).filter(t=>t.systemId===s.id&&!t.del&&t.type==='Received').reduce((v,t)=>v+num(t.nos)*num((itemObj(t.itemId)||{}).sqmPerNo),0); if(man>0&&rc>0) k=man/rc; }
+    const areas=r.a?[r.a]:(r.items?[null]:ledgerAreas(s.id));
+    const cap=new Map(areas.map(a=>[a,r.items||a==null?0:repCap(s.id,a)])), capd=areas.filter(a=>cap.get(a)>0);
+    for(const d of dayRange(start,to)){ let b=0; areas.forEach(a=>{ const v=Math.max(0,r.items?itSqmBal(s.id,a,d):balanceOn(s.id,a,d)), c=cap.get(a); b+=c>0?Math.min(v,c):v; }); b*=k; if(b>0){ sm+=b; nd++; } }
+    var capTxt=capd.length?`<br><small class="muted">Each day, an area never counts more than its required sqm (Work order): ${capd.map(a=>esc(areaName(a))+' '+F(cap.get(a),0)).join(' · ')} – extra sent by the vendor is not “taken”.</small>`:'';
+    st.push(['Average material on site (project start to date)',`Every day from ${fmtD(start)} to ${fmtD(to)}: add the sqm on site that day. Days with material = ${B(nd)} · total = ${F(sm,0)} sqm-days.<br>${F(sm,0)} ÷ ${nd} = ${B(F(nd?sm/nd:0))} sqm${k!==1?` <small class="muted">(scaled to your manual received sqm × ${F(k,3)})</small>`:''} · ${monthLabel(m)} average, same way = ${B(F(r.dM))} sqm${capTxt}`]); }
+  /* 4 – results */
+  const res=[[monthLabel(m)+' repetitions',`${F(r.eM)} ÷ ${F(r.dM)}`,r.dM?F(r.eM/r.dM,2):'—','How many times the material on site this month was used'],
+    ['To-date repetitions',`${F(r.eT)} ÷ ${F(r.dT)}`,r.dT?F(r.eT/r.dT,2):'—','Fair for rent – divides by the set that was really there day by day'],
+    ['Repetitions on today’s sqm',`${F(r.eT)} ÷ ${F(r.oT)}`,r.oT?F(r.eT/r.oT,2):'—','Same as the Excel way – changes whenever material comes or goes']];
+  const opts=rr.map(x=>`<option value="${esc(key(x))}" ${x===r?'selected':''}>${esc(x.s.name)}${x.a?' · '+esc(areaName(x.a)):''}</option>`).join('');
+  return `<style>.rph{margin-top:12px;border:1px solid #e4dcd2;border-radius:10px;background:#fffdf9;padding:10px 12px}.rph ol{margin:8px 0 6px 18px;padding:0}.rph li{margin:0 0 7px;line-height:1.5}.rph li>span{display:block;font-weight:700;color:#7a4a00}.rph table{margin-top:4px}</style>
+  <details class="rph" ${state.ui.repHowOpen?'open':''} ontoggle="state.ui.repHowOpen=this.open"><summary style="cursor:pointer;font-weight:700">How is it worked out? – step by step</summary>
+  <div style="margin:8px 0">Row: <select class="coi" onchange="repHowSet(this.value)">${opts}</select></div>
+  <ol>${st.map(([a,b])=>`<li><span>${a}</span>${b}</li>`).join('')}<li><span>Repetitions</span>
+  <table class="sheet"><tr><th>Figure</th><th>Executed ÷ material</th><th class="r">Result</th><th>Meaning</th></tr>${res.map(x=>`<tr><td class="v"><b>${x[0]}</b></td><td class="calc">${x[1]}</td><td class="calc r"><b>${x[2]}</b></td><td><small>${x[3]}</small></td></tr>`).join('')}</table></li></ol>
+  <p class="muted" style="font-size:12px;margin:4px 0 0">If your Excel differs: check it uses the same executed sqm (Work Done Record), the same received / returned challans, and for capped systems the required sqm. Excel usually divides by today’s sqm – compare it with “Repetitions on today’s sqm”.</p></details>`;
+}
+{ const o=PAGES.dashboard; PAGES.dashboard=function(){ const h=o.apply(this,arguments), mk='Owned systems use the sqm in the Owned Material register.</p>', i=h.indexOf(mk); if(i<0) return h; let x=''; try{ x=repHow(); }catch(e){ console.warn(e); } return h.slice(0,i+mk.length)+x+h.slice(i+mk.length); }; }
 </script>
 </body>
 </html>
