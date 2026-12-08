@@ -661,7 +661,7 @@ select.dzin{width:auto;max-width:230px;text-align:left}
 <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="if(this.files[0])restoreBackup(this.files[0]);this.value=''">
 <input type="file" id="fsPick" style="display:none" onchange="fsOpenFile(this.files[0]);this.value=''">
 
-<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.08-1459"; window.__FORMTRACK_VERNAME="08 Dec 14:59"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
+<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.08-1537"; window.__FORMTRACK_VERNAME="08 Dec 15:37"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
 <script>
 /* FormTrack */
 const STORE_KEY = 'formtrack_data_v2';
@@ -11434,7 +11434,7 @@ function wbsPanel(x){ const q=wbsQ(x), d=wbsD(x), pc=wbsPct(x), P=wbsPlan(x), f=
     ${sel('con',state.contractors.filter(c=>!c.leftOn||c.id===x.con),c=>conName(c),'Contractor')}
     <label>Move under<select onchange="wbsMove('${x.id}',this.value)"><option value="" ${!x.p?'selected':''}>— top level —</option>${par.map(([id,n])=>`<option value="${id}" ${x.p===id?'selected':''}>${esc(n)}</option>`).join('')}</select></label></div>
     <h4 style="margin:12px 0 6px">Material used on this row <small class="muted">– add every system › material group used here (e.g. RW with two wall systems)</small></h4>
-    ${(()=>{ const LU=wbsLinksUp(x), L=wbsLinks(x); const opt=(A,v,nm)=>A.map(o=>`<option value="${o.id}" ${v===o.id?'selected':''}>${esc(nm(o))}</option>`).join('');
+    ${(()=>{ const LU=wbsLinksUp(x), L=Array.isArray(x.links)?x.links.filter(l=>l.sys||l.mg||l.pend):wbsLinks(x); const opt=(A,v,nm)=>A.map(o=>`<option value="${o.id}" ${v===o.id?'selected':''}>${esc(nm(o))}</option>`).join('');
       const inh=!L.length&&LU.L.length, from=inh?(()=>{ let y=lvO(x.p); while(y&&!wbsLinks(y).length) y=lvO(y.p); return y; })():null; return (inh?`<p class="note" style="margin:0 0 4px">Taken from <b>${esc(from?wbsCode(from)+' '+from.n:'the row above')}</b> – change it here to set this row on its own.</p>`:'')+((L.length||inh)?(inh?LU.L:L).map((l,i)=>`<div class="frm" style="margin:0 0 4px"><label>Formwork system<select onchange="wbsLinkSet2('${x.id}',${i},'sys',this.value)"><option value="">— choose —</option>${opt(state.systems,l.sys,o=>o.name)}</select></label><label>Material group (as on challans)<select onchange="wbsLinkSet2('${x.id}',${i},'mg',this.value)"><option value="">— choose —</option>${opt(state.areas,l.mg,o=>o.name)}</select></label>${inh?'':`<label>&nbsp;<button class="btn sm" onclick="wbsLinkDel('${x.id}',${i})">Remove</button></label>`}</div>`).join('')
         :'')+`<button class="btn sm" onclick="wbsLinkAdd('${x.id}')">＋ Add system / material group</button>`+(()=>{ const D=LV().filter(y=>y.id!==x.id&&!lvPath(y.id).some(z=>z.id===x.id)&&!lvPath(x.id).some(z=>z.id===y.id)&&wbsLinks(y).some(l=>L.some(k=>k.mg===l.mg&&k.sys===l.sys))); return D.length?`<p class="note"><b class="neg">Also linked on: ${D.map(y=>esc(wbsCode(y)+' '+y.n)).join(', ')}.</b> The same material group on two rows – its executed qty goes to one of them only. Remove it from one row (or delete the extra row) so nothing is counted twice.</p>`:''; })(); })()}
     ${ns>0.005?`<p class="note"><b>${fmtN(ns,0)} ${esc(lvU(x))} not split</b> – the total typed here is more than the rows inside. It stays counted here; split it later if you find out.</p>`:''}
@@ -12545,7 +12545,40 @@ function lvRange2(s){ const mk=(a,b,f)=>{ if(b<a||b-a>=2000) return null; return
   /* "Pour 1 to 10 Slab" – number range in the middle, written with “to” */
   const m=s.match(/^(.*?)(\d+)\s*\bto\b\s*(\d+)(\D.*)?$/i); if(m){ const w=m[2].length>1&&m[2][0]==='0'?m[2].length:0; const r=mk(+m[2],+m[3],n=>m[1]+(w?pad(n,w):n)+(m[4]||'')); if(r) return r; }
   return null; }
-{ const o=lvNames; lvNames=function(t){ const N=o.apply(this,arguments); if(N.length!==1) return N; const r=lvRange2(N[0]); return r&&r.length>1?r:N; }; }
+{ const o=lvNames; lvNames=function(t){ const s=String(t||'').trim(); if(!s) return [];
+  if(s.includes(';')) return s.split(';').map(x=>x.trim()).filter(Boolean).flatMap(x=>lvNames(x));
+  let N=o.apply(this,arguments);
+  if(window.LV_ONE&&N.length>1&&s.includes(',')&&N.join(',').replace(/\s/g,'')===s.replace(/\s/g,'')) N=[s.replace(/\s*,\s*/g,', ')];   /* adding a row: commas stay in the name */
+  if(N.length!==1) return N; const r=lvRange2(N[0]); return r&&r.length>1?r:N; }; }
+/* adding rows: "Pile cap, RW with pile cap" stays ONE row; ; adds several different rows at once */
+['wbsAdd','wbsAddTop','lvAdd'].forEach(f=>{ if(typeof window[f]!=='function') return; const o=window[f]; window[f]=function(){ window.LV_ONE=true; try{ return o.apply(this,arguments); } finally{ window.LV_ONE=false; } }; });
+/* live preview under the name box: what will be added */
+document.addEventListener('input',e=>{ const el=e.target; if(!el||!['wbsNew','wbsTopIn','lvNew','wbsCpN'].includes(el.id)) return;
+  let pv=el.parentNode&&el.parentNode.querySelector('.lvpv[data-for="'+el.id+'"]'); if(!pv){ pv=document.createElement('div'); pv.className='lvpv'; pv.setAttribute('data-for',el.id); pv.style.cssText='flex-basis:100%;width:100%;font-size:11.5px;color:#6b625b;margin:3px 0 0'; el.parentNode.insertBefore(pv,el.nextSibling); }
+  window.LV_ONE=el.id!=='wbsCpN'; let N=[]; try{ N=lvNames(el.value); }catch(_){} finally{ window.LV_ONE=false; }
+  pv.innerHTML=!N.length?'':(N.length===1?'→ 1 row: <b>'+esc(N[0])+'</b>':'→ '+N.length+' rows: <b>'+N.slice(0,3).map(esc).join('</b>, <b>')+'</b>'+(N.length>4?' … ':N.length===4?', ':'')+(N.length>3?'<b>'+esc(N[N.length-1])+'</b>':''))+(el.id!=='wbsCpN'&&N.length===1&&el.value.includes(',')?' <span class="muted">· one row – to make separate rows use ; (e.g. Raft; Strip slab)</span>':''); });
+/* + Add system / material group: show an empty line to fill (it used to vanish) */
+wbsLinkAdd=function(id){ const x=lvO(id); if(!x) return; let L=wbsLinks(x).map(l=>({sys:l.sys,mg:l.mg})); if(!L.length){ const U=wbsLinksUp(x).L; L=U.map(l=>({sys:l.sys,mg:l.mg})); }
+  L.push({sys:(L[L.length-1]||{}).sys||(state.systems.length===1?state.systems[0].id:''),mg:'',pend:1}); x.links=L; lvTouch(x); render(); };
+{ const o=wbsLinkSet2; wbsLinkSet2=function(id,i,k,v){ const x=lvO(id); if(x&&Array.isArray(x.links)&&x.links.some(l=>l.pend)){ const L=x.links.map(l=>({...l})); L[i]=Object.assign(L[i]||{sys:'',mg:''},{[k]:v}); const K=L.filter(l=>l.sys&&l.mg).map(({sys,mg})=>({sys,mg})), P=L.filter(l=>!(l.sys&&l.mg)).map(l=>({sys:l.sys||'',mg:l.mg||'',pend:1}));
+    x.links=[...K,...P]; const f=K[0]||{}; x.sys=f.sys||''; x.mg=f.mg||''; lvTouch(x); WBS_C=null; try{ lvSyncAll(); }catch(e){} save(); render(); return; } return o.apply(this,arguments); }; }
+
+/* Material used on this row – tick several material groups at once (e.g. Pile Cap · RW with Pile Cap · Strip slab all on one row) */
+function wbsMgSys(id,v){ state.ui.wbsMgS=Object.assign({},state.ui.wbsMgS,{[id]:v}); render(); }
+function wbsMgTick(id,sys,mg,on){ const x=lvO(id); if(!x) return; let L=wbsLinks(x).filter(l=>l.sys&&l.mg).map(l=>({sys:l.sys,mg:l.mg}));
+  if(!L.length&&on){ L=wbsLinksUp(x).L.filter(l=>l.sys&&l.mg).map(l=>({sys:l.sys,mg:l.mg})); }
+  L=L.filter(l=>!(l.sys===sys&&l.mg===mg)); if(on) L.push({sys,mg}); wbsLinksSave(x,L); }
+function wbsMgBox(x){ const own=wbsLinks(x).filter(l=>l.sys&&l.mg), L=own.length?own:wbsLinksUp(x).L.filter(l=>l.sys&&l.mg);
+  const S=(state.ui.wbsMgS||{})[x.id]||(L[0]||{}).sys||(state.systems[0]||{}).id||''; if(!S) return '';
+  let A=[]; try{ A=ledgerAreas(S); }catch(e){} A=[...new Set([...A,...L.filter(l=>l.sys===S).map(l=>l.mg)])].map(a=>state.areas.find(z=>z.id===a)).filter(Boolean);
+  if(!A.length) A=state.areas.slice();
+  A.sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  return `<div class="wbmg" style="margin:8px 0 4px;padding:8px 10px;border:1px dashed #d9cfc3;border-radius:8px;background:#fffdf9">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-size:12.5px">Tick the material groups used on this row</b>
+    <select class="coi" onchange="wbsMgSys('${x.id}',this.value)">${state.systems.map(s=>`<option value="${s.id}" ${s.id===S?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div>
+    <div style="display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px">${A.map(a=>{ const on=L.some(l=>l.sys===S&&l.mg===a.id); return `<label style="display:inline-flex;gap:5px;align-items:center;font-size:12.5px;font-weight:${on?700:400}"><input type="checkbox" ${on?'checked':''} onchange="wbsMgTick('${x.id}','${S}','${a.id}',this.checked)">${esc(a.name)}</label>`; }).join('')}</div>
+    <small class="muted">One row can carry many groups – no need to make a separate row for each.</small></div>`; }
+{ const o=PAGES.wbs; PAGES.wbs=function(){ const h=o.apply(this,arguments), x=lvO(state.ui.wbsSel); if(!x) return h; const mk='<button class="btn sm" onclick="wbsLinkAdd(\''+x.id+'\')">'; const i=h.indexOf(mk); if(i<0) return h; let b=''; try{ b=wbsMgBox(x); }catch(e){ console.warn(e); } return h.slice(0,i)+b+h.slice(i); }; }
 </script>
 </body>
 </html>
