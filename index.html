@@ -661,7 +661,7 @@ select.dzin{width:auto;max-width:230px;text-align:left}
 <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="if(this.files[0])restoreBackup(this.files[0]);this.value=''">
 <input type="file" id="fsPick" style="display:none" onchange="fsOpenFile(this.files[0]);this.value=''">
 
-<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.08-1022"; window.__FORMTRACK_VERNAME="08 Dec 10:22"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
+<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.08-1459"; window.__FORMTRACK_VERNAME="08 Dec 14:59"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
 <script>
 /* FormTrack */
 const STORE_KEY = 'formtrack_data_v2';
@@ -12531,6 +12531,21 @@ function repHow(){ const rr=repetitionRows(); if(!rr.length) return '';
   <p class="muted" style="font-size:12px;margin:4px 0 0">If your Excel differs: check it uses the same executed sqm (Work Done Record), the same received / returned challans, and for capped systems the required sqm. Excel usually divides by today’s sqm – compare it with “Repetitions on today’s sqm”.</p></details>`;
 }
 { const o=PAGES.dashboard; PAGES.dashboard=function(){ const h=o.apply(this,arguments), mk='Owned systems use the sqm in the Owned Material register.</p>', i=h.indexOf(mk); if(i<0) return h; let x=''; try{ x=repHow(); }catch(e){ console.warn(e); } return h.slice(0,i+mk.length)+x+h.slice(i+mk.length); }; }
+
+/* ---- WBS ranges with text around the number: "Pour-1 Slab-Pour-10 Slab", "Pour 1 Slab to Pour 10 Slab", "Pour 1 to 10 Slab", "Villa-01 – Villa-12" ---- */
+function lvRange2(s){ const mk=(a,b,f)=>{ if(b<a||b-a>=2000) return null; return Array.from({length:b-a+1},(_,i)=>f(a+i)); };
+  const pad=(n,w)=>String(n).padStart(w,'0');
+  /* A <sep> B where A and B are the same name with one number changed */
+  const seps=[...s.matchAll(/\s*(?:-|–|—|~|\bto\b)\s*/gi)];
+  for(const sp of seps){ const L=s.slice(0,sp.index), R=s.slice(sp.index+sp[0].length); if(!L||!R) continue;
+    const tl=L.split(/(\d+)/), tr=R.split(/(\d+)/); if(tl.length!==tr.length||tl.length<2) continue;
+    let k=-1, ok=true; for(let i=0;i<tl.length;i++){ if(tl[i]===tr[i]) continue; if(i%2===1&&k<0){ k=i; continue; } ok=false; break; }
+    if(!ok||k<0) continue; const a=+tl[k], b=+tr[k], w=tl[k].length>1&&tl[k][0]==='0'?tl[k].length:0;
+    const r=mk(a,b,n=>tl.map((x,i)=>i===k?(w?pad(n,w):String(n)):x).join('')); if(r) return r; }
+  /* "Pour 1 to 10 Slab" – number range in the middle, written with “to” */
+  const m=s.match(/^(.*?)(\d+)\s*\bto\b\s*(\d+)(\D.*)?$/i); if(m){ const w=m[2].length>1&&m[2][0]==='0'?m[2].length:0; const r=mk(+m[2],+m[3],n=>m[1]+(w?pad(n,w):n)+(m[4]||'')); if(r) return r; }
+  return null; }
+{ const o=lvNames; lvNames=function(t){ const N=o.apply(this,arguments); if(N.length!==1) return N; const r=lvRange2(N[0]); return r&&r.length>1?r:N; }; }
 </script>
 </body>
 </html>
