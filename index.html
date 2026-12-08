@@ -661,7 +661,7 @@ select.dzin{width:auto;max-width:230px;text-align:left}
 <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="if(this.files[0])restoreBackup(this.files[0]);this.value=''">
 <input type="file" id="fsPick" style="display:none" onchange="fsOpenFile(this.files[0]);this.value=''">
 
-<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.08-1537"; window.__FORMTRACK_VERNAME="08 Dec 15:37"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
+<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.08-2054"; window.__FORMTRACK_VERNAME="08 Dec 20:54"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
 <script>
 /* FormTrack */
 const STORE_KEY = 'formtrack_data_v2';
@@ -3393,7 +3393,7 @@ function meetCard(key){
   if(key==='progress'){
     const bySys={}; state.scope.forEach(sc=>{ const st=scopeStatus(sc); const g=bySys[sc.systemId]||(bySys[sc.systemId]={sc:0,ex:0}); g.sc+=st.scope; g.ex+=Math.min(st.executed,st.scope); });
     const tot=Object.values(bySys).reduce((a,g)=>({sc:a.sc+g.sc,ex:a.ex+g.ex}),{sc:0,ex:0});
-    const tg=state.targets.filter(t=>t.month===m).reduce((a,t)=>a+num(t.targetSqm),0), ach=pouredInMonth(m);
+    const tg=typeof tgTotal==='function'?tgTotal(m):state.targets.filter(t=>t.month===m).reduce((a,t)=>a+num(t.targetSqm),0), ach=pouredInMonth(m);
     if(!tot.sc) warn.push('No scope entered');
     html=`<div class="mbig"><div><span>Total work done</span><b>${tot.sc?fmtN(tot.ex/tot.sc*100,1)+'%':'—'}</b><small>${fmtN(tot.ex)} of ${fmtN(tot.sc)} sqm</small></div><div><span>${monthLabel(m)}</span><b>${fmtN(ach)} sqm</b><small>${tg?'target '+fmtN(tg)+' sqm ('+fmtN(ach/tg*100)+'%)':'no target set'}</small></div></div>`+
       Object.entries(bySys).map(([s,g])=>`<div class="mrow"><span>${esc(sysName(s))}</span>${bar(g.sc?g.ex/g.sc:0,g.ex>=g.sc?'g':'')}<b>${g.sc?fmtN(g.ex/g.sc*100)+'%':'—'}</b></div>`).join('');
@@ -8004,7 +8004,7 @@ function t5Audit(){ const m=state.ui.month||thisMonth(), k=state.ui.t5A||'progre
   const flag=u=>after(u)?` ${PILL('wn','changed after '+esc(lk.title.replace(/^Meeting /,'meeting ')))}`:'';
   const T={progress:['Work progress',()=>{ const R=state.execution.filter(e=>monthOf(e.date)===m).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
       return [simpleTable([['Date'],['System'],['Area'],['Element'],['Qty',1],['Entered from'],['Last changed']],R.map(e=>`<tr><td>${fmtD(e.date)}</td><td>${esc(sysName(e.systemId))}</td><td>${esc(areaName(e.areaId))}</td><td>${esc(e.element||'')}</td><td class="r">${fmtN(e.sqm)}</td><td>${String(e.id).startsWith('tk_')?'Daily Progress · Cast':'Executed sqm log'}</td><td>${t5When(e._u)}${flag(e._u)}</td></tr>`),`<tr><td colspan="4"><b>Total ${monthLabel(m)}</b></td><td class="r"><b>${fmtN(R.reduce((a,e)=>a+num(e.sqm),0))}</b></td><td colspan="2"></td></tr>`),R]; }],
-   targets:['Monthly targets',()=>{ const R=state.targets.filter(t=>t.month===m); return [simpleTable([['Area'],['System'],['Target sqm',1],['Last changed']],R.map(t=>`<tr><td>${esc(areaName(t.areaId))}</td><td>${esc(t.systemId?sysName(t.systemId):'All systems')}</td><td class="r">${fmtN(t.targetSqm)}</td><td>${t5When(t._u)}${flag(t._u)}</td></tr>`)),R]; }],
+   targets:['Monthly targets',()=>{ const R=state.targets.filter(t=>t.month===m); return [simpleTable([['Row / group'],['System'],['Target sqm',1],['Last changed']],R.map(t=>`<tr><td>${esc(typeof tgName==='function'?tgName(t):areaName(t.areaId))}</td><td>${esc(t.systemId?sysName(t.systemId):'All systems')}</td><td class="r">${fmtN(t.targetSqm)}</td><td>${t5When(t._u)}${flag(t._u)}</td></tr>`)),R]; }],
    bills:['Vendor bill check',()=>{ const R=state.invoices.filter(i=>i.month===m||i.month===addMonth(m,-1)); return [simpleTable([['Month'],['System'],['Bill no.'],['Billed',1],['Difference',1],['Last changed']],R.map(i=>{ const d=invoiceDiff(i); return `<tr><td>${monthLabel(i.month)}</td><td>${esc(sysName(i.systemId))}</td><td>${esc(i.invoiceNo||'')}</td><td class="r">${money(num(i.amount))}</td><td class="r">${d.partial?'—':money(d.diff)}</td><td>${t5When(i._u)}${flag(i._u)}</td></tr>`; })),R]; }],
    stock:['Store stock movements',()=>{ const R=state.storeTx.filter(t=>monthOf(t.date)===m).sort((a,b)=>(a.date||'').localeCompare(b.date||'')); return [simpleTable([['Date'],['Item'],['Type'],['Qty',1],['Document'],['Last changed']],R.map(t=>`<tr><td>${fmtD(t.date)}</td><td>${esc((storeObj(t.itemId)||{}).item||'')}</td><td>${esc(t.type)}</td><td class="r">${fmtN(t.qty)}</td><td>${esc(t.doc||t.challan||'')}</td><td>${t5When(t._u)}${flag(t._u)}</td></tr>`)),R]; }],
    labour:['Labour',()=>{ const R=state.labour.filter(l=>monthOf(l.date)===m); return [simpleTable([['Date'],['Area'],['Carpenters',1],['Helpers',1],['Hours',1],['Last changed']],R.map(l=>`<tr><td>${fmtD(l.date)}</td><td>${esc(areaName(l.areaId))}</td><td class="r">${fmtN(l.carpenters)}</td><td class="r">${fmtN(l.helpers)}</td><td class="r">${fmtN(l.hours)}</td><td>${t5When(l._u)}${flag(l._u)}</td></tr>`)),R]; }],
@@ -9063,7 +9063,7 @@ function t20Alerts(){ const A=[], t=todayStr(), m=thisMonth(), add=(lvl,txt,go_,
 function hoReport(mm){ const m=mm||state.ui.month||thisMonth(), c=CO.get(), co=c.name||state.meta.company||'', T=(h,rows)=>`<table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`, R=(...v)=>`<tr>${v.map(x=>`<td>${x}</td>`).join('')}</tr>`, mlab=monthLabel(m), from=m+'-01', to=periodEnd(m);
   let b=`<h1>Formwork department · monthly report</h1><p class="sub">${esc(co)} · ${mlab} · prepared ${fmtD(todayStr())} by ${esc(audWho())}</p>`;
   /* 1 progress */
-  const P=coAll().map(({p,st})=>withState(st,()=>{ const ex=sumSqm(state.execution.filter(e=>e.date&&e.date>=from&&e.date<=to)); let tg=0; try{ tg=(state.targets||[]).filter(x=>x.month===m).reduce((a,x)=>a+num(x.sqm||x.target),0); }catch(e){} return {site:siteCode(p.id)||p.name,ex,tg}; }));
+  const P=coAll().map(({p,st})=>withState(st,()=>{ const ex=sumSqm(state.execution.filter(e=>e.date&&e.date>=from&&e.date<=to)); let tg=0; try{ tg=typeof tgTotal==='function'?tgTotal(m):(state.targets||[]).filter(x=>x.month===m).reduce((a,x)=>a+num(x.targetSqm),0); }catch(e){} return {site:siteCode(p.id)||p.name,ex,tg}; }));
   b+=`<h2>1. Progress</h2>`+T(['Site','Executed (sqm)','Target (sqm)','Achieved'],P.map(x=>R(esc(x.site),fmtN(x.ex,1),x.tg?fmtN(x.tg,1):'—',x.tg?Math.round(x.ex/x.tg*100)+' %':'—')).concat([R('<b>All sites</b>','<b>'+fmtN(P.reduce((a,x)=>a+x.ex,0),1)+'</b>','<b>'+fmtN(P.reduce((a,x)=>a+x.tg,0),1)+'</b>','')]));
   /* 2 hire charges */
   let L=[]; try{ L=hcData(m); }catch(e){} const V=new Map(); L.forEach(x=>{ const k=norm(x.vendor); const g=V.get(k)||{v:x.vendor,rent:0,bill:0,nb:0,on:0}; g.rent+=x.rent; g.on+=x.onS; if(x.bill!=null){ g.bill+=x.bill; g.nb++; } V.set(k,g); });
@@ -11341,11 +11341,12 @@ function wbsCache(){ if(WBS_C&&WBS_C.k===state.execution.length+'|'+LV().length+
   const log=new Map(); state.execution.forEach(e=>{ const n=wbsLogNode(e); if(!n) return; (log.get(n.id)||log.set(n.id,[]).get(n.id)).push(e); });
   WBS_C={k:state.execution.length+'|'+LV().length+'|'+LV().reduce((a,x)=>a+num(x._u),0),log,Q:new Map(),D:new Map(),A:new Map()}; return WBS_C; }
 const wbsLog=x=>wbsCache().log.get(x.id)||[];
+const wbsQE=(e,x)=>{ const u=lvU(x); if(u==='sqm') return num(e.sqm); if(num(e[u])) return num(e[u]); return e.wbs===x.id&&!e.u&&!num(e.rmt)?num(e.sqm):0; };   /* qty in the row's unit: sqm work never counts as rmt; an old qty typed on this row itself (no unit stored) is in its unit */   /* qty of a log entry in the row's unit (labour cycle keeps rmt apart) */
 /* planned qty: own L×H rows, or a typed total; with children the bigger of (typed total, children + own rows) */
 function wbsQ(x){ const C=wbsCache(); if(C.Q.has(x.id)) return C.Q.get(x.id); const K=lvKids(x.id), s=K.reduce((a,k)=>a+wbsQ(k),0)+lvOwn(x), v=Math.max(num(x.tq),s); C.Q.set(x.id,v); return v; }
 /* done qty: ticked elements + execution log of this node + children */
 function wbsD(x){ const C=wbsCache(); if(C.D.has(x.id)) return C.D.get(x.id); const K=lvKids(x.id);
-  let v=wbsLog(x).reduce((a,e)=>a+num(e.sqm),0)+K.reduce((a,k)=>a+wbsD(k),0); if(!K.length&&x.done) v+=lvOwn(x); C.D.set(x.id,v); return v; }
+  let v=wbsLog(x).reduce((a,e)=>a+wbsQE(e,x),0)+K.reduce((a,k)=>a+(lvU(k)===lvU(x)?wbsD(k):0),0); if(!K.length&&x.done) v+=lvOwn(x); C.D.set(x.id,v); return v; }
 /* actual dates: first and last work */
 function wbsA(x){ const C=wbsCache(); if(C.A.has(x.id)) return C.A.get(x.id); const d=wbsLog(x).map(e=>e.date).filter(Boolean); if(!lvKids(x.id).length&&x.done) d.push(x.done);
   lvKids(x.id).forEach(k=>{ const a=wbsA(k); if(a.s) d.push(a.s); if(a.f) d.push(a.f); }); d.sort(); const v={s:d[0]||'',f:d[d.length-1]||''}; C.A.set(x.id,v); return v; }
@@ -11522,7 +11523,7 @@ function wbsEntry(){ const k=state.ui.weK==='l'?'l':'q', P=wePer(), x=lvO(state.
   h+=`<div><b>1 Where</b> <select onchange="setUI('weAt',this.value)"><option value="">${k==='l'?'— any work (optional) —':'— choose a WBS row —'}</option>${opts}</select> <small class="muted">stop at any level you know</small></div>`;
   h+=`<div><b>2 When</b>${seg('weP',P.p,[['d','Day'],['w','Week'],['m','Month']])} ${when}</div>`;
   if(k==='q'){ const L=x?wbsLinksUp(x).L.filter(l=>l.sys&&l.mg):[];
-    h+=`<div><b>3 How much</b> <input id="weQ" type="number" step="0.01" class="weq" placeholder="qty"> <b>${x?esc(lvU(x)):'sqm'}</b>${L.length>1?` <select onchange="setUI('weL',this.value)">${L.map((l,i)=>`<option value="${i}" ${num(state.ui.weL)===i?'selected':''}>${esc(sysName(l.sys))} › ${esc(areaName(l.mg))}</option>`).join('')}</select>`:L.length?` <small class="muted">${esc(sysName(L[0].sys))} › ${esc(areaName(L[0].mg))}</small>`:x?' <small class="neg">no material on this row – add it first</small>':''} <button class="btn p" onclick="weSaveQ()">Save</button></div>`;
+    h+=`<div><b>3 How much</b> <input id="weQ" type="number" step="0.01" class="weq" placeholder="qty"> ${typeof weUnitSel==='function'?weUnitSel(x):`<b>${x?esc(lvU(x)):'sqm'}</b>`}${L.length>1?` <select onchange="setUI('weL',this.value)">${L.map((l,i)=>`<option value="${i}" ${num(state.ui.weL)===i?'selected':''}>${esc(sysName(l.sys))} › ${esc(areaName(l.mg))}</option>`).join('')}</select>`:L.length?` <small class="muted">${esc(sysName(L[0].sys))} › ${esc(areaName(L[0].mg))}</small>`:x?' <small class="neg">no material on this row – add it first</small>':''} <button class="btn p" onclick="weSaveQ()">Save</button></div>`;
     if(x&&P.p!=='d'){ const o=weQtyIn(x,P,true), prev=state.execution.filter(e=>e.wbs===x.id&&e.per===P.p&&e.from===P.from).reduce((a,e)=>a+num(e.sqm),0);
       if(o>0.005||prev>0.005) h+=`<div class="wehint">${esc(x.n)} already has <b>${fmtN(o,2)}</b> with detail in ${P.lab}${prev>0.005?` and a ${P.p==='w'?'week':'month'} total that left <b>${fmtN(prev,2)}</b> not split (it will be replaced)`:''}. A total of T makes ${P.lab} = T: ${fmtN(o,2)} with detail, the rest <b>not split</b>. Never ${fmtN(o,2)} + T.</div>`; } }
   else { const C=state.contractors.filter(c=>!c.leftOn||c.leftOn>=P.from);
@@ -12202,13 +12203,13 @@ const nm83=h=>NM83.reduce((s,[a,b])=>s.split('>'+a+'<').join('>'+b+'<').split('>
 
 /* ================= trk84 · Old stage-tracking pages hidden (Stage Entry, Work Stages & Cycle, Areas · Floors · Pours, Scope by floor) –
    element cycle is now entered in Daily Labour & Work. Switch them back on in Project Setup if ever needed ================= */
-const HIDE84=['tkEntry','tkStages','tkSetup','fscope'], REDIR84={tkEntry:'execution',tkStages:'setup',tkSetup:'setup',fscope:'setup'};
+const HIDE84=['tkEntry','tkStages','tkSetup','fscope','tkSheet'], REDIR84={tkEntry:'execution',tkStages:'setup',tkSetup:'setup',fscope:'setup',tkSheet:'wbs'};
 let BAK84=null;
 function hide84(){ const on=!state.meta.showStages; const lists=[]; try{ T13.forEach(g=>lists.push(g.t)); }catch(e){} try{ SG.forEach(g=>lists.push(g.t)); }catch(e){} try{ T2_TABS.forEach(T=>lists.push(T)); }catch(e){}
   if(!BAK84) BAK84=lists.map(L=>L.slice());
   lists.forEach((L,i)=>{ const src=BAK84[i]||L; const want=on?src.filter(x=>!HIDE84.includes(x[0])):src.slice(); if(want.length!==L.length||want.some((x,j)=>x!==L[j])){ L.length=0; want.forEach(x=>L.push(x)); } }); }
 { const o=render; render=function(){ try{ hide84(); if(!state.meta.showStages&&HIDE84.includes(state.route)) state.route=REDIR84[state.route]; }catch(e){} return o.apply(this,arguments); }; }
-{ const o=PAGES.setup; PAGES.setup=function(){ return o.apply(this,arguments)+`<p class="muted" style="font-size:12px;margin:14px 2px"><label style="cursor:pointer"><input type="checkbox" ${state.meta.showStages?'checked':''} onchange="state.meta.showStages=this.checked?1:0;state.meta._u=nowMs();save();render()"> Show the old stage-tracking pages (Stage Entry, Work Stages &amp; Cycle, Areas · Floors · Pours, Scope by floor)</label></p>`; }; }
+{ const o=PAGES.setup; PAGES.setup=function(){ return o.apply(this,arguments)+`<p class="muted" style="font-size:12px;margin:14px 2px"><label style="cursor:pointer"><input type="checkbox" ${state.meta.showStages?'checked':''} onchange="state.meta.showStages=this.checked?1:0;state.meta._u=nowMs();save();render()"> Show the old stage-tracking pages (Stage Entry, Progress Register, Work Stages &amp; Cycle, Areas · Floors · Pours, Scope by floor)</label></p>`; }; }
 /* Progress Map needs villas / floors from Areas · Floors · Pours – hide its menu while the old stage pages are hidden and nothing is set up */
 { const o=sideHTML; sideHTML=function(){ const h=o.apply(this,arguments); let has=false; try{ has=!!(typeof tkS==='function'&&((tkS().items||[]).length||(tkS().areas||[]).length)); }catch(e){}
   if(state.meta.showStages||has) return h; return h.replace(/<button class="nl[^"]*" onclick="go\('tkMap'\)"[\s\S]*?<\/button>/,''); }; }
@@ -12579,6 +12580,142 @@ function wbsMgBox(x){ const own=wbsLinks(x).filter(l=>l.sys&&l.mg), L=own.length
     <div style="display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px">${A.map(a=>{ const on=L.some(l=>l.sys===S&&l.mg===a.id); return `<label style="display:inline-flex;gap:5px;align-items:center;font-size:12.5px;font-weight:${on?700:400}"><input type="checkbox" ${on?'checked':''} onchange="wbsMgTick('${x.id}','${S}','${a.id}',this.checked)">${esc(a.name)}</label>`; }).join('')}</div>
     <small class="muted">One row can carry many groups – no need to make a separate row for each.</small></div>`; }
 { const o=PAGES.wbs; PAGES.wbs=function(){ const h=o.apply(this,arguments), x=lvO(state.ui.wbsSel); if(!x) return h; const mk='<button class="btn sm" onclick="wbsLinkAdd(\''+x.id+'\')">'; const i=h.indexOf(mk); if(i<0) return h; let b=''; try{ b=wbsMgBox(x); }catch(e){ console.warn(e); } return h.slice(0,i)+b+h.slice(i); }; }
+
+/* ================= trk91 · Monthly Targets by WBS row – target on any row (or whole project), achieved from Work Done Record, suggested from the WBS plan ================= */
+/* done in month m on row x (and everything inside it), optional system filter */
+/* qty of one log entry in unit U (old entries typed on an rmt / cum / nos row without a unit are in that row's unit) */
+const tgQ=(e,U,y)=>{ const leg=y&&e.wbs===y.id&&!e.u&&!num(e.rmt)&&lvU(y)!=='sqm'; if(U==='sqm') return leg?0:num(e.sqm); return num(e[U])||(leg&&lvU(y)===U?num(e.sqm):0); };
+function tgDone(x,m,s,U){ const ok=e=>e.date&&monthOf(e.date)===m&&(!s||e.systemId===s); U=U||(x?lvU(x):'sqm');
+  const f=y=>wbsLog(y).filter(ok).reduce((a,e)=>a+tgQ(e,U,y),0)+lvKids(y.id).reduce((a,k)=>a+f(k),0); if(x) return f(x);
+  /* whole project: every row, plus work not on any row */
+  const on=new Set(); LV().forEach(y=>wbsLog(y).forEach(e=>on.add(e.id)));
+  return LV().filter(y=>!y.p).reduce((a,y)=>a+f(y),0)+state.execution.filter(e=>ok(e)&&!on.has(e.id)).reduce((a,e)=>a+(U==='sqm'?num(e.sqm):num(e[U])),0); }
+let tgU=t=>tgIsW(t)?(t.u||(t.wid&&lvO(t.wid)?lvU(lvO(t.wid)):'sqm')):'sqm';
+/* suggested from plan: total qty spread over plan days; a folder without own dates adds its rows */
+function tgSug(x,m){ const ms=m+'-01', me=m+'-'+pad(daysInMonth(m));
+  const f=y=>{ if(y.ps&&y.pf&&y.pf>=y.ps){ const q=wbsQ(y); if(!q) return 0; const a=ms>y.ps?ms:y.ps, b=me<y.pf?me:y.pf; return a>b?0:q*(dayDiff(a,b)+1)/(dayDiff(y.ps,y.pf)+1); } return lvKids(y.id).reduce((a,k)=>a+f(k),0); };
+  return x?f(x):LV().filter(y=>!y.p).reduce((a,y)=>a+f(y),0); }
+const tgIsW=t=>t&&t.wid!==undefined;
+{ const o=targetStatus; targetStatus=function(t){ if(!tgIsW(t)) return o.apply(this,arguments);
+  const x=t.wid?lvO(t.wid):null; if(t.wid&&!x) return {ach:0,tgt:num(t.targetSqm),expected:0,short:0,status:'bd',label:'Row deleted'};
+  const ach=tgDone(x,t.month,t.systemId||'',tgU(t));
+  const tgt=num(t.targetSqm); if(!tgt) return {ach,tgt,expected:0,short:0,status:'na',label:'No target'};
+  const tm=thisMonth(); if(t.month>tm) return {ach,tgt,expected:0,short:0,status:'na',label:'Future'};
+  const expected=t.month<tm?tgt:tgt*new Date().getDate()/daysInMonth(t.month), short=Math.max(0,expected-ach);
+  let status='ok', label=t.month<tm?(ach>=tgt?'Achieved':'Missed'):(ach>=expected*0.9?'On track':'Behind');
+  if(t.month<tm&&ach<tgt) status='bd'; else if(t.month===tm&&ach<expected*0.9) status='wn';
+  return {ach,tgt,expected,short,status,label}; }; }
+/* month total: whole-project row if there is one, else only the outermost targeted rows (a row inside another targeted row is not added twice) */
+function tgTotal(m){ const R=state.targets.filter(t=>t.month===m); const W=R.filter(tgIsW);
+  const whole=W.filter(t=>!t.wid&&!t.systemId&&tgU(t)==='sqm'); if(whole.length) return whole.reduce((a,t)=>a+num(t.targetSqm),0);
+  const ids=new Set(W.map(t=>t.wid).filter(Boolean));
+  return R.reduce((a,t)=>{ if(!tgIsW(t)) return a+num(t.targetSqm); if(tgU(t)!=='sqm') return a; if(t.wid&&lvPath(t.wid).slice(0,-1).some(y=>ids.has(y.id))) return a; return a+num(t.targetSqm); },0); }
+function tgName(t){ if(!tgIsW(t)) return 'Material group: '+areaName(t.areaId); if(!t.wid) return 'Whole project'; const x=lvO(t.wid); return x?wbsCode(x)+' '+lvPath(x.id).map(y=>y.n).join(' › '):'(row deleted)'; }
+function tgAdd(wid){ const m=state.ui.month||thisMonth(); state.targets.push({id:uid(),_u:nowMs(),month:m,wid:wid||'',areaId:'',systemId:'',targetSqm:0}); save(); render(); }
+function tgSet(id,k,v){ const t=state.targets.find(z=>z.id===id); if(!t) return; t[k]=k==='targetSqm'?num(v):v; t._u=nowMs(); save(); render(); }
+function tgDel(id){ state.targets=state.targets.filter(z=>z.id!==id); save(); render(); toast('Target removed'); }
+function tgAddTops(){ const m=state.ui.month||thisMonth(); let n=0; LV().filter(y=>!y.p).forEach(y=>{ if(state.targets.some(t=>t.month===m&&t.wid===y.id)) return; const s=Math.round(tgSug(y,m)); state.targets.push({id:uid(),_u:nowMs(),month:m,wid:y.id,areaId:'',systemId:'',targetSqm:s}); n++; }); save(); render(); toast(n?n+' top folders added – suggested target filled where the plan has dates and qty':'All top folders already have a target'); }
+function tgPanel(m){ const R=state.targets.filter(t=>t.month===m).sort((a,b)=>(tgIsW(b)-tgIsW(a))||(a.wid?wbsCode(lvO(a.wid)||{id:''}):'').localeCompare(b.wid?wbsCode(lvO(b.wid)||{id:''}):'',undefined,{numeric:true}));
+  const opts=v=>`<option value="" ${!v?'selected':''}>Whole project</option>`+LV().slice().sort((a,b)=>wbsCode(a).localeCompare(wbsCode(b),undefined,{numeric:true})).map(x=>`<option value="${x.id}" ${v===x.id?'selected':''}>${esc(wbsCode(x)+'  '+'  '.repeat(lvPath(x.id).length-1)+x.n)}</option>`).join('');
+  const sysO=v=>`<option value="">All systems</option>`+state.systems.map(s=>`<option value="${s.id}" ${v===s.id?'selected':''}>${esc(s.name)}</option>`).join('');
+  const rows=R.map(t=>{ const st=targetStatus(t), w=tgIsW(t), x=w&&t.wid?lvO(t.wid):null, sg=w?tgSug(x,m):0;
+    return `<tr><td>${w?`<select class="coi" style="max-width:340px" onchange="tgSet('${t.id}','wid',this.value)">${opts(t.wid)}</select>`:`<span class="muted">${esc(tgName(t))}</span>`}</td>
+      <td>${w?`<select class="coi" onchange="tgSet('${t.id}','systemId',this.value)">${sysO(t.systemId)}</select>`:esc(t.systemId?sysName(t.systemId):'All systems')}</td>
+      <td class="calc r">${sg>=0.5?`${fmtN(sg,0)} ${esc(tgU(t))} <button class="btn sm" title="Use the suggested target" onclick="tgSet('${t.id}','targetSqm',${Math.round(sg)})">use</button>`:'—'}</td>
+      <td class="r"><input class="coi" type="number" min="0" step="1" value="${num(t.targetSqm)||''}" placeholder="0" style="width:90px;text-align:right;font-weight:700" onchange="tgSet('${t.id}','targetSqm',this.value)"> ${w?`<select class="coi" style="width:66px" onchange="tgSet('${t.id}','u',this.value)">${['sqm','rmt','cum','nos'].map(v=>`<option ${v===tgU(t)?'selected':''}>${v}</option>`).join('')}</select>`:'<small class="muted">sqm</small>'}</td>
+      <td class="calc r">${fmtN(st.ach,0)} <small class="muted">${esc(tgU(t))}</small></td><td style="min-width:120px">${bar(st.tgt?st.ach/st.tgt:0,st.ach>=st.tgt&&st.tgt?'g':'')}<small class="muted">${st.tgt?fmtN(st.ach/st.tgt*100,0)+' %':''}</small></td><td>${PILL(st.status,st.label)}</td>
+      <td><button class="btn sm" title="Remove" onclick="tgDel('${t.id}')">✕</button></td></tr>`; });
+  const tt=tgTotal(m), ta=tgDone(null,m,'');
+  return panel('Monthly targets – '+monthLabel(m),
+    (R.length?simpleTable([['WBS row'],['System'],['Suggested (from plan)',1],['Target',1],['Achieved',1],['Progress'],['Status'],['']],rows)
+      +`<p style="margin:8px 0 0"><b>Month total (sqm):</b> target ${fmtN(tt,0)} sqm · achieved ${fmtN(ta,0)} sqm${tt?` · <b>${fmtN(ta/tt*100,0)} %</b>`:''} <small class="muted">(a row inside another targeted row is not added twice)</small></p>${tgOtherU(m)}${(()=>{ const un=ta-LV().filter(y=>!y.p).reduce((a,y)=>a+tgDone(y,m,''),0); return LV().length&&un>0.5?`<p class="tgun" style="margin:6px 0 0;font-size:12.5px;color:#9a5d00;background:#fff7e6;border:1px solid #f0d49a;border-radius:6px;padding:5px 9px"><b>${fmtN(un,0)} sqm</b> done this month is not on any WBS row (its material group is not linked to a row) – it counts in Whole project only. Link the group on Planning › Project WBS.</p>`:''; })()}`:'<p class="muted">No target for this month yet.</p>')
+    +`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn sm p" onclick="tgAdd('')">＋ Add target</button>${LV().length?`<button class="btn sm" onclick="tgAddTops()">＋ Add every top folder (with suggested targets)</button>`:''}</div>`,
+    'achieved = Work Done Record of that row and everything inside it · suggested = total qty spread over the plan dates');
+}
+/* Monthly Targets page: WBS targets replace the material-group table; the empty "No areas yet" line and the old banner go */
+sqmTargetsPanel=function(m){ return tgPanel(m); };
+{ const o=PAGES.tkTarget; PAGES.tkTarget=function(){ let h=o.apply(this,arguments);
+  h=h.replace(/<div class="banner">[^]*?Fill this month \+ next 2 from the WBS plan[^]*?<\/div>/,'');
+  if(!tkS().areas.length) h=h.replace(/<div class="tkch"><span class="note">No areas yet[^]*?<\/div>/,'');
+  return h.replace('<h3 class="t2h">Quantity targets (sqm)</h3>',''); }; }
+
+wbsFillTargets=function(){ state.ui.month=thisMonth(); tgAddTops(); go('tkTarget'); };
+
+/* targets in rmt / cum / nos: own total line, never mixed into the sqm total */
+function tgOtherU(m){ const W=state.targets.filter(t=>t.month===m&&tgIsW(t)&&(!t.wid||lvO(t.wid))), ids=new Set(W.map(t=>t.wid).filter(Boolean)), G={}, WH={};
+  W.filter(t=>!t.wid&&!t.systemId).forEach(t=>{ const u=tgU(t); if(u!=='sqm') WH[u]=(WH[u]||0)+num(t.targetSqm); });
+  W.forEach(t=>{ const u=tgU(t); if(u==='sqm'||!t.wid&&t.systemId) return; if(WH[u]!=null&&t.wid) return; if(t.wid&&lvPath(t.wid).slice(0,-1).some(y=>ids.has(y.id))) return; const g=G[u]=G[u]||{t:0,a:0}; g.t+=num(t.targetSqm); g.a+=targetStatus(t).ach; });
+  return Object.entries(G).map(([u,g])=>`<p style="margin:2px 0 0"><b>Month total (${esc(u)}):</b> target ${fmtN(g.t,0)} ${esc(u)} · achieved ${fmtN(g.a,0)} ${esc(u)}${g.t?` · <b>${fmtN(g.a/g.t*100,0)} %</b>`:''}</p>`).join(''); }
+/* a row added under an rmt / cum / nos folder takes the folder's unit */
+{ const o=wbsAdd; wbsAdd=function(p){ const B=new Set(lvKids(p).map(y=>y.id)), r=o.apply(this,arguments), P=lvO(p);
+  if(P&&lvU(P)!=='sqm'){ lvKids(p).filter(y=>!B.has(y.id)&&!y.u).forEach(y=>{ y.u=lvU(P); lvTouch(y); }); WBS_C=null; save(); render(); } return r; }; }
+/* ---- WBS entry box: unit of your choice (sqm · rmt · cum · nos) ---- */
+const WE_U=['sqm','rmt','cum','nos'];
+const weU=x=>{ const s=state.ui.weU; return x&&s&&s.id===x.id&&WE_U.includes(s.u)?s.u:(x?lvU(x):'sqm'); };
+function weUnitSel(x){ const u=weU(x), r=x?lvU(x):'sqm';
+  return `<select id="weU" class="coi" style="font-weight:700" onchange="state.ui.weU={id:'${x?x.id:''}',u:this.value};render()">${WE_U.map(v=>`<option ${v===u?'selected':''}>${v}</option>`).join('')}</select>`
+    +(x&&u!==r?` <span style="font-size:12px;color:#9a5d00">row is measured in <b>${esc(r)}</b> – a ${esc(u)} qty is kept but not added to its ${esc(r)} total <button class="btn sm" onclick="weUSetRow('${x.id}','${u}')">Make this row ${esc(u)}</button></span>`:''); }
+function weUSetRow(id,u){ const x=lvO(id); if(!x) return; lvSetU(id,u); state.ui.weU=null; WBS_C=null; save(); render(); toast(x.n+' is now measured in '+u); }
+const weQU=(e,u,x)=>u==='sqm'?num(e.sqm):(num(e[u])||(x&&e.wbs===x.id&&!e.u&&!num(e.rmt)&&u===lvU(x)?num(e.sqm):0));
+weQtyIn=function(x,P,skipOld){ const u=weU(x); return state.execution.filter(e=>e.date>=P.from&&e.date<=P.to&&!(skipOld&&e.wbs===x.id&&e.per===P.p&&e.from===P.from&&(e.u||'sqm')===u)).filter(e=>wbsIn(wbsNodeOf(e),x)).reduce((a,e)=>a+weQU(e,u,x),0); };
+{ const o=weSaveQ; weSaveQ=function(){ const x=lvO(state.ui.weAt), u=weU(x); if(!x) return o.apply(this,arguments);
+  /* save as usual, then put the qty in the chosen unit (for rmt / cum / nos sqm stays 0, so rent and sqm totals are not touched) */
+  const B=new Set(state.execution.map(e=>e.id)), P=wePer(), keep=P.p==='d'?[]:state.execution.filter(e=>e.wbs===x.id&&e.per===P.p&&e.from===P.from&&(e.u||'sqm')!==u);
+  const r=o.apply(this,arguments);
+  keep.forEach(e=>{ if(!state.execution.includes(e)) state.execution.push(Object.assign({},e,{id:uid(),_u:nowMs()})); });   /* a week / month total in another unit is not replaced */
+  state.execution.filter(e=>!B.has(e.id)&&e.wbs===x.id&&!e.u).forEach(e=>{ e.u=u; if(u!=='sqm'){ e[u]=num(e.sqm); e.sqm=0; if(e.remarks) e.remarks=e.remarks.replace(/^(Week|Month) total/,'$1 total ('+u+')'); } });
+  WBS_C=null; try{ clearCaches(); }catch(e){} save(); render(); return r; }; }
+/* WBS page: the Enter box is folded – daily work goes in Daily Labour & Work; open it for a week / month total, backlog or qty only */
+{ const o=wbsEntry; wbsEntry=function(){ const h=o.apply(this,arguments), op=!!state.ui.weOpen;
+  return `<details class="weFold" ${op?'open':''} ontoggle="state.ui.weOpen=this.open" style="margin:0 0 12px"><summary style="cursor:pointer;padding:9px 12px;border:1px solid #d9cfc3;border-radius:10px;background:#fff;font-weight:700">Enter a total – qty or labour for a day, week or month <small class="muted" style="font-weight:400">· for backlog, a contractor’s monthly total or qty without stages. Daily work with stages → <a onclick="event.stopPropagation();go('labour')" style="cursor:pointer">Daily Labour &amp; Work</a></small></summary><div style="margin-top:8px">${h}</div></details>`; }; }
+
+/* ---- Target by WORK, any where: "200 rmt RW this month" – the company does not say which pour / lift; it counts RW done anywhere in the WBS,
+        shows where it was done, and how much RW scope is left ---- */
+let tgWkOfRow=y=>y?(lbWkOf(y.n)||weWork(y)||''):'';
+var tgWkOfE=function(e){ let y=null; try{ y=wbsNodeOf(e); }catch(_){} return lbWkOf(y?y.n:'')||lbWkOf(e.element)||(typeof wtOf==='function'?LB_FROM_WT[wtOf(e.areaId)]:'')||'Other'; }
+function tgWkDone(wk,m,s,U,detail){ const D=new Map(); let t=0;
+  state.execution.forEach(e=>{ if(!e.date||monthOf(e.date)!==m||(s&&e.systemId!==s)) return; if(tgWkOfE(e)!==wk) return; let y=null; try{ y=wbsNodeOf(e); }catch(_){}
+    const q=tgQ(e,U,y); if(!q) return; t+=q; if(detail){ const k=y?lvPath(y.id).slice(0,-1).map(z=>z.n).concat(y.n).join(' › '):(e.element||'not on a WBS row'); D.set(k,(D.get(k)||0)+q); } });
+  return detail?{t,D}:t; }
+function tgWkScope(wk,U){ const L=LV().filter(y=>!lvKids(y.id).length&&tgWkOfRow(y)===wk&&lvU(y)===U); const q=L.reduce((a,y)=>a+wbsQ(y),0), d=L.reduce((a,y)=>a+wbsD(y),0); return {n:L.length,q,d,left:Math.max(0,q-d),noQ:L.filter(y=>!wbsQ(y)).length}; }
+{ const o=tgName; tgName=function(t){ return t&&t.wk?'All '+t.wk+' – any where':o.apply(this,arguments); }; }
+{ const o=targetStatus; targetStatus=function(t){ if(!(t&&t.wk)) return o.apply(this,arguments); const ach=tgWkDone(t.wk,t.month,t.systemId||'',tgU(t));
+  const tgt=num(t.targetSqm); if(!tgt) return {ach,tgt,expected:0,short:0,status:'na',label:'No target'};
+  const tm=thisMonth(); if(t.month>tm) return {ach,tgt,expected:0,short:0,status:'na',label:'Future'};
+  const expected=t.month<tm?tgt:tgt*new Date().getDate()/daysInMonth(t.month); let status='ok', label=t.month<tm?(ach>=tgt?'Achieved':'Missed'):(ach>=expected*0.9?'On track':'Behind');
+  if(t.month<tm&&ach<tgt) status='bd'; else if(t.month===tm&&ach<expected*0.9) status='wn'; return {ach,tgt,expected,short:Math.max(0,expected-ach),status,label}; }; }
+const tgU0=tgU; tgU=function(t){ return t&&t.wk?(t.u||(t.wk==='RW'?'rmt':'sqm')):tgU0(t); };
+function tgPick(id,v){ const t=state.targets.find(z=>z.id===id); if(!t) return; if(v.startsWith('wk:')){ t.wk=v.slice(3); t.wid=''; if(!t.u) t.u=t.wk==='RW'?'rmt':'sqm'; } else { delete t.wk; t.wid=v; } t._u=nowMs(); save(); render(); }
+/* the row picker: "any where" by work first, then the WBS rows */
+{ const o=tgPanel; tgPanel=function(m){ let h=o.apply(this,arguments);
+  const W=LB_WK().filter(w=>!['Shifting','Making / yard','Cleaning','Other','Scaffolding'].includes(w));
+  state.targets.filter(t=>t.month===m&&tgIsW(t)).forEach(t=>{
+    const re=new RegExp(`<select class="coi" style="max-width:340px" onchange="tgSet\\('${t.id}','wid',this.value\\)">`);
+    h=h.replace(re,`<select class="coi" style="max-width:340px" onchange="tgPick('${t.id}',this.value)"><optgroup label="Any where – by work">${W.map(w=>`<option value="wk:${esc(w)}" ${t.wk===w?'selected':''}>All ${esc(w)} – any where</option>`).join('')}</optgroup><optgroup label="A WBS row">`);
+    if(t.wk){ h=h.replace(new RegExp(`(onchange="tgPick\\('${t.id}',this.value\\)">[\\s\\S]*?)<option value="" selected>Whole project</option>`),'$1<option value="">Whole project</option>'); }
+  });
+  /* where it was done + scope left, under each "any where" target */
+  state.targets.filter(t=>t.month===m&&t.wk).forEach(t=>{ const U=tgU(t), r=tgWkDone(t.wk,m,t.systemId||'',U,true), sc=tgWkScope(t.wk,U), need=Math.max(0,num(t.targetSqm)-r.t);
+    const where=[...r.D.entries()].sort((a,b)=>b[1]-a[1]), tx=where.length?where.slice(0,6).map(([k,v])=>`${esc(k)} <b>${fmtN(v,0)}</b>`).join(' · ')+(where.length>6?` · +${where.length-6} more`:''):'nothing yet this month';
+    const sct=sc.n?(sc.q?`RW rows in the WBS: ${sc.n} · scope ${fmtN(sc.q,0)} ${esc(U)} · done to date ${fmtN(sc.d,0)} · <b>left ${fmtN(sc.left,0)} ${esc(U)}</b>`+(need>sc.left+0.5?` <b class="neg">– less than the ${fmtN(need,0)} still needed this month</b>`:'')+(sc.noQ?` <span class="muted">(${sc.noQ} row${sc.noQ>1?'s':''} without total qty)</span>`:''):`${sc.n} ${esc(t.wk)} row${sc.n>1?"s":""} in the WBS, none has a total qty – type it to see the scope left`):`no row has Work = ${esc(t.wk)} (in ${esc(U)}) yet – pick the Work on your WBS rows or folders`;
+    const row=`<tr class="tgwk"><td colspan="8" style="background:#fffdf9;font-size:12px;padding:5px 10px 8px 22px"><b>Done where:</b> ${tx}<br><b>Scope:</b> ${sct.replace(/^RW rows/,esc(t.wk)+' rows')}</td></tr>`;
+    const k=`onclick="tgDel('${t.id}')">✕</button></td></tr>`; h=h.replace(k,k+row); });
+  return h; }; }
+/* month totals: an "any where" target is its own line, never added to row targets of the same work */
+{ const o=tgTotal; tgTotal=function(m){ const keep=state.targets; state.targets=keep.filter(t=>!(t.month===m&&t.wk)); try{ const a=o(m), whole=state.targets.some(t=>t.month===m&&tgIsW(t)&&!t.wid&&!t.systemId&&tgU(t)==='sqm'); return whole?a:a+keep.filter(t=>t.month===m&&t.wk&&tgU(t)==='sqm').reduce((s,t)=>s+num(t.targetSqm),0); } finally{ state.targets=keep; } }; }
+{ const o=tgOtherU; tgOtherU=function(m){ const keep=state.targets; state.targets=keep.filter(t=>!(t.month===m&&t.wk)); let h=''; let WH={};
+  try{ h=o(m); state.targets.filter(t=>t.month===m&&tgIsW(t)&&!t.wid&&!t.systemId).forEach(t=>WH[tgU(t)]=1); } finally{ state.targets=keep; }
+  const G={}; keep.filter(t=>t.month===m&&t.wk&&tgU(t)!=='sqm'&&!WH[tgU(t)]).forEach(t=>{ const u=tgU(t), g=G[u]=G[u]||{t:0,a:0}; g.t+=num(t.targetSqm); g.a+=targetStatus(t).ach; });
+  Object.entries(G).forEach(([u,g])=>{ const re=new RegExp('<b>Month total \\('+u+'\\):</b> target ([\\d,.]+)'); if(re.test(h)){ h+=`<p style="margin:2px 0 0" class="muted">+ by work (any where): target ${fmtN(g.t,0)} ${esc(u)} · achieved ${fmtN(g.a,0)} ${esc(u)}</p>`; } else h+=`<p style="margin:2px 0 0"><b>Month total (${esc(u)}):</b> target ${fmtN(g.t,0)} ${esc(u)} · achieved ${fmtN(g.a,0)} ${esc(u)}${g.t?` · <b>${fmtN(g.a/g.t*100,0)} %</b>`:''}</p>`; });
+  return h; }; }
+/* ---- Work of a WBS row: YOUR choice (blank = not counted in any "any where" target); a folder's work passes to the rows inside ---- */
+tgWkOfRow=function(y){ return y?lvUp(y,'wk'):''; };
+tgWkOfE=function(e){ let y=null; try{ y=wbsNodeOf(e); }catch(_){} return y?tgWkOfRow(y):''; };
+function wbsSetWk(id,v){ const x=lvO(id); if(!x) return; if(v) x.wk=v; else delete x.wk; lvTouch(x); WBS_C=null; save(); render(); }
+{ const o=PAGES.wbs; PAGES.wbs=function(){ const h=o.apply(this,arguments), x=lvO(state.ui.wbsSel); if(!x) return h; const mk='<label>Move under<select onchange="wbsMove(';
+  const i=h.indexOf(mk); if(i<0) return h; const up=x.p?lvUp(lvO(x.p),'wk'):'';
+  const sel=`<label>Work <small class="muted">(for “any where” targets)</small><select onchange="wbsSetWk('${x.id}',this.value)"><option value="">${up?'from above: '+esc(up):'— blank —'}</option>${LB_WK().filter(w=>!['Shifting','Making / yard','Cleaning'].includes(w)).map(w=>`<option ${x.wk===w?'selected':''}>${esc(w)}</option>`).join('')}</select></label>`;
+  return h.slice(0,i)+sel+h.slice(i); }; }
 </script>
 </body>
 </html>

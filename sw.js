@@ -1,5 +1,5 @@
-/* FormTrack offline service worker – 2026.12.08-1537 */
-const CACHE='formtrack-2026.12.08-1537';
+/* FormTrack offline service worker – 2026.12.08-2054 */
+const CACHE='formtrack-2026.12.08-2054';
 const SHELL=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{ e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'}))))); self.skipWaiting(); });
 self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())); });
