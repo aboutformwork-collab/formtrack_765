@@ -661,7 +661,7 @@ select.dzin{width:auto;max-width:230px;text-align:left}
 <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="if(this.files[0])restoreBackup(this.files[0]);this.value=''">
 <input type="file" id="fsPick" style="display:none" onchange="fsOpenFile(this.files[0]);this.value=''">
 
-<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.09-1443"; window.__FORMTRACK_VERNAME="09 Dec 14:43"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
+<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.09-1928"; window.__FORMTRACK_VERNAME="09 Dec 19:28"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
 <script>
 /* FormTrack */
 const STORE_KEY = 'formtrack_data_v2';
@@ -12768,7 +12768,7 @@ function pmDetail(id,I){ const x=lvO(id); if(!x) return ''; const i=pmInfo(x,I),
   return `<div class="pmd"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><span class="pmdot" style="background:${PM_C[k]}"></span><b style="font-size:16px">${esc(lvPath(x.id).map(y=>y.n).join(' › '))}</b> ${PILL(k==='late'?'bd':k==='done'?'ok':k==='none'?'na':'wn',PM_L[k]||'')}</div>
     <div><button class="btn sm" onclick="state.ui.wbsSel='${x.id}';go('wbs')">Open in WBS</button> <button class="btn sm" onclick="setUI('pmSel','')">✕</button></div></div>
     <table class="sheet" style="margin-top:8px">${row('Qty done',i.done?fmtN(i.done,1)+(i.q?' of '+fmtN(i.q,1):'')+' '+esc(i.u)+(i.q?' · '+fmtN(Math.min(100,i.done/i.q*100),0)+' %':''):'—')}
-    ${row('Start',D(i.start))}${e?row('Shuttering done',D(e.shutEnd))+row('Casting',D(e.castDate))+row('De-shuttering start',D(e.deshutStart))+row('De-shuttering done',D(e.deshutDate)):''}${row(k==='done'?'Completed':'End',k==='done'?D(i.end):k==='none'?'—':'running')}
+    ${row('Shuttering start',D(i.start))}${e?row('Shuttering done',D(e.shutEnd))+row('Casting',D(e.castDate))+row('De-shuttering start',D(e.deshutStart))+row('De-shuttering done',D(e.deshutDate)):''}${row(k==='done'?'Completed':'End',k==='done'?D(i.end):k==='none'?'—':'running')}
     ${row('Days',i.days!=null&&k!=='none'?i.days+' d'+(k==='done'?'':' so far'):'—')}
     ${c?row('Shuttering time',cyF(c.sh,0)+' d')+row('Casting delay',cyF(c.cD,0)+' d')+row('De-shuttering delay',cyF(c.dD,0)+' d')+row('Full cycle',cyF(c.full,0)+' d')+row('Man-days',fmtN(num(e.mdS)+num(e.mdD),1)+(i.done&&(num(e.mdS)+num(e.mdD))?' · '+fmtN(i.done/(num(e.mdS)+num(e.mdD)),2)+' '+esc(i.u)+' per man-day':'')):''}
     ${row('Delay reasons',dl.length?esc([...new Set(dl)].join(', ')):'—')}${row('Material',mat)}${row('Contractor',con?esc(conName(con)):'—')}
@@ -12829,7 +12829,7 @@ function wbsSetU2(id,v){ const x=lvO(id); if(!x) return; if(v) x.u2=v; else { de
 { const o=pmTile; pmTile=function(i,sel){ let h=o.apply(this,arguments); if(!i.u2||i.mini||!(i.d2||i.q2)) return h; const t=fmtN(i.d2||0,0)+(i.q2?'/'+fmtN(i.q2,0):'')+' '+i.u2;
   const k=h.indexOf('</b>'); return h.slice(0,k+4)+`<small>${esc(t)}</small>`+h.slice(k+4); }; }
 { const o=pmDetail; pmDetail=function(id,I){ let h=o.apply(this,arguments); const x=lvO(id), u2=lvU2(x); if(!u2) return h; const d=wbsD2(x), q=wbsQ2(x);
-  const k=h.indexOf('<tr><td class="muted" style="width:180px">Start'); const row=`<tr><td class="muted" style="width:180px">Qty done (${esc(u2)})</td><td><b>${fmtN(d,1)}${q?' of '+fmtN(q,1):''} ${esc(u2)}${q?' · '+fmtN(Math.min(100,d/q*100),0)+' %':''}</b></td></tr>`; return k>0?h.slice(0,k)+row+h.slice(k):h; }; }
+  const k=h.indexOf('<tr><td class="muted" style="width:180px">Shuttering start'); const row=`<tr><td class="muted" style="width:180px">Qty done (${esc(u2)})</td><td><b>${fmtN(d,1)}${q?' of '+fmtN(q,1):''} ${esc(u2)}${q?' · '+fmtN(Math.min(100,d/q*100),0)+' %':''}</b></td></tr>`; return k>0?h.slice(0,k)+row+h.slice(k):h; }; }
 
 /* ---- update straight from the map: click a box → type qty (and 2nd unit) for a date, or mark completed; a group → mark many completed at once ---- */
 function pmQSave(id){ const x=lvO(id); if(!x) return; const d=(document.getElementById('pmD')||{}).value||todayStr();
@@ -12909,7 +12909,7 @@ const WBT=[['det','Details'],['qty','Qty calculation'],['mat','Material'],['add'
   const hasMap=h.includes('<div class="panel"><div class="ph"><span>Status map'), tab=WBT.some(t=>t[0]===state.ui.wbsTab)&&(state.ui.wbsTab!=='map'||hasMap)?state.ui.wbsTab:'det';
   const bar=`<div class="wbtb">${WBT.filter(t=>t[0]!=='map'||hasMap).map(([k,n])=>`<button class="${tab===k?'on':''}" onclick="setUI('wbsTab','${k}')">${n}${k==='qty'&&(x.rows||[]).length?` <small>${fmtN(qgOwn(x),0)} ${esc(lvU(x))}</small>`:''}${k==='mat'?` <small>${wbsLinks(x).filter(l=>l.sys&&l.mg).length||''}</small>`:''}</button>`).join('')}<button style="margin-left:auto;color:#1f6fa8" title="see this on the Progress Map" onclick="pmOpen('${x.id}')">Progress Map ↗</button></div>`;
   h=h.slice(0,iF)+bar+sec('det',h.slice(iF,iQ))+sec('qty',h.slice(iQ,iM))+sec('mat',h.slice(iM,iA))+sec('add',h.slice(iA,eA+6))+h.slice(eA+6);
-  h=h.replace('<div class="panel"><div class="ph"><span>Copy ','<div class="panel wbT" data-t="add"><div class="ph"><span>Copy ').replace('<div class="panel"><div class="ph"><span>Status map','<div class="panel wbT" data-t="none"><div class="ph"><span>Status map');
+  h=h.replace('<div class="panel"><div class="ph"><span>Copy ','<div class="panel wbT" data-t="add"><div class="ph"><span>Copy ');
   return `<style>.wbT{display:none}.wbT[data-t="${tab}"]{display:block}.wbtb{display:flex;gap:4px;flex-wrap:wrap;margin:12px 0 10px;border-bottom:2px solid #e3e7ee}.wbtb button{border:0;background:none;padding:8px 14px;font-weight:700;color:#5b6472;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;font-size:13.5px}.wbtb button.on{color:#16324f;border-bottom-color:#e0a43a}.wbtb small{font-weight:400;color:#8a94a6;margin-left:3px}</style>`+h; }; }
 
 function pmOpen(id){ const P=lvPath(id); state.ui.pmOnly=P[0]?P[0].id:''; state.ui.pmSel=id; state.ui.pmF=''; go('tkMap'); }
@@ -13000,7 +13000,9 @@ function wlPanel(){ const p=WL_P.some(x=>x[0]===state.ui.wlP)?state.ui.wlP:'m', 
   const P=wlPer(), pick=p==='m'?`<input type="month" class="coi" value="${P.from.slice(0,7)}" onchange="setUI('wlM',this.value)">`:`<input type="date" class="coi" value="${P.to}" onchange="setUI('wlD',this.value)">${p==='w'?` <span class="muted" style="font-size:12px">week ${P.lab}</span>`:''}`;
   const PR=opPairs(), q=PR.map(pr=>wlQ(pr.s,pr.a,P));
   const elOf=pr=>[...new Set(state.execution.filter(e=>wlMine(e,P)&&e.systemId===pr.s&&e.areaId===pr.a).map(e=>e.elTxt||'').filter(Boolean))].join(', ');
-  const qt=simpleTable([['System › area'],['Already recorded',1],['Total (sqm)',1],['Elements (optional)']],PR.map((pr,i)=>{ const x=q[i], cur=x.mine+x.other; return `<tr><td class="v" style="white-space:normal">${esc(sysName(pr.s))} › <b>${esc(areaName(pr.a))}</b></td><td class="calc r">${x.other?fmtN(x.other,1):'—'}</td><td class="r"><input id="wlQ_${i}" class="coi" type="number" step="0.01" style="width:90px;text-align:right" value="${cur?+cur.toFixed(2):''}" placeholder="${x.other?fmtN(x.other,1):''}"></td><td><input id="wlE_${i}" class="coi" list="wlEl" style="width:130px" value="${esc(elOf(pr))}" placeholder="e.g. C1-C10, P3"></td></tr>`; }))+`<datalist id="wlEl">${LV().map(y=>`<option value="${esc(y.n)}">`).join('')}</datalist>`;
+  const showEl=!!state.ui.wlEl||PR.some(pr=>elOf(pr));
+  const qt=simpleTable([['System › area'],['Already recorded',1],['Total (sqm)',1],...(showEl?[['Element numbers']]:[])],PR.map((pr,i)=>{ const x=q[i], cur=x.mine+x.other, ev=elOf(pr); return `<tr><td class="v" style="white-space:normal">${esc(sysName(pr.s))} › <b>${esc(areaName(pr.a))}</b></td><td class="calc r">${x.other?fmtN(x.other,1):'—'}</td><td class="r"><input id="wlQ_${i}" class="coi" type="number" step="0.01" style="width:90px;text-align:right" value="${cur?+cur.toFixed(2):''}" placeholder="${x.other?fmtN(x.other,1):''}"></td>${showEl?`<td><input id="wlE_${i}" class="coi" list="wlEl" style="width:120px" value="${esc(ev)}"></td>`:''}</tr>`; }))
+    +(showEl?`<datalist id="wlEl">${LV().map(y=>`<option value="${esc(y.n)}">`).join('')}</datalist><p class="muted" style="font-size:11.5px;margin:4px 0 0">Element numbers: only if you know them, e.g. C1-C10 or P3, P7 – leave empty otherwise.${PR.some(pr=>elOf(pr))?'':` <a href="#" onclick="setUI('wlEl',false);return false">hide</a>`}</p>`:`<p style="margin:4px 0 0;font-size:12px"><a href="#" onclick="setUI('wlEl',true);return false">＋ add element numbers (C1-C10 …)</a></p>`);
   const CL=[{id:'',name:'All labour (no contractor split)'},...state.contractors.filter(c=>!c.leftOn||c.leftOn>=P.from)];
   const lt=simpleTable([['Contractor'],['Recorded',1],['Carpenter',1],['Helper',1],['Foreman',1]],CL.map((c,i)=>{ const L=wlL(c.id||'',P), tot=L.mine.map((m,k)=>m+L.other[k]), od=L.other.reduce((a,b)=>a+b,0);
     return `<tr><td class="v">${i?esc(c.name):'<i>'+esc(c.name)+'</i>'}</td><td class="calc r">${od?fmtN(od,1):'—'}</td>${['C','H','F'].map((k,j)=>`<td class="r"><input id="wl${k}_${i}" class="coi" type="number" step="0.5" style="width:60px;text-align:right" value="${tot[j]?+tot[j].toFixed(1):''}" placeholder="${L.other[j]?fmtN(L.other[j],1):''}"></td>`).join('')}</tr>`; }));
@@ -13034,6 +13036,86 @@ wbsCache=function(){ const k=state.execution.length+'|'+LV().length+'|'+LV().red
   WBS_C={k,log,Q:new Map(),D:new Map(),A:new Map()}; return WBS_C; };
 /* the floating "Quick" button is not needed any more (Enter work & labour, Daily Labour and the map cover it) */
 { const o=render; render=function(){ const r=o.apply(this,arguments); try{ const q=document.getElementById('qkb'); if(q) q.style.display='none'; if(state.route==='quick'){ state.route='execution'; return o.apply(this,arguments); } }catch(e){} return r; }; }
+/* ---- Progress Map: view BY ELEMENT – pick Slab / Column / RW / Pile cap … and see it in every pour / tower (Pour1 … Pour10, TP1 … TP4) side by side ---- */
+const pmNorm=n=>String(n||'').toLowerCase().replace(/\s+/g,' ').trim();
+function pmElemKeys(){ const M=new Map(); lvKids('').forEach(T=>lvKids(T.id).forEach(c=>{ const k=pmNorm(c.n); if(!M.has(k)) M.set(k,{k,n:c.n,c:0}); M.get(k).c++; })); return [...M.values()].filter(x=>x.c>=2||lvKids('').length<2).sort((a,b)=>b.c-a.c||a.n.localeCompare(b.n)); }
+function pmElemView(key,I,f){ const T=lvKids(''), sel=state.ui.pmSel, rows=[]; let single=true; const hit=[];
+  T.forEach(t=>{ const ch=lvKids(t.id).find(c=>pmNorm(c.n)===key); if(!ch){ hit.push({t,ch:null}); return; } const L=wmLeaves(ch); if(L.length>1) single=false; hit.push({t,ch,L}); });
+  const shown=hit.filter(h=>h.ch); if(!shown.length) return '<p class="muted">No pour has this element.</p>';
+  if(single){ const tiles=shown.map(h=>{ const i=pmInfo(h.ch,I); if(f&&i.s.k!==f) return ''; const lab=Object.assign(Object.create(h.ch),{n:h.t.n}); i.x=lab; return pmTile(i,sel===h.ch.id); }).join('');
+    const dn=shown.filter(h=>wmStatus(h.ch,I,1).k==='done').length;
+    return `<div class="pmb"><div class="pmh"><b>${esc(shown[0].ch.n)} – every pour / tower</b><span class="muted" style="margin-left:auto;font-size:12px">${dn}/${shown.length} done${hit.length>shown.length?` · ${hit.length-shown.length} without it`:''}</span></div><div class="pmbar"><i style="width:${dn/shown.length*100}%"></i></div><div class="pmg">${tiles||'<span class="muted">nothing at this stage</span>'}</div></div>`; }
+  return `<div class="pmw" style="grid-template-columns:1fr">${shown.map(h=>{ const L=h.L.filter(y=>!f||wmStatus(y,I,1).k===f), mini=h.L.length>16, dn=h.L.filter(y=>wmStatus(y,I,1).k==='done').length;
+    return `<div class="pmb" style="display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:start"><div><b>${esc(h.t.n)}</b><div class="muted" style="font-size:12px">${esc(h.ch.n)} · ${dn}/${h.L.length} done</div><div class="pmbar"><i style="width:${h.L.length?dn/h.L.length*100:0}%"></i></div></div>
+      <div class="pmg">${L.map(y=>{ const i=pmInfo(y,I); i.mini=mini; if(lvPath(y.id).length-lvPath(h.ch.id).length>1) i.x=Object.assign(Object.create(y),{n:lvPath(y.id).slice(lvPath(h.ch.id).length).map(z=>z.n).join(' › ')}); return pmTile(i,sel===y.id); }).join('')||'<span class="muted">—</span>'}</div></div>`; }).join('')}</div>`; }
+{ const o=pmPage; pmPage=function(){ let h=o.apply(this,arguments); const T=lvKids(''); if(!T.length) return h; const K=pmElemKeys(), v=state.ui.pmView||'';
+  const bar=`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0 2px"><b style="font-size:12.5px">View:</b><button class="wmc ${!v?'on':''}" onclick="setUI('pmView','')">By pour / tower</button>${K.map(k=>`<button class="wmc ${v===k.k?'on':''}" onclick="setUI('pmView','${esc(k.k).replace(/'/g,"\\\\'")}')">${esc(k.n)} <b>${k.c}</b></button>`).join('')}</div>`;
+  const i=h.indexOf('<div class="wmk">'); if(i<0) return h; h=h.slice(0,i)+bar+h.slice(i);
+  if(!v||!K.some(k=>k.k===v)) return h; const I=wmIndex(); let body=''; try{ body=pmElemView(v,I,state.ui.pmF||''); }catch(e){ console.warn(e); }
+  const a=h.indexOf('<div class="pmw">'); if(a<0) return h; const b=h.lastIndexOf('</div>',h.lastIndexOf('</div>')-1); return h.slice(0,a)+body+h.slice(b); }; }
+/* ---- click a pour, a group (Columns, RW…) or a "B2 to B1" box that has elements inside → its whole story: overall start → end and days,
+        and one line per element (start · shuttering done · casting · de-shuttering · days · qty) ---- */
+function pmFolderStory(x,I){ const Lf=wmLeaves(x); if(Lf.length<2&&!lvKids(x.id).length) return '';
+  const R=Lf.map(y=>pmInfo(y,I)), D=d=>d?fmtD(d):'—', mn=A=>A.filter(Boolean).sort()[0]||'', mx=A=>A.filter(Boolean).sort().slice(-1)[0]||'';
+  const st=mn(R.map(i=>i.start)), allDone=R.length&&R.every(i=>i.s.k==='done'), en=allDone?mx(R.map(i=>i.end)):'', days=st?cyDiff(st,en||todayStr())+1:null;
+  const casts=R.map(i=>i.e&&i.e.castDate).filter(Boolean).sort(), dn=R.filter(i=>i.s.k==='done').length, late=R.filter(i=>i.s.k==='late').length;
+  const cyc=R.map(i=>i.c&&i.c.full).filter(v=>v>0), sh=R.map(i=>i.c&&i.c.sh).filter(v=>v>0), u=lvU(x), q=R.reduce((a,i)=>a+num(i.done),0), qt=wbsQ(x);
+  const avg=A=>A.length?fmtN(A.reduce((a,b)=>a+b,0)/A.length,1)+' d':'—';
+  const kv=(a,b)=>`<div class="pfk"><span>${a}</span><b>${b}</b></div>`;
+  const sum=`<div class="pfs">${kv('Shuttering start',D(st))}${kv(allDone?'Completed':'End',allDone?D(en):(st?'running':'—'))}${kv('Days',days!=null?days+' d'+(allDone?'':' so far'):'—')}${kv('Elements done',dn+' / '+R.length+(late?` · <span class="neg">${late} late</span>`:''))}${kv('First casting',D(casts[0]))}${kv('Last casting',D(casts[casts.length-1]))}${kv('Qty done',fmtN(q,1)+(qt?' / '+fmtN(qt,1):'')+' '+esc(u))}${kv('Avg shuttering time',avg(sh))}${kv('Avg full cycle',avg(cyc))}</div>`;
+  const rel=y=>lvPath(y.id).slice(lvPath(x.id).length).map(z=>z.n).join(' › ');
+  const rows=R.slice().sort((a,b)=>(a.start||'9').localeCompare(b.start||'9')||rel(a.x).localeCompare(rel(b.x),undefined,{numeric:true})).map(i=>{ const e=i.e;
+    return `<tr style="cursor:pointer" onclick="setUI('pmSel','${i.x.id}')"><td><span class="pmdot" style="background:${PM_C[i.s.k]}"></span> <b>${esc(rel(i.x)||i.x.n)}</b></td><td>${esc(PM_L[i.s.k]||'')}</td><td>${D(i.start)}</td><td>${D(e&&e.shutEnd)}</td><td>${D(e&&e.castDate)}</td><td>${D(e&&e.deshutDate)}</td><td class="r">${i.days!=null&&i.s.k!=='none'?i.days+' d':'—'}</td><td class="r">${i.done?fmtN(i.done,1):'—'}</td></tr>`; }).join('');
+  return `<style>.pfs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}.pfk{background:#fff;border:1px solid #e9dcc8;border-radius:8px;padding:6px 9px}.pfk span{display:block;font-size:11px;color:#6b625b}.pfk b{font-size:14px}</style>
+    <div style="margin-top:10px"><b>Overall – ${esc(x.n)}</b>${sum}<b>Every element</b> <span class="muted" style="font-size:12px">– click a line for its own story</span>
+    <div style="max-height:420px;overflow:auto;margin-top:4px"><table class="sheet"><tr><th>Element</th><th>Stage</th><th>Shuttering start</th><th>Shuttering done</th><th>Casting</th><th>De-shuttered</th><th class="r">Days</th><th class="r">Qty ${esc(u)}</th></tr>${rows}</table></div></div>`; }
+{ const o=pmDetail; pmDetail=function(id,I){ const h=o.apply(this,arguments), x=lvO(id); if(!x||!h||!lvKids(x.id).length) return h; let f=''; try{ f=pmFolderStory(x,I); }catch(e){ console.warn(e); }
+  const k=h.indexOf('<table class="sheet" style="margin-top:8px">'), e=k>=0?h.indexOf('</table>',k):-1; const h2=k>=0&&e>0&&f?h.slice(0,k)+h.slice(e+8):h;   /* a folder: the overall + every-element story replaces the single-element lines */
+  return h2.replace(/<\/div>\s*$/,f+'</div>'); }; }
+/* group headings on the map (Columns · 10/50 done) open that group's story */
+{ const o=pmBlock; pmBlock=function(top,I,f){ let h=o.apply(this,arguments); lvKids(top.id).forEach(ch=>{ if(!lvKids(ch.id).length) return; h=h.replace(`<div class="pml">${esc(ch.n)}`,`<div class="pml" style="cursor:pointer;text-decoration:underline dotted" title="open ${esc(ch.n)} – overall and every element" onclick="setUI('pmSel','${ch.id}')">${esc(ch.n)}`); }); return h; }; }
+
+/* ================= trk96 · Starter (kicker) for vertical elements · Formwork held at a POUR JOINT (strip that cannot be de-shuttered until the next pour) ================= */
+/* 1 · vertical elements (column, wall, core wall, RW, lift…) get "Starter (kicker)" as the first stage – until you make your own stage lists */
+const CY_VERT={id:'vert',name:'Vertical elements (starter first)',works:'Column,Wall,RW,Retaining wall,Core wall,SW & CW,Lift,Lift wall,Pier,Shear wall',stages:[{n:'Starter (kicker)',k:'event'},...CY_DEF]};
+{ const o=cySets; cySets=function(){ const S=Array.isArray(state.meta.cySets)?state.meta.cySets:[]; return S.length?o.apply(this,arguments):[{id:'std',name:'Standard',works:'',stages:CY_DEF},CY_VERT]; }; }
+const cyStarter=e=>{ if(!e||!e.days) return ''; return Object.keys(e.days).sort().find(d=>/starter|kicker/i.test(e.days[d].act||''))||''; };
+{ const o=pmDetail; pmDetail=function(id,I){ let h=o.apply(this,arguments); const x=lvO(id); if(!x||!h||lvKids(x.id).length) return h;
+  const R=(I.get(x.id)||[]).slice().sort((a,b)=>(a.shutDate||'').localeCompare(b.shutDate||'')).pop(), d=cyStarter(R); if(!d) return h;
+  const k=h.indexOf('<tr><td class="muted" style="width:180px">Shuttering start'); return k>0?h.slice(0,k)+`<tr><td class="muted" style="width:180px">Starter (kicker)</td><td><b>${fmtD(d)}</b></td></tr>`+h.slice(k):h; }; }
+/* the every-element table of a group shows the starter date too */
+{ const o=pmFolderStory; pmFolderStory=function(x,I){ let h=o.apply(this,arguments); if(!h) return h; const R=wmLeaves(x), any=R.some(y=>cyStarter(((I.get(y.id)||[]).slice(-1)[0])));
+  if(!any) return h; h=h.replace('<th>Shuttering start</th>','<th>Starter</th><th>Shuttering start</th>');
+  R.forEach(y=>{ const d=cyStarter(((I.get(y.id)||[]).slice(-1)[0])); h=h.replace(new RegExp(`(onclick="setUI\\('pmSel','${y.id}'\\)">[^]*?</td><td>[^<]*</td>)`),`$1<td>${d?fmtD(d):'—'}</td>`); }); return h; }; }
+
+/* 2 · POUR JOINT – part of the shuttering (the strip at the joint) stays because the next pour is not cast yet: qty held, from, until – material engaged but not usable */
+function pjOf(x){ return x&&x.pj&&num(x.pj.q)>0?x.pj:null; }
+function pjTo(x){ const j=pjOf(x); if(!j) return ''; if(j.to) return j.to; if(j.next){ const n=lvO(j.next); if(n){ const I=wmIndex(), E=(I.get(n.id)||[]).filter(e=>e.cyc); const ds=E.map(e=>e.deshutDate).filter(Boolean).sort().pop(); if(ds) return ds; } } return ''; }
+function pjDays(x){ const j=pjOf(x); if(!j||!j.from) return 0; return cyDiff(j.from,pjTo(x)||todayStr())+1; }
+function pjSet(id,k,v){ const x=lvO(id); if(!x) return; x.pj=Object.assign({q:'',from:'',to:'',next:'',note:''},x.pj||{}); x.pj[k]=k==='q'?(v===''?'':num(v)):v; if(!num(x.pj.q)&&!x.pj.from&&!x.pj.next) delete x.pj; lvTouch(x); WBS_C=null; save(); render(); }
+function pjBox(x){ const j=x.pj||{}, held=pjOf(x), to=pjTo(x), days=held?pjDays(x):0, u=lvU(x), sib=LV().filter(y=>y.id!==x.id&&!lvKids(y.id).length&&(y.n===x.n||/slab|pour/i.test(y.n)||lvO(y.p)&&/pour|tp|slab/i.test(lvO(y.p).n))).slice(0,400);
+  return `<div class="pmq"><b>Pour joint – formwork held</b> <span class="muted" style="font-size:12px">– the strip at the joint stays until the next pour; engaged, not usable</span>
+   <div class="pmqr">Qty held <input class="coi" type="number" step="0.01" style="width:90px" value="${j.q??''}" onchange="pjSet('${x.id}','q',this.value)"> ${esc(u)}
+   · from <input class="coi" type="date" value="${j.from||''}" onchange="pjSet('${x.id}','from',this.value)">
+   · until next pour <select class="coi" style="max-width:220px" onchange="pjSet('${x.id}','next',this.value)"><option value="">— choose —</option>${sib.map(y=>`<option value="${y.id}" ${j.next===y.id?'selected':''}>${esc(lvPath(y.id).map(z=>z.n).join(' › '))}</option>`).join('')}</select>
+   · or released on <input class="coi" type="date" value="${j.to||''}" onchange="pjSet('${x.id}','to',this.value)"></div>
+   ${held?`<div style="font-size:12.5px">${to?`<b>Released ${fmtD(to)}</b>${!j.to&&j.next?' (next pour de-shuttered)':''}`:'<b class="neg">Still held</b>'} · <b>${days} d</b> · <b>${fmtN(num(j.q)*days,0)} ${esc(u)}-days</b> engaged at the joint</div>`:''}</div>`; }
+{ const o=pmDetail; pmDetail=function(id,I){ const h=o.apply(this,arguments), x=lvO(id); if(!x||!h||lvKids(x.id).length) return h; let b=''; try{ b=pjBox(x); }catch(e){ console.warn(e); }
+  const k=h.indexOf('<table class="sheet" style="margin-top:8px">'); return k>0?h.slice(0,k)+b+h.slice(k):h+b; }; }
+/* map: a box with formwork held at its joint gets a small orange mark */
+{ const o=pmTile; pmTile=function(i,sel){ let h=o.apply(this,arguments); const j=pjOf(i.x); if(!j) return h; const held=!pjTo(i.x);
+  return h.replace('</button>',`<small style="background:${held?'#e0a43a':'rgba(255,255,255,.35)'};color:#1d1d1d;border-radius:4px;padding:0 4px;margin-top:2px">joint ${fmtN(num(j.q),0)} · ${pjDays(i.x)} d${held?'':' ✓'}</small></button>`); }; }
+/* map page: one line on top – what is held at pour joints now */
+{ const o=pmPage; pmPage=function(){ const h=o.apply(this,arguments), J=LV().filter(pjOf); if(!J.length) return h; const now=J.filter(x=>!pjTo(x)), q=now.reduce((a,x)=>a+num(x.pj.q),0), sd=J.reduce((a,x)=>a+num(x.pj.q)*pjDays(x),0);
+  const line=`<div style="margin:8px 0;padding:7px 10px;border:1px solid #f0d49a;background:#fff7e6;border-radius:8px;font-size:12.5px"><b>Pour joints:</b> ${now.length} held now · <b>${fmtN(q,0)} sqm</b> of formwork engaged, not usable · ${J.length} joints · ${fmtN(sd,0)} sqm-days in all${now.length?' · '+now.slice(0,6).map(x=>`<a href="#" onclick="setUI('pmSel','${x.id}');return false">${esc(lvPath(x.id).map(z=>z.n).join(' › '))}</a> ${fmtN(num(x.pj.q),0)} · ${pjDays(x)} d`).join(' · '):''}</div>`;
+  const i=h.indexOf('<div class="wmk">'); return i>0?h.slice(0,i)+line+h.slice(i):h; }; }
+/* stage list on the map follows the element's real work: its cycle's work, its Work box, or its name / folder names (Column › B2 to B1 → Column) */
+pmWork=function(x){ const R=state.execution.find(e=>e.cyc&&e.wbs===x.id&&e.lbw); if(R) return R.lbw; const w=tgWkOfRow(x); if(w) return w; const P=lvPath(x.id).slice().reverse(); for(const y of P){ const k=lbWkOf(y.n); if(k&&k!=='Other') return k; } return weWork(x)||'Other'; };
+/* the pour-joint box only where it belongs: slabs / pours (or where you already used it) */
+{ const o=pjBox; pjBox=function(x){ const pth=lvPath(x.id).map(y=>y.n).join(' '), w=pmWork(x), slab=/slab|raft|beam|deck/i.test(w)||(/slab|raft|beam|pour|deck/i.test(pth)&&!/column|wall|\brw\b|pile|lift|stair/i.test(pth)&&!/column|wall|rw|pile|lift|stair/i.test(w)); return slab||x.pj?o.apply(this,arguments):''; }; }
+
+/* qty grid: default formula from the element's real work too (Column › B2 to B1 → 2(L+B) × H) */
+{ const o=qgDefF; qgDefF=function(x){ const u=lvU(x); if(u!=='sqm') return o.apply(this,arguments); const w=String(pmWork(x)||'').toLowerCase(); return /column|pier|pile/.test(w)?'ph':/slab|raft|beam/.test(w)?'lb':/wall|rw|lift|sw/.test(w)?'w2':o.apply(this,arguments); }; }
 </script>
 </body>
 </html>
