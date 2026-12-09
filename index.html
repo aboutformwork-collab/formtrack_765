@@ -661,7 +661,7 @@ select.dzin{width:auto;max-width:230px;text-align:left}
 <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="if(this.files[0])restoreBackup(this.files[0]);this.value=''">
 <input type="file" id="fsPick" style="display:none" onchange="fsOpenFile(this.files[0]);this.value=''">
 
-<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.08-2054"; window.__FORMTRACK_VERNAME="08 Dec 20:54"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
+<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.09-1146"; window.__FORMTRACK_VERNAME="09 Dec 11:46"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
 <script>
 /* FormTrack */
 const STORE_KEY = 'formtrack_data_v2';
@@ -11416,7 +11416,7 @@ function wbsRows(p,dep,R,out){ lvKids(p).forEach(x=>{ const K=lvKids(x.id), open
       <td class="r">${l===null?'':l>0?`<b class="neg">${l} d late</b>`:`<span class="pos">${l<0?(-l)+' d early':'on time'}</span>`}</td>
       <td>${mat}</td><td>${own('con',conName)}</td><td>${wbsBar(x,R)}</td></tr>`);
     if(K.length&&open) wbsRows(x.id,dep+1,R,out);
-    if(sel||(open&&dep===0)) out.push(`<tr><td></td><td colspan="9" style="padding-left:${26+dep*18}px"><span class="tg"></span><a class="muted" style="cursor:pointer" onclick="wbsSel('${x.id}')">＋ add under ${esc(x.n)}</a></td></tr>`); }); }
+    if(sel||(open&&dep===0)) out.push(`<tr><td></td><td colspan="9" style="padding-left:${26+dep*18}px"><span class="tg"></span><a class="muted" style="cursor:pointer" onclick="wbsSel('${x.id}')">＋ add under ${esc(x.n)}</a>${sel&&typeof wbsOrdBtns==='function'?wbsOrdBtns(x):''}</td></tr>`); }); }
 function wbsPanel(x){ const q=wbsQ(x), d=wbsD(x), pc=wbsPct(x), P=wbsPlan(x), f=wbsFc(x), l=wbsLate(x), M=wbsMoney(x), K=lvKids(x.id), ns=K.length?Math.max(0,num(x.tq)-(K.reduce((a,k)=>a+wbsQ(k),0)+lvOwn(x))):0;
   const sel=(k,L,nm,lab)=>`<label>${lab}<select onchange="lvLink('${x.id}','${k}',this.value);WBS_C=null;render()"><option value="">${lvO(x.p)&&lvUp(lvO(x.p),k)?'— same as above —':'— none —'}</option>${L.map(o=>`<option value="${o.id}" ${x[k]===o.id?'selected':''}>${esc(o.name)}</option>`).join('')}</select></label>`;
   const par=(()=>{ const all=[]; const w=(p,dp)=>lvKids(p).forEach(y=>{ if(y.id===x.id) return; all.push([y.id,' '.repeat(dp*3)+wbsCode(y)+' '+y.n]); w(y.id,dp+1); }); w('',0); return all; })();
@@ -12212,8 +12212,8 @@ function hide84(){ const on=!state.meta.showStages; const lists=[]; try{ T13.for
 { const o=PAGES.setup; PAGES.setup=function(){ return o.apply(this,arguments)+`<p class="muted" style="font-size:12px;margin:14px 2px"><label style="cursor:pointer"><input type="checkbox" ${state.meta.showStages?'checked':''} onchange="state.meta.showStages=this.checked?1:0;state.meta._u=nowMs();save();render()"> Show the old stage-tracking pages (Stage Entry, Progress Register, Work Stages &amp; Cycle, Areas · Floors · Pours, Scope by floor)</label></p>`; }; }
 /* Progress Map needs villas / floors from Areas · Floors · Pours – hide its menu while the old stage pages are hidden and nothing is set up */
 { const o=sideHTML; sideHTML=function(){ const h=o.apply(this,arguments); let has=false; try{ has=!!(typeof tkS==='function'&&((tkS().items||[]).length||(tkS().areas||[]).length)); }catch(e){}
-  if(state.meta.showStages||has) return h; return h.replace(/<button class="nl[^"]*" onclick="go\('tkMap'\)"[\s\S]*?<\/button>/,''); }; }
-{ const o=render; render=function(){ try{ if(!state.meta.showStages&&state.route==='tkMap'){ let has=false; try{ has=!!(tkS().items||[]).length||!!(tkS().areas||[]).length; }catch(e){} if(!has) state.route='dashboard'; } }catch(e){} return o.apply(this,arguments); }; }
+  if(state.meta.showStages||has||LV().length) return h; return h.replace(/<button class="nl[^"]*" onclick="go\('tkMap'\)"[\s\S]*?<\/button>/,''); }; }
+{ const o=render; render=function(){ try{ if(!state.meta.showStages&&state.route==='tkMap'){ let has=false; try{ has=!!(tkS().items||[]).length||!!(tkS().areas||[]).length; }catch(e){} if(!has&&!LV().length) state.route='dashboard'; } }catch(e){} return o.apply(this,arguments); }; }
 
 /* ================= trk85 · Project WBS is the one list of everything: villas, buildings › floors › pours, RW lines, column numbers – set by you.
    Daily Labour & Work picks the element from the WBS, and every WBS folder shows a status map (like the villa map) from the element cycles ================= */
@@ -12252,7 +12252,7 @@ function wmStageSum(pid,I){ const L=LV(), hasKid=new Set(L.map(x=>x.p||'')), lea
   const names=new Set(leaves.map(x=>String(x.n).trim())), byName=names.size<=12&&names.size<leaves.length, today=todayStr();
   const G=new Map(); leaves.forEach(x=>{ const E=(I.get(x.id)||[]).sort((a,b)=>(b.shutDate||'').localeCompare(a.shutDate||'')), e=E[0];
     const k=byName?String(x.n).trim():((e&&e.lbw)||'Not started yet'); if(!G.has(k)) G.set(k,{k,n:0,none:0,shut:0,steel:0,shd:0,cast:0,done:0,late:0,cyc:[],cD:[],dD:[],why:new Map()}); const g=G.get(k); g.n++;
-    if(!e){ g.none++; return; } const c=cyCalc(e);
+    if(!e){ if(typeof wmQtyDone==='function'&&wmQtyDone(x)) g.done++; else g.none++; return; } const c=cyCalc(e);
     if(e.deshutDate){ g.done++; if(c.full!=null) g.cyc.push(c.full); g.cD.push(c.cD); g.dD.push(c.dD); }
     else { const st=e.castDate?'cast':(e.steelDate&&e.stg==='Steel work')?'steel':e.shutEnd?'shd':'shut'; g[st]++; if(cyDiff(e.shutDate,today)+1>wmLateDays(e.lbw||'')) g.late++; }
     [...cyDl(e.dlW),...cyDl(e.dlC),...cyDl(e.dlD)].forEach(r=>g.why.set(r,(g.why.get(r)||0)+1)); });
@@ -12291,7 +12291,7 @@ wmStageSum=function(pid,I){ const L=LV(), hasKid=new Set(L.map(x=>x.p||'')), lea
   const keep=lvKids(pid).length<=12, rel=x=>{ const P=lvPath(x.id), i=P.findIndex(y=>y.id===pid), R=P.slice(i+(keep?1:2)).map(y=>String(y.n).trim()); return R.length?R.join(' › '):String(x.n).trim(); };   /* villa › floor › element → "FF › Slab" */
   const names=new Set(leaves.map(rel)), byName=window.WM_FORCE==='el'?true:window.WM_FORCE==='work'?false:(names.size<=24&&(keep||names.size<leaves.length)), today=todayStr(), G=new Map(), STG=[];
   leaves.forEach(x=>{ const E=(I.get(x.id)||[]).sort((a,b)=>(b.shutDate||'').localeCompare(a.shutDate||'')), e=E[0], k=byName?rel(x):((e&&e.lbw)||'Not started yet');
-    if(!G.has(k)) G.set(k,{k,n:0,none:0,st:new Map(),done:0,late:0,cyc:[],cD:[],dD:[],why:new Map()}); const g=G.get(k); g.n++; if(!e){ g.none++; return; } const c=cyCalc(e);
+    if(!G.has(k)) G.set(k,{k,n:0,none:0,st:new Map(),done:0,late:0,cyc:[],cD:[],dD:[],why:new Map()}); const g=G.get(k); g.n++; if(!e){ if(typeof wmQtyDone==='function'&&wmQtyDone(x)) g.done++; else g.none++; return; } const c=cyCalc(e);
     (cySetFor(e.lbw).stages||[]).forEach(s=>{ if(s.k!=='end'&&!STG.includes(s.n)) STG.push(s.n); });
     if(e.deshutDate){ g.done++; if(c.full!=null) g.cyc.push(c.full); g.cD.push(c.cD); g.dD.push(c.dD); }
     else { const n=e.stg&&e.stg!=='On hold'?e.stg:(cySetFor(e.lbw).stages||[{n:'Shuttering'}])[0].n; if(!STG.includes(n)) STG.push(n); g.st.set(n,(g.st.get(n)||0)+1); if(cyDiff(e.shutDate,today)+1>wmLateDays(e.lbw||'')) g.late++; }
@@ -12628,7 +12628,7 @@ function tgPanel(m){ const R=state.targets.filter(t=>t.month===m).sort((a,b)=>(t
   const tt=tgTotal(m), ta=tgDone(null,m,'');
   return panel('Monthly targets – '+monthLabel(m),
     (R.length?simpleTable([['WBS row'],['System'],['Suggested (from plan)',1],['Target',1],['Achieved',1],['Progress'],['Status'],['']],rows)
-      +`<p style="margin:8px 0 0"><b>Month total (sqm):</b> target ${fmtN(tt,0)} sqm · achieved ${fmtN(ta,0)} sqm${tt?` · <b>${fmtN(ta/tt*100,0)} %</b>`:''} <small class="muted">(a row inside another targeted row is not added twice)</small></p>${tgOtherU(m)}${(()=>{ const un=ta-LV().filter(y=>!y.p).reduce((a,y)=>a+tgDone(y,m,''),0); return LV().length&&un>0.5?`<p class="tgun" style="margin:6px 0 0;font-size:12.5px;color:#9a5d00;background:#fff7e6;border:1px solid #f0d49a;border-radius:6px;padding:5px 9px"><b>${fmtN(un,0)} sqm</b> done this month is not on any WBS row (its material group is not linked to a row) – it counts in Whole project only. Link the group on Planning › Project WBS.</p>`:''; })()}`:'<p class="muted">No target for this month yet.</p>')
+      +`<p style="margin:8px 0 0"><b>Month total (sqm):</b> target ${fmtN(tt,0)} sqm · achieved ${fmtN(ta,0)} sqm${tt?` · <b>${fmtN(ta/tt*100,0)} %</b>`:''} <small class="muted">(a row inside another targeted row is not added twice · “any where” targets are shown on their own line)</small></p>${tgOtherU(m)}${(()=>{ const un=ta-LV().filter(y=>!y.p).reduce((a,y)=>a+tgDone(y,m,''),0); return LV().length&&un>0.5?`<p class="tgun" style="margin:6px 0 0;font-size:12.5px;color:#9a5d00;background:#fff7e6;border:1px solid #f0d49a;border-radius:6px;padding:5px 9px"><b>${fmtN(un,0)} sqm</b> done this month is not on any WBS row (its material group is not linked to a row) – it counts in Whole project only. Link the group on Planning › Project WBS.</p>`:''; })()}`:'<p class="muted">No target for this month yet.</p>')
     +`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn sm p" onclick="tgAdd('')">＋ Add target</button>${LV().length?`<button class="btn sm" onclick="tgAddTops()">＋ Add every top folder (with suggested targets)</button>`:''}</div>`,
     'achieved = Work Done Record of that row and everything inside it · suggested = total qty spread over the plan dates');
 }
@@ -12674,8 +12674,12 @@ weQtyIn=function(x,P,skipOld){ const u=weU(x); return state.execution.filter(e=>
 let tgWkOfRow=y=>y?(lbWkOf(y.n)||weWork(y)||''):'';
 var tgWkOfE=function(e){ let y=null; try{ y=wbsNodeOf(e); }catch(_){} return lbWkOf(y?y.n:'')||lbWkOf(e.element)||(typeof wtOf==='function'?LB_FROM_WT[wtOf(e.areaId)]:'')||'Other'; }
 function tgWkDone(wk,m,s,U,detail){ const D=new Map(); let t=0;
-  state.execution.forEach(e=>{ if(!e.date||monthOf(e.date)!==m||(s&&e.systemId!==s)) return; if(tgWkOfE(e)!==wk) return; let y=null; try{ y=wbsNodeOf(e); }catch(_){}
-    const q=tgQ(e,U,y); if(!q) return; t+=q; if(detail){ const k=y?lvPath(y.id).slice(0,-1).map(z=>z.n).concat(y.n).join(' › '):(e.element||'not on a WBS row'); D.set(k,(D.get(k)||0)+q); } });
+  /* nos: 50 columns / 5 slabs – each element cast this month (Daily Labour & Work, Casting) counts 1, plus any qty typed in nos */
+  state.execution.forEach(e=>{ if(s&&e.systemId!==s) return; let q=0;
+    if(U==='nos'&&e.cyc&&!num(e.nos)){ if(!e.castDate||monthOf(e.castDate)!==m) return; q=1; }
+    else { if(!e.date||monthOf(e.date)!==m) return; }
+    if(tgWkOfE(e)!==wk) return; let y=null; try{ y=wbsNodeOf(e); }catch(_){}
+    if(!q) q=tgQ(e,U,y); if(!q) return; t+=q; if(detail){ const k=y?lvPath(y.id).slice(0,-1).map(z=>z.n).concat(y.n).join(' › '):(e.element||'not on a WBS row'); D.set(k,(D.get(k)||0)+q); } });
   return detail?{t,D}:t; }
 function tgWkScope(wk,U){ const L=LV().filter(y=>!lvKids(y.id).length&&tgWkOfRow(y)===wk&&lvU(y)===U); const q=L.reduce((a,y)=>a+wbsQ(y),0), d=L.reduce((a,y)=>a+wbsD(y),0); return {n:L.length,q,d,left:Math.max(0,q-d),noQ:L.filter(y=>!wbsQ(y)).length}; }
 { const o=tgName; tgName=function(t){ return t&&t.wk?'All '+t.wk+' – any where':o.apply(this,arguments); }; }
@@ -12697,15 +12701,15 @@ function tgPick(id,v){ const t=state.targets.find(z=>z.id===id); if(!t) return; 
   /* where it was done + scope left, under each "any where" target */
   state.targets.filter(t=>t.month===m&&t.wk).forEach(t=>{ const U=tgU(t), r=tgWkDone(t.wk,m,t.systemId||'',U,true), sc=tgWkScope(t.wk,U), need=Math.max(0,num(t.targetSqm)-r.t);
     const where=[...r.D.entries()].sort((a,b)=>b[1]-a[1]), tx=where.length?where.slice(0,6).map(([k,v])=>`${esc(k)} <b>${fmtN(v,0)}</b>`).join(' · ')+(where.length>6?` · +${where.length-6} more`:''):'nothing yet this month';
-    const sct=sc.n?(sc.q?`RW rows in the WBS: ${sc.n} · scope ${fmtN(sc.q,0)} ${esc(U)} · done to date ${fmtN(sc.d,0)} · <b>left ${fmtN(sc.left,0)} ${esc(U)}</b>`+(need>sc.left+0.5?` <b class="neg">– less than the ${fmtN(need,0)} still needed this month</b>`:'')+(sc.noQ?` <span class="muted">(${sc.noQ} row${sc.noQ>1?'s':''} without total qty)</span>`:''):`${sc.n} ${esc(t.wk)} row${sc.n>1?"s":""} in the WBS, none has a total qty – type it to see the scope left`):`no row has Work = ${esc(t.wk)} (in ${esc(U)}) yet – pick the Work on your WBS rows or folders`;
+    const sct=sc.n?(sc.q?`RW rows in the WBS: ${sc.n} · scope ${fmtN(sc.q,0)} ${esc(U)} · done to date ${fmtN(sc.d,0)} · <b>left ${fmtN(sc.left,0)} ${esc(U)}</b>`+(need>sc.left+0.5?` <b class="neg">– less than the ${fmtN(need,0)} still needed this month</b>`:'')+(sc.noQ?` <span class="muted">(${sc.noQ} row${sc.noQ>1?'s':''} without total qty)</span>`:''):`${sc.n} ${esc(t.wk)} row${sc.n>1?"s":""} in the WBS, none has a total qty – type it to see the scope left`):(()=>{ const o=LV().filter(y=>!lvKids(y.id).length&&tgWkOfRow(y)===t.wk); return o.length?`${o.length} ${esc(t.wk)} row${o.length>1?'s':''} in the WBS are measured in ${esc([...new Set(o.map(lvU))].join(' / '))}, not ${esc(U)} – to see how many ${esc(U)} are left, give those rows unit ${esc(U)} and a total qty`:`no row has Work = ${esc(t.wk)} yet – pick the Work on your WBS rows or folders`; })();
     const row=`<tr class="tgwk"><td colspan="8" style="background:#fffdf9;font-size:12px;padding:5px 10px 8px 22px"><b>Done where:</b> ${tx}<br><b>Scope:</b> ${sct.replace(/^RW rows/,esc(t.wk)+' rows')}</td></tr>`;
     const k=`onclick="tgDel('${t.id}')">✕</button></td></tr>`; h=h.replace(k,k+row); });
   return h; }; }
 /* month totals: an "any where" target is its own line, never added to row targets of the same work */
-{ const o=tgTotal; tgTotal=function(m){ const keep=state.targets; state.targets=keep.filter(t=>!(t.month===m&&t.wk)); try{ const a=o(m), whole=state.targets.some(t=>t.month===m&&tgIsW(t)&&!t.wid&&!t.systemId&&tgU(t)==='sqm'); return whole?a:a+keep.filter(t=>t.month===m&&t.wk&&tgU(t)==='sqm').reduce((s,t)=>s+num(t.targetSqm),0); } finally{ state.targets=keep; } }; }
+{ const o=tgTotal; tgTotal=function(m){ const keep=state.targets; state.targets=keep.filter(t=>!(t.month===m&&t.wk)); try{ const a=o(m), whole=state.targets.some(t=>t.month===m&&tgIsW(t)&&!t.wid&&!t.systemId&&tgU(t)==='sqm'); return a; } finally{ state.targets=keep; } }; }
 { const o=tgOtherU; tgOtherU=function(m){ const keep=state.targets; state.targets=keep.filter(t=>!(t.month===m&&t.wk)); let h=''; let WH={};
   try{ h=o(m); state.targets.filter(t=>t.month===m&&tgIsW(t)&&!t.wid&&!t.systemId).forEach(t=>WH[tgU(t)]=1); } finally{ state.targets=keep; }
-  const G={}; keep.filter(t=>t.month===m&&t.wk&&tgU(t)!=='sqm'&&!WH[tgU(t)]).forEach(t=>{ const u=tgU(t), g=G[u]=G[u]||{t:0,a:0}; g.t+=num(t.targetSqm); g.a+=targetStatus(t).ach; });
+  const G={}; keep.filter(t=>false).forEach(t=>{ const u=tgU(t), g=G[u]=G[u]||{t:0,a:0}; g.t+=num(t.targetSqm); g.a+=targetStatus(t).ach; });
   Object.entries(G).forEach(([u,g])=>{ const re=new RegExp('<b>Month total \\('+u+'\\):</b> target ([\\d,.]+)'); if(re.test(h)){ h+=`<p style="margin:2px 0 0" class="muted">+ by work (any where): target ${fmtN(g.t,0)} ${esc(u)} · achieved ${fmtN(g.a,0)} ${esc(u)}</p>`; } else h+=`<p style="margin:2px 0 0"><b>Month total (${esc(u)}):</b> target ${fmtN(g.t,0)} ${esc(u)} · achieved ${fmtN(g.a,0)} ${esc(u)}${g.t?` · <b>${fmtN(g.a/g.t*100,0)} %</b>`:''}</p>`; });
   return h; }; }
 /* ---- Work of a WBS row: YOUR choice (blank = not counted in any "any where" target); a folder's work passes to the rows inside ---- */
@@ -12716,6 +12720,185 @@ function wbsSetWk(id,v){ const x=lvO(id); if(!x) return; if(v) x.wk=v; else dele
   const i=h.indexOf(mk); if(i<0) return h; const up=x.p?lvUp(lvO(x.p),'wk'):'';
   const sel=`<label>Work <small class="muted">(for “any where” targets)</small><select onchange="wbsSetWk('${x.id}',this.value)"><option value="">${up?'from above: '+esc(up):'— blank —'}</option>${LB_WK().filter(w=>!['Shifting','Making / yard','Cleaning'].includes(w)).map(w=>`<option ${x.wk===w?'selected':''}>${esc(w)}</option>`).join('')}</select></label>`;
   return h.slice(0,i)+sel+h.slice(i); }; }
+/* remove all target rows of the month that have no target typed */
+function tgDelEmpty(){ const m=state.ui.month||thisMonth(), n=state.targets.filter(t=>t.month===m&&!num(t.targetSqm)).length; if(!n) return; state.targets=state.targets.filter(t=>!(t.month===m&&!num(t.targetSqm))); save(); render(); toast(n+' empty target row'+(n>1?'s':'')+' removed'); }
+{ const o=tgPanel; tgPanel=function(m){ const h=o.apply(this,arguments), n=state.targets.filter(t=>t.month===m&&!num(t.targetSqm)).length; if(!n) return h;
+  const k='<button class="btn sm p" onclick="tgAdd(\'\')">＋ Add target</button>'; return h.replace(k,k+`<button class="btn sm" onclick="tgDelEmpty()">Remove ${n} row${n>1?'s':''} with no target</button>`); }; }
+/* ---- Order of rows – your own way: ▲ ▼ to top / bottom / put after… (same level) ---- */
+function wbsReorder(id,fn){ const x=lvO(id); if(!x) return; const K=lvKids(x.p); const i=K.findIndex(y=>y.id===id); if(i<0) return; const L=K.slice(); L.splice(i,1); const j=Math.max(0,Math.min(L.length,fn(i,L))); L.splice(j,0,x);
+  L.forEach((y,k)=>{ if((y.o||0)!==k){ y.o=k; lvTouch(y); } }); WBS_C=null; save(); render(); }
+function wbsShift(id,d){ wbsReorder(id,(i,L)=>d==='top'?0:d==='end'?L.length:i+d); }
+function wbsPutAfter(id,after){ wbsReorder(id,(i,L)=>after==='__top'?0:L.findIndex(y=>y.id===after)+1); }
+function wbsOrdBtns(x){ const K=lvKids(x.p), i=K.findIndex(y=>y.id===x.id); if(K.length<2) return '';
+  const b=(t,ti,f,dis)=>`<button class="btn sm" style="padding:1px 8px;margin-left:4px" title="${ti}" ${dis?'disabled':''} onclick="event.stopPropagation();${f}">${t}</button>`;
+  return `<span style="margin-left:18px;white-space:nowrap"><span class="muted" style="font-size:12px">Order:</span>${b('▲','Move up',`wbsShift('${x.id}',-1)`,i===0)}${b('▼','Move down',`wbsShift('${x.id}',1)`,i===K.length-1)}${b('⤒ top','To the top',`wbsShift('${x.id}','top')`,i===0)}${b('⤓ end','To the end',`wbsShift('${x.id}','end')`,i===K.length-1)}
+    <select class="coi" style="margin-left:6px;font-size:12px;padding:2px 6px" onclick="event.stopPropagation()" onchange="if(this.value)wbsPutAfter('${x.id}',this.value)"><option value="">put after…</option><option value="__top">— first —</option>${K.filter(y=>y.id!==x.id).map(y=>`<option value="${y.id}">${esc(y.n)}</option>`).join('')}</select></span>`; }
+/* ---- Status map: work entered as qty only (Enter box / Work Done Record, no stages) or marked Completed by you also shows ---- */
+function wmQtyDone(x){ if(!x) return false; if(lvPath(x.id).some(y=>y.stDone)) return true; const d=wbsD(x); if(!(d>0)) return false; const q=wbsQ(x); return !q||d>=q*0.999; }
+function wmLeaves(x){ const L=LV(), hasKid=new Set(L.map(y=>y.p||'')); if(!hasKid.has(x.id)) return [x]; const out=[]; const walk=id=>lvKids(id).forEach(y=>{ if(hasKid.has(y.id)) walk(y.id); else out.push(y); }); walk(x.id); return out; }
+{ const o=wmStatus; wmStatus=function(x,I,leafN){ const r=o.apply(this,arguments); if(r.k!=='none'&&r.k!=='wait') return r;
+  const E=I.get(x.id)||[], cyc=new Set(E.filter(e=>e.deshutDate).map(e=>e.wbs)), Lf=wmLeaves(x);
+  const done=Lf.filter(y=>cyc.has(y.id)||wmQtyDone(y)).length, started=Lf.some(y=>wbsD(y)>0)||E.length;
+  if(done>=Lf.length) return {k:'done',e:r.e}; if(done||started) return {k:'wait',e:r.e}; return r; }; }
+function wbsSetDone(id,v){ const x=lvO(id); if(!x) return; if(v) x.stDone=todayStr(); else delete x.stDone; lvTouch(x); WBS_C=null; save(); render(); toast(v?x.n+' marked completed':x.n+': status from Daily Labour & Work / qty again'); }
+{ const o=PAGES.wbs; PAGES.wbs=function(){ const h=o.apply(this,arguments), x=lvO(state.ui.wbsSel); if(!x) return h; const mk='<label>Move under<select onchange="wbsMove(';
+  const i=h.indexOf(mk); if(i<0) return h; const up=x.p&&lvPath(x.p).some(y=>y.stDone);
+  const sel=`<label>Status <small class="muted">(for the map)</small><select onchange="wbsSetDone('${x.id}',this.value)"><option value="">${up?'Completed (folder above)':'Auto – from work entered'}</option><option value="1" ${x.stDone?'selected':''}>Completed${x.stDone?' · '+fmtD(x.stDone):''}</option></select></label>`;
+  return h.slice(0,i)+sel+h.slice(i); }; }
+
+/* ================= trk92 · Project Map – the whole WBS on one page: every pour / tower as a block, every slab · column · RW inside as a coloured box,
+   click a box for its full story (start, shuttering, casting, de-shuttering, end, days, qty, man-days, delays) ================= */
+const PM_C=Object.fromEntries(WM_ST.map(z=>[z[0],z[2]])), PM_L=Object.fromEntries(WM_ST.map(z=>[z[0],z[1]]));
+function pmInfo(x,I){ const s=wmStatus(x,I,1), E=(I.get(x.id)||[]).slice().sort((a,b)=>(a.shutDate||'').localeCompare(b.shutDate||'')), L=wbsLog(x).filter(e=>!e.cyc);
+  const mn=A=>A.filter(Boolean).sort()[0]||'', mx=A=>A.filter(Boolean).sort().slice(-1)[0]||'';
+  const start=mn([...E.map(e=>e.shutDate),...L.map(e=>e.date)]), allEnd=E.length&&E.every(e=>e.deshutDate), end=s.k==='done'?(mx([...E.map(e=>e.deshutDate),...L.map(e=>e.date)])||(x.stDone||'')):'';
+  const days=start?cyDiff(start,end||todayStr())+1:null, e=E[E.length-1]||null, c=e?cyCalc(e):null;
+  return {x,s,E,L,start,end,days,e,c,done:wbsD(x),q:wbsQ(x),u:lvU(x)}; }
+function pmTile(i,sel){ const k=i.s.k, bg=PM_C[k]||'#e5e9ef', dark=!['none','wait'].includes(k)||k==='wait', fg=k==='none'?'#5b6472':'#fff';
+  const qty=i.done?fmtN(i.done,0)+(i.q?'/'+fmtN(i.q,0):'')+' '+i.u:(i.q?'0/'+fmtN(i.q,0)+' '+i.u:'');
+  const dt=i.start?fmtD(i.start).slice(0,5)+(i.end?' → '+fmtD(i.end).slice(0,5):' → …'):'';
+  const pc=i.q>0&&i.done>0&&i.done<i.q?Math.min(100,i.done/i.q*100):0;
+  if(i.mini) return `<button class="pmt pmm ${sel?'on':''}" style="background:${bg};color:${fg}" title="${esc(lvPath(i.x.id).map(y=>y.n).join(' › '))} · ${esc(PM_L[k]||'')}${dt?' · '+dt:''}" onclick="setUI('pmSel','${i.x.id}')">${esc(i.x.n)}</button>`;
+  return `<button class="pmt ${sel?'on':''}" style="background:${bg};color:${fg}" title="${esc(lvPath(i.x.id).map(y=>y.n).join(' › '))} · ${esc(PM_L[k]||'')}" onclick="setUI('pmSel','${i.x.id}')"><b>${esc(i.x.n)}</b>${qty?`<small>${qty}${pc?' · '+fmtN(pc,0)+' %':''}</small>`:''}${pc?`<span class="pmp"><i style="width:${pc}%"></i></span>`:''}${dt?`<small>${dt}${i.days&&k!=='none'?' · '+i.days+' d':''}</small>`:''}</button>`; }
+function pmDetail(id,I){ const x=lvO(id); if(!x) return ''; const i=pmInfo(x,I), e=i.e, c=i.c, k=i.s.k, D=d=>d?fmtD(d):'—';
+  const M=wbsLinks(x).length?wbsLinks(x):wbsLinksUp(x).L, mat=M.map(l=>esc((sysName(l.sys)||'')+(l.mg?' › '+areaName(l.mg):''))).join(', ')||(e&&e.systemId?esc(sysName(e.systemId)+(e.areaId?' › '+areaName(e.areaId):'')):'')||'—';
+  const con=lvUp(x,'con')||(e&&e.contractorId)||''; const dl=e?[...cyDl(e.dlW),...cyDl(e.dlC),...cyDl(e.dlD)]:[];
+  const row=(a,b)=>`<tr><td class="muted" style="width:180px">${a}</td><td><b>${b}</b></td></tr>`;
+  const kids=lvKids(x.id).length;
+  return `<div class="pmd"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><span class="pmdot" style="background:${PM_C[k]}"></span><b style="font-size:16px">${esc(lvPath(x.id).map(y=>y.n).join(' › '))}</b> ${PILL(k==='late'?'bd':k==='done'?'ok':k==='none'?'na':'wn',PM_L[k]||'')}</div>
+    <div><button class="btn sm" onclick="state.ui.wbsSel='${x.id}';go('wbs')">Open in WBS</button> <button class="btn sm" onclick="setUI('pmSel','')">✕</button></div></div>
+    <table class="sheet" style="margin-top:8px">${row('Qty done',i.done?fmtN(i.done,1)+(i.q?' of '+fmtN(i.q,1):'')+' '+esc(i.u)+(i.q?' · '+fmtN(Math.min(100,i.done/i.q*100),0)+' %':''):'—')}
+    ${row('Start',D(i.start))}${e?row('Shuttering done',D(e.shutEnd))+row('Casting',D(e.castDate))+row('De-shuttering start',D(e.deshutStart))+row('De-shuttering done',D(e.deshutDate)):''}${row(k==='done'?'Completed':'End',k==='done'?D(i.end):k==='none'?'—':'running')}
+    ${row('Days',i.days!=null&&k!=='none'?i.days+' d'+(k==='done'?'':' so far'):'—')}
+    ${c?row('Shuttering time',cyF(c.sh,0)+' d')+row('Casting delay',cyF(c.cD,0)+' d')+row('De-shuttering delay',cyF(c.dD,0)+' d')+row('Full cycle',cyF(c.full,0)+' d')+row('Man-days',fmtN(num(e.mdS)+num(e.mdD),1)+(i.done&&(num(e.mdS)+num(e.mdD))?' · '+fmtN(i.done/(num(e.mdS)+num(e.mdD)),2)+' '+esc(i.u)+' per man-day':'')):''}
+    ${row('Delay reasons',dl.length?esc([...new Set(dl)].join(', ')):'—')}${row('Material',mat)}${row('Contractor',con?esc(conName(con)):'—')}
+    ${!e&&!i.L.length&&!x.stDone?row('Note','no work entered yet – Daily Labour & Work (with this element) or the Enter box'):''}${x.stDone?row('Marked completed by you',D(x.stDone)):''}${kids?row('Inside',kids+' rows – click them on the map'):''}</table></div>`; }
+function pmBlock(top,I,f){ const hasKid=new Set(LV().map(y=>y.p||'')), leaves=wmLeaves(top), INF=new Map(leaves.map(y=>[y.id,pmInfo(y,I)]));
+  const n=leaves.length, dn=leaves.filter(y=>INF.get(y.id).s.k==='done').length, late=leaves.filter(y=>INF.get(y.id).s.k==='late').length, st=wmStatus(top,I,wmLeafCount(top)).k;
+  const show=y=>!f||INF.get(y.id).s.k===f, sel=state.ui.pmSel;
+  let body='';
+  if(!hasKid.has(top.id)) body=`<div class="pmg">${pmTile(INF.get(top.id),sel===top.id)}</div>`;
+  else lvKids(top.id).forEach(ch=>{ const L=wmLeaves(ch).filter(show); if(!L.length) return;
+    const all=wmLeaves(ch), mini=all.length>16, dn=all.filter(y=>INF.get(y.id).s.k==='done').length;
+    const lab=hasKid.has(ch.id)?`<div class="pml">${esc(ch.n)}${all.length>1?` <span style="font-weight:400">· ${dn}/${all.length} done</span>`:''}</div>`:''; body+=`<div class="pmr">${lab}<div class="pmg">${L.map(y=>{ const i=INF.get(y.id); i.mini=mini; if(hasKid.has(ch.id)&&lvPath(y.id).length-lvPath(ch.id).length>1){ i.x=Object.assign(Object.create(y),{n:lvPath(y.id).slice(lvPath(ch.id).length).map(z=>z.n).join(' › ')}); } return pmTile(i,sel===y.id); }).join('')}</div></div>`; });
+  if(f&&!body) return '';
+  return `<div class="pmb"><div class="pmh" onclick="setUI('pmSel','${top.id}')" style="cursor:pointer"><span class="pmdot" style="background:${PM_C[st]}"></span><b>${esc(wbsCode(top))} ${esc(top.n)}</b><span class="muted" style="margin-left:auto;font-size:12px">${dn}/${n} done${late?` · <b class="neg">${late} late</b>`:''}</span></div>
+    <div class="pmbar"><i style="width:${n?dn/n*100:0}%"></i></div>${body}</div>`; }
+function pmPage(){ const T=lvKids(''); if(!T.length) return `<p class="note">Make your WBS first on <a href="#" onclick="go('wbs');return false">Planning › Project WBS</a> – this map draws it.</p>`;
+  const I=wmIndex(), f=state.ui.pmF||'', only=state.ui.pmOnly||'';
+  const allLeaves=T.flatMap(t=>wmLeaves(t)), cnt={}; allLeaves.forEach(y=>{ const k=wmStatus(y,I,1).k; cnt[k]=(cnt[k]||0)+1; });
+  const chips=`<div class="wmk">${WM_ST.map(([k,l,c])=>`<button class="wmc ${f===k?'on':''}" onclick="setUI('pmF',state.ui.pmF==='${k}'?'':'${k}')"><span style="background:${c}"></span>${l}<b>${cnt[k]||0}</b></button>`).join('')}<button class="wmc ${!f?'on':''}" onclick="setUI('pmF','')">All<b>${allLeaves.length}</b></button></div>`;
+  const pick=`<label style="font-size:12.5px">Show <select class="coi" onchange="setUI('pmOnly',this.value)"><option value="">all ${T.length} blocks</option>${T.map(t=>`<option value="${t.id}" ${only===t.id?'selected':''}>${esc(t.n)}</option>`).join('')}</select></label>`;
+  const blocks=T.filter(t=>!only||t.id===only).map(t=>pmBlock(t,I,f)).join('');
+  const det=state.ui.pmSel&&lvO(state.ui.pmSel)?pmDetail(state.ui.pmSel,I):'';
+  return `<style>.pmw{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:10px}.pmb{background:#fff;border:1px solid #dfe3ea;border-radius:12px;padding:10px 12px}.pmh{display:flex;align-items:center;gap:8px;font-size:14px}.pmdot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:2px;vertical-align:middle}
+    .pmbar{height:5px;background:#eef1f5;border-radius:3px;margin:7px 0 8px;overflow:hidden}.pmbar i{display:block;height:100%;background:#2e7d4f}.pmr{margin:4px 0}.pml{font-size:11.5px;font-weight:700;color:#5b6472;margin:2px 0 3px}
+    .pmg{display:flex;flex-wrap:wrap;gap:5px}.pmt{border:0;border-radius:7px;padding:5px 8px;min-width:78px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:1px;font-size:12px;line-height:1.25;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}.pmt small{font-size:10.5px;opacity:.9}.pmt.on{outline:3px solid #e0a43a;outline-offset:1px}
+    .pmt.pmm{min-width:0;width:38px;height:26px;padding:0;align-items:center;justify-content:center;font-size:10.5px;font-weight:700}.pmp{display:block;height:4px;background:rgba(255,255,255,.35);border-radius:2px;margin:2px 0 1px;overflow:hidden}.pmp i{display:block;height:100%;background:#fff}
+    .pmd{background:#fffdf9;border:1px solid #e9dcc8;border-radius:12px;padding:12px 14px;margin-top:10px}</style>`
+    +panel('Project map – every block, every element',`<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${pick}<span class="muted" style="font-size:12px">box colour = stage today · click a box for its full story · click a block title for the block</span></div>${chips}${det}<div class="pmw">${blocks||'<p class="muted">Nothing at this stage.</p>'}</div>`,
+      'from Daily Labour & Work, the Enter box and your “Completed” marks');
+}
+/* menu "Progress Map": shows the WBS project map (the old villa map only when the old stage pages are used) */
+{ const o=PAGES.tkMap; PAGES.tkMap=function(){ let has=false; try{ has=!!(tkS().items||[]).length; }catch(e){} return has&&state.meta.showStages?o.apply(this,arguments):pmPage(); }; }
+/* a box is green only when ALL its work is done: if the row has a total qty, finished cycles that cover only part of it stay "started" */
+{ const o=wmStatus; wmStatus=function(x,I,leafN){ const r=o.apply(this,arguments); if(r.k!=='done'||x.stDone||lvPath(x.id).some(y=>y.stDone)) return r;
+  const part=wmLeaves(x).some(y=>{ if(y.stDone) return false; const q=wbsQ(y); return q>0&&wbsD(y)<q*0.999; }); return part?{k:'wait',e:r.e}:r; }; }
+
+/* ---- a second unit on any WBS row (sqm + nos, rmt + sqm, cum + sqm …): own total, own done, shown on the map and in the Enter box ---- */
+const U2L=['sqm','rmt','cum','nos'];
+const lvU2=x=>x&&x.u2&&x.u2!==lvU(x)?x.u2:'';
+function wbsQ2(x){ const K=lvKids(x.id); return num(x.tq2)||K.reduce((a,k)=>a+(lvU2(k)===lvU2(x)?wbsQ2(k):0),0); }
+function wbsD2(x){ const u=lvU2(x); if(!u) return 0; const q=e=>{ if(u==='sqm') return e.wbs===x.id&&!e.u&&lvU(x)!=='sqm'?0:num(e.sqm); return num(e[u]); };
+  return wbsLog(x).reduce((a,e)=>a+q(e),0)+lvKids(x.id).reduce((a,k)=>a+(lvU2(k)===u?wbsD2(k):0),0); }
+function wbsSetU2(id,v){ const x=lvO(id); if(!x) return; if(v) x.u2=v; else { delete x.u2; delete x.tq2; } lvTouch(x); WBS_C=null; save(); render(); }
+{ const o=PAGES.wbs; PAGES.wbs=function(){ const h=o.apply(this,arguments), x=lvO(state.ui.wbsSel); if(!x) return h; const mk='<label>Plan start<input type="date"'; const i=h.indexOf(mk); if(i<0) return h;
+  const u2=lvU2(x), ins=`<label>2nd unit <small class="muted">(optional)</small><select onchange="wbsSetU2('${x.id}',this.value)"><option value="">— none —</option>${U2L.filter(u=>u!==lvU(x)).map(u=>`<option ${u2===u?'selected':''}>${u}</option>`).join('')}</select></label>`
+    +(u2?`<label>Total qty in ${esc(u2)}<input type="number" step="0.01" value="${x.tq2==null?'':x.tq2}" onchange="wbsSet('${x.id}','tq2',this.value)"></label>`:'');
+  return h.slice(0,i)+ins+h.slice(i); }; }
+/* Enter box: second qty when the row has a second unit */
+{ const o=weUnitSel; weUnitSel=function(x){ const h=o.apply(this,arguments), u2=lvU2(x); return u2?h+` <span style="margin-left:10px">+ <input id="weQ2" type="number" step="0.01" class="weq" placeholder="qty" style="width:90px"> <b>${esc(u2)}</b></span>`:h; }; }
+{ const o=weSaveQ; weSaveQ=function(){ const x=lvO(state.ui.weAt), u2=lvU2(x), el=document.getElementById('weQ2'), v2=el&&el.value!==''?num(el.value):null; if(!x||!u2||v2==null) return o.apply(this,arguments);
+  const B=new Set(state.execution.map(e=>e.id)), P=wePer(); const r=o.apply(this,arguments);
+  const N=state.execution.filter(e=>!B.has(e.id)&&e.wbs===x.id); if(!N.length){ toast('Type the main qty too – the '+u2+' qty goes with it'); return r; }
+  let add=v2; if(P.p!=='d'){ const have=state.execution.filter(e=>!N.includes(e)&&e.date>=P.from&&e.date<=P.to&&wbsIn(wbsNodeOf(e),x)).reduce((a,e)=>a+(u2==='sqm'?num(e.sqm):num(e[u2])),0); add=Math.max(0,v2-have); }
+  N[0][u2]=+(num(N[0][u2])+add).toFixed(3);
+  WBS_C=null; try{ clearCaches(); }catch(e){} save(); render(); return r; }; }
+/* map: show the second unit on the box and in the story */
+{ const o=pmInfo; pmInfo=function(x,I){ const i=o.apply(this,arguments); i.u2=lvU2(x); if(i.u2){ i.d2=wbsD2(x); i.q2=wbsQ2(x); } return i; }; }
+{ const o=pmTile; pmTile=function(i,sel){ let h=o.apply(this,arguments); if(!i.u2||i.mini||!(i.d2||i.q2)) return h; const t=fmtN(i.d2||0,0)+(i.q2?'/'+fmtN(i.q2,0):'')+' '+i.u2;
+  const k=h.indexOf('</b>'); return h.slice(0,k+4)+`<small>${esc(t)}</small>`+h.slice(k+4); }; }
+{ const o=pmDetail; pmDetail=function(id,I){ let h=o.apply(this,arguments); const x=lvO(id), u2=lvU2(x); if(!u2) return h; const d=wbsD2(x), q=wbsQ2(x);
+  const k=h.indexOf('<tr><td class="muted" style="width:180px">Start'); const row=`<tr><td class="muted" style="width:180px">Qty done (${esc(u2)})</td><td><b>${fmtN(d,1)}${q?' of '+fmtN(q,1):''} ${esc(u2)}${q?' · '+fmtN(Math.min(100,d/q*100),0)+' %':''}</b></td></tr>`; return k>0?h.slice(0,k)+row+h.slice(k):h; }; }
+
+/* ---- update straight from the map: click a box → type qty (and 2nd unit) for a date, or mark completed; a group → mark many completed at once ---- */
+function pmQSave(id){ const x=lvO(id); if(!x) return; const d=(document.getElementById('pmD')||{}).value||todayStr();
+  state.ui.weAt=id; state.ui.weP='d'; state.ui.weD=d; weSaveQ(); }
+function pmBulk(id){ const f=(document.getElementById('pmB1')||{}).value, t=(document.getElementById('pmB2')||{}).value, on=(document.getElementById('pmB3')||{}).value==='1'; const Lf=wmLeaves(lvO(id));
+  const a=Lf.findIndex(y=>y.id===f), b=Lf.findIndex(y=>y.id===t); if(a<0||b<0){ toast('Choose from and to'); return; } const [i,j]=a<=b?[a,b]:[b,a];
+  Lf.slice(i,j+1).forEach(y=>{ if(on) y.stDone=y.stDone||todayStr(); else delete y.stDone; lvTouch(y); }); WBS_C=null; save(); render(); toast((j-i+1)+' marked '+(on?'completed':'back to auto')); }
+function pmQuick(x){ const kids=lvKids(x.id).length;
+  if(kids){ const Lf=wmLeaves(x); if(Lf.length<2) return ''; const o=v=>Lf.map((y,k)=>`<option value="${y.id}" ${k===v?'selected':''}>${esc(lvPath(y.id).slice(lvPath(x.id).length).map(z=>z.n).join(' › '))}</option>`).join('');
+    return `<div class="pmq"><b>Mark many at once</b> <span class="muted" style="font-size:12px">– e.g. C1 to C25 cast earlier, no entries</span><div class="pmqr">from <select id="pmB1" class="coi">${o(0)}</select> to <select id="pmB2" class="coi">${o(Lf.length-1)}</select>
+      <select id="pmB3" class="coi"><option value="1">Completed</option><option value="0">Back to auto</option></select><button class="btn sm p" onclick="pmBulk('${x.id}')">Apply</button></div></div>`; }
+  const L=wbsLinksUp(x).L.filter(l=>l.sys&&l.mg), u=weU(x), u2=lvU2(x);
+  if(!L.length) return `<div class="pmq"><b>Update</b> <span class="muted" style="font-size:12px">– stages and Completed work now; for qty give this row a system › material group in the WBS</span><div class="pmqr"><input id="pmD" type="date" class="coi" value="${todayStr()}"><input id="weQ" type="number" step="0.01" class="coi" placeholder="qty (for Shuttering done)" style="width:170px"> <b>${esc(weU(x))}</b></div> <button class="btn sm" onclick="wbsSetDone('${x.id}',${x.stDone?"''":"'1'"})">${x.stDone?'Back to auto':'Mark completed'}</button></div>`;
+  return `<div class="pmq"><b>Update from here</b><div class="pmqr"><input id="pmD" type="date" class="coi" value="${todayStr()}">
+    <input id="weQ" type="number" step="0.01" class="coi" placeholder="qty" style="width:90px"><select class="coi" onchange="state.ui.weU={id:'${x.id}',u:this.value}">${WE_U.map(v=>`<option ${v===u?'selected':''}>${v}</option>`).join('')}</select>
+    ${u2?`+ <input id="weQ2" type="number" step="0.01" class="coi" placeholder="qty" style="width:80px"> <b>${esc(u2)}</b>`:''}
+    ${L.length>1?`<select class="coi" onchange="state.ui.weL=this.value">${L.map((l,k)=>`<option value="${k}" ${num(state.ui.weL)===k?'selected':''}>${esc(sysName(l.sys)+' › '+areaName(l.mg))}</option>`).join('')}</select>`:`<span class="muted" style="font-size:12px">${esc(sysName(L[0].sys)+' › '+areaName(L[0].mg))}</span>`}
+    <button class="btn sm p" onclick="pmQSave('${x.id}')">Save qty</button><span style="margin-left:auto"></span><button class="btn sm" onclick="wbsSetDone('${x.id}',${x.stDone?"''":"'1'"})">${x.stDone?'Back to auto':'Mark completed'}</button></div>
+    <small class="muted">Stages and workers (shuttering · casting · de-shuttering) → <a href="#" onclick="go('labour');return false">Daily Labour &amp; Work</a></small></div>`; }
+{ const o=pmDetail; pmDetail=function(id,I){ const h=o.apply(this,arguments), x=lvO(id); if(!x||!h) return h; let q=''; try{ q=pmQuick(x); }catch(e){ console.warn(e); }
+  const k=h.indexOf('<table class="sheet"'); return `<style>.pmq{margin:8px 0;padding:8px 10px;border:1px dashed #d9cfc3;border-radius:8px;background:#fff}.pmqr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:5px 0 3px}</style>`+(k>0?h.slice(0,k)+q+h.slice(k):h+q); }; }
+
+/* ---- stages straight from the map (no workers needed): Shuttering → Shuttering done (+qty) → Casting → De-shuttering done; your own stage list per work ---- */
+function pmWork(x){ return tgWkOfRow(x)||weWork(x)||'Other'; }
+function pmStage(id,st){ const x=lvO(id); if(!x) return; const d=(document.getElementById('pmD')||{}).value||todayStr(), w=pmWork(x), k=cyKind(w,st);
+  const L=wbsLinksUp(x).L.filter(l=>l.sys&&l.mg), Lk=L[Math.min(L.length-1,Math.max(0,num(state.ui.weL)))]||{};
+  const q=k==='shutdone'?num((document.getElementById('weQ')||{}).value):0, u=weU(x)==='rmt'?'rmt':'sqm';
+  const go=()=>{ let R=state.execution.find(e=>e.cyc&&e.wbs===x.id&&!e.deshutDate);
+    if(!R){ if(k==='end'||k==='deshut'||k==='cast'){ /* started earlier without entries – still fine, the cycle starts here */ }
+      R={id:'el|'+uid(),_u:nowMs(),cyc:1,systemId:Lk.sys||'',areaId:Lk.mg||'',element:wbsShort?wbsShort(x.id):x.n,lbw:w,contractorId:'',remarks:'from Progress Map',days:{},wbs:x.id}; state.execution.push(R); }
+    const o=R.days[d]||{n:0,act:'',q:0,u,dl:'',c:''}; o.act=st; if(q) { o.q=q; o.u=u; } R.days[d]=o; R._u=nowMs(); cyRecalc(R);
+    WBS_C=null; try{ clearCaches(); }catch(e){} save(); render(); toast(x.n+': '+st+' · '+fmtD(d)+(q?' · '+fmtN(q,1)+' '+u:'')); };
+  if(!weGuard(d,st+' of '+x.n,go)) go(); }
+{ const o=pmQuick; pmQuick=function(x){ let h=o.apply(this,arguments); if(lvKids(x.id).length||!h) return h;
+  const w=pmWork(x), S=(cySetFor(w).stages||CY_DEF).filter(s=>s.k!=='event'||true), R=state.execution.find(e=>e.cyc&&e.wbs===x.id&&!e.deshutDate), now=R?Object.keys(R.days||{}).sort().map(d=>R.days[d].act).filter(Boolean).pop():'';
+  const btn=`<div class="pmqr" style="margin-top:6px"><span style="font-size:12px;font-weight:700;color:#5b6472">Stage on this date:</span>${S.map(s=>`<button class="btn sm ${now===s.n?'p':''}" title="${s.k==='shutdone'?'type the qty first – it is the qty shuttered':''}" onclick="pmStage('${x.id}','${esc(s.n).replace(/'/g,"\\'")}')">${esc(s.n)}</button>`).join('')}</div>
+    <small class="muted">For “${esc(S.find(s=>s.k==='shutdone')?S.find(s=>s.k==='shutdone').n:'Shuttering done')}” type the qty first – it counts as done. Stage list for ${esc(w)} from Project Setup › Work stages.</small>`;
+  const k=h.indexOf('<small class="muted">Stages and workers'); return k>0?h.slice(0,k)+btn+'<br>'+h.slice(k).replace('Stages and workers (shuttering · casting · de-shuttering)','Workers and man-days'):h+btn; }; }
+
+/* ================= trk93 · Qty calculation grid for every element (like an Excel sheet) – Description · How · Nos · L · B · H → Qty; or type the total directly.
+   Formwork is measured as the area of concrete in contact with the forms (IS 1200 Part 5) – so a column is 2(L+B) × H, a wall both faces 2 × L × H, a slab soffit L × B ================= */
+const QG_F={lh:['L × H','sqm'],lb:['L × B (slab soffit)','sqm'],ph:['2(L+B) × H (column / pier sides)','sqm'],w2:['2 × L × H (wall both faces)','sqm'],l:['L (running metre)','rmt'],lbh:['L × B × H (volume)','cum'],n:['Nos only','nos'],q:['Qty typed','']};
+function qgQ(r){ const n=r.nos===''||r.nos==null?1:num(r.nos), L=num(r.l), B=num(r.b), H=num(r.h), f=r.f||'lh';
+  const v=f==='lb'?L*B:f==='ph'?2*(L+B)*H:f==='w2'?2*L*H:f==='l'?L:f==='lbh'?L*B*H:f==='n'?1:f==='q'?num(r.q):L*H; return n*v; }
+const qgOwn=x=>(x.rows||[]).reduce((a,r)=>a+qgQ(r),0);
+wbsQ=function(x){ const C=wbsCache(); if(C.Q.has(x.id)) return C.Q.get(x.id); const K=lvKids(x.id), own=qgOwn(x), s=K.reduce((a,k)=>a+(lvU(k)===lvU(x)?wbsQ(k):0),0)+own;
+  const v=(x.rows||[]).length?Math.max(own,0)+K.reduce((a,k)=>a+(lvU(k)===lvU(x)?wbsQ(k):0),0):Math.max(num(x.tq),s); C.Q.set(x.id,v); return v; };   /* rows given → the grid is the total; no rows → your typed total */
+function qgDefF(x){ const u=lvU(x), w=(tgWkOfRow(x)||lbWkOf(x.n)||'').toLowerCase(); if(u==='rmt') return 'l'; if(u==='cum') return 'lbh'; if(u==='nos') return 'n'; return /column|pier|pile/.test(w)?'ph':/slab|raft|beam/.test(w)?'lb':/wall|rw|lift|sw/.test(w)?'w2':'lh'; }
+function qgSet(id,i,k,v){ const x=lvO(id); if(!x) return; x.rows=x.rows||[]; if(i>=x.rows.length) x.rows.push({t:'',f:qgDefF(x),nos:'',l:'',b:'',h:'',q:''}); const r=x.rows[i]; r[k]=(k==='t'||k==='f')?v:(v===''?'':num(v)); if(!r.f) r.f=qgDefF(x);
+  lvTouch(x); WBS_C=null; save(); render(); }
+function qgDel(id,i){ const x=lvO(id); if(!x) return; x.rows.splice(i,1); lvTouch(x); WBS_C=null; save(); render(); }
+function qgCopy(id){ const x=lvO(id), t=(document.getElementById('qgC_'+id)||{}).value||''; if(!x||!t.trim()) return; const N=lvNames(t), S=lvKids(x.p).filter(y=>y.id!==x.id&&N.includes(y.n));
+  if(!S.length){ toast('No row with those names next to '+x.n+' – e.g. C2-C50'); return; } S.forEach(y=>{ y.rows=JSON.parse(JSON.stringify(x.rows||[])); y.u=x.u; lvTouch(y); }); WBS_C=null; save(); render(); toast('Grid copied to '+S.length+' rows'); }
+function qgGrid(x){ const u=lvU(x), R=(x.rows||[]).concat([{t:'',f:'',nos:'',l:'',b:'',h:'',q:''}]), own=qgOwn(x), K=lvKids(x.id).length;
+  const need=f=>({l:['l'],lh:['l','h'],lb:['l','b'],ph:['l','b','h'],w2:['l','h'],lbh:['l','b','h'],n:[],q:['q']})[f]||['l','h'];
+  const rows=R.map((r,i)=>{ const last=i===R.length-1, f=r.f||qgDefF(x), N=need(f), inp=(k,w,ph)=>`<input class="coi" ${k==='t'?'':'type="number" step="any"'} style="width:${w}px;text-align:${k==='t'?'left':'right'}" value="${r[k]??''}" placeholder="${ph||''}" ${k!=='t'&&k!=='nos'&&!N.includes(k)?'disabled':''} onchange="qgSet('${x.id}',${i},'${k}',this.value)">`;
+    return `<tr${last?' style="opacity:.75"':''}><td>${inp('t',150,last?'+ new line, e.g. C1 600×450':'')}</td><td><select class="coi" style="width:170px" onchange="qgSet('${x.id}',${i},'f',this.value)">${Object.entries(QG_F).map(([k,[n]])=>`<option value="${k}" ${f===k?'selected':''}>${n}</option>`).join('')}</select></td>
+      <td class="r">${inp('nos',56,'1')}</td><td class="r">${inp('l',70)}</td><td class="r">${inp('b',70)}</td><td class="r">${inp('h',70)}</td><td class="r">${inp('q',80)}</td><td class="calc r"><b>${last?'':fmtN(qgQ(r),2)}</b></td><td>${last?'':`<button class="btn sm" onclick="qgDel('${x.id}',${i})">✕</button>`}</td></tr>`; });
+  return `<details class="qg" ${state.ui.qgOpen===false?'':'open'} ontoggle="state.ui.qgOpen=this.open"><summary style="cursor:pointer;font-weight:700">Qty calculation – ${esc(x.n)} <span class="muted" style="font-weight:400">· ${(x.rows||[]).length?`grid total <b>${fmtN(own,2)} ${esc(u)}</b>`:'no lines yet – the typed total is used'}</span></summary>
+    <div style="overflow:auto;margin-top:6px"><table class="sheet"><tr><th>Description</th><th>How</th><th class="r">Nos</th><th class="r">L (m)</th><th class="r">B (m)</th><th class="r">H (m)</th><th class="r">Qty typed</th><th class="r">${esc(u)}</th><th></th></tr>${rows.join('')}
+    <tr><td colspan="7"><b>Total ${esc(x.n)}</b>${K?' <span class="muted">(own lines – rows inside add on top)</span>':''}</td><td class="calc r"><b>${fmtN(own,2)}</b></td><td></td></tr></table></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px"><span class="muted" style="font-size:12px">Nos −1 deducts an opening · empty Nos = 1 · contact area as per IS 1200 (Part 5)</span>
+    <span style="margin-left:auto"></span>${(x.rows||[]).length?`<input id="qgC_${x.id}" class="coi" style="width:150px" placeholder="copy grid to e.g. C2-C50"><button class="btn sm" onclick="qgCopy('${x.id}')">Copy grid</button>`:''}</div>
+    <div style="margin-top:6px;font-size:12.5px">Or type the total directly: <input type="number" step="0.01" class="coi" style="width:110px" value="${x.tq===''||x.tq==null?'':x.tq}" ${(x.rows||[]).length?'disabled title="lines above give the total – delete them to type a total"':''} onchange="wbsSet('${x.id}','tq',this.value)"> ${esc(u)}</div></details>`; }
+/* on the map: in the story of any element; in the WBS: under the row box */
+{ const o=pmDetail; pmDetail=function(id,I){ const h=o.apply(this,arguments), x=lvO(id); if(!x||!h) return h; let g=''; try{ g=qgGrid(x); }catch(e){ console.warn(e); }
+  const k=h.indexOf('<table class="sheet" style="margin-top:8px">'); return k>0?h.slice(0,k)+`<div class="pmq">${g}</div>`+h.slice(k):h+g; }; }
+{ const o=PAGES.wbs; PAGES.wbs=function(){ const h=o.apply(this,arguments), x=lvO(state.ui.wbsSel); if(!x) return h; const mk='<h4 style="margin:12px 0 6px">Material used on this row'; const i=h.indexOf(mk); if(i<0) return h;
+  let g=''; try{ g=qgGrid(x); }catch(e){ console.warn(e); } return h.slice(0,i)+`<div style="margin:6px 0 10px">${g}</div>`+h.slice(i); }; }
 </script>
 </body>
 </html>
