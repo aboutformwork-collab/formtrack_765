@@ -661,7 +661,7 @@ select.dzin{width:auto;max-width:230px;text-align:left}
 <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="if(this.files[0])restoreBackup(this.files[0]);this.value=''">
 <input type="file" id="fsPick" style="display:none" onchange="fsOpenFile(this.files[0]);this.value=''">
 
-<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.10-1921"; window.__FORMTRACK_VERNAME="10 Dec 19:21"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
+<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.10-2040"; window.__FORMTRACK_VERNAME="10 Dec 20:40"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
 <script>
 /* FormTrack */
 const STORE_KEY = 'formtrack_data_v2';
@@ -13498,6 +13498,18 @@ if(0){ const o=PAGES.rent; PAGES.rent=function(){ const h=o.apply(this,arguments
 function scDoneOf(x){ if(x.done) return x.done; if(!(num(wbsQ(x))>0)) return ''; try{ const I=window.__scI||(window.__scI=wmIndex()); const i=pmInfo(x,I); return i.s.k==='done'?(i.end||x.stDone||''):''; }catch(e){ return x.stDone||''; } }
 scLeaves=function(m,upTo){ window.__scI=null; const R=LV().filter(x=>!lvKids(x.id).length&&lvU(x)==='sqm').map(x=>{ const d=scDoneOf(x); return d?Object.assign(Object.create(x),{done:d}):null; }).filter(Boolean).filter(x=>upTo?x.done<=scEnd(m):monthOf(x.done)===m); window.__scI=null; return R; };
 { const o=PAGES.scWork; PAGES.scWork=function(){ return o.apply(this,arguments).replace('No element marked executed this month (Planning › Site board or Site levels).','No element completed this month. An element counts here when it is completed on the WBS / Progress Map (all qty done, or Status → Completed).'); }; }
+/* Progress Map: qty box = total done till that date (saves only the difference, so typing again never doubles) · over-100 % warning with the entries and ✕ to remove a double */
+{ const o=pmQSave; pmQSave=function(id){ const x=lvO(id), el=document.getElementById('weQ'); if(!x||!el||el.value==='') return o.apply(this,arguments);
+  const T=num(el.value), d=wbsD(x), u=lvU(x); if(weU(x)!==u) return o.apply(this,arguments);
+  if(T<=d+0.005){ toast(`${x.n}: ${fmtN(d,2)} ${u} already recorded – nothing added. Type the total done till this date.${T<d-0.005?' To reduce it, remove an entry in the list below.':''}`); return; }
+  el.value=(T-d).toFixed(3); o.apply(this,arguments); }; }
+function pmEntDel(eid){ const e=state.execution.find(z=>z.id===eid); if(!e) return; if(e.cyc){ toast('This qty is inside a Daily Labour cycle – change it there'); return; } state.execution=state.execution.filter(z=>z!==e); tomb(e.id); WBS_C=null; try{ clearCaches(); }catch(er){} save(); render(); toast('Entry removed'); }
+{ const o=pmQuick; pmQuick=function(x){ let h=o.apply(this,arguments); if(!h||lvKids(x.id).length) return h;
+  h=h.replace('placeholder="qty" style="width:90px"','placeholder="done till date" title="Type the TOTAL done up to this date – the app saves only what is new" style="width:120px"');
+  const q=wbsQ(x), d=wbsD(x), L=wbsLog(x).filter(e=>wbsQE(e,x)>0.005).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  if(!(q>0&&d>q*1.02)) return h;
+  const rows=L.map(e=>`<tr><td>${fmtD(e.date||e.shutDate||'')}</td><td class="r">${fmtN(wbsQE(e,x),2)}</td><td>${e.cyc?'Daily Labour cycle':e.per==='m'?'month total':e.per==='w'?'week total':e.open?'one-time executed':'day entry'}${e.remarks?' <small class="muted">'+esc(e.remarks)+'</small>':''}</td><td>${e.cyc?'<small class="muted">change in Daily Labour</small>':`<button class="btn sm" onclick="pmEntDel('${e.id}')">✕ remove</button>`}</td></tr>`).join('');
+  return `<div class="banner" style="margin:8px 0;display:block">${PILL('bd','OVER 100 %')} <b>${fmtN(d,2)} done of ${fmtN(q,2)} ${esc(lvU(x))}</b> – the qty was entered more than once. Remove the extra entry:<table class="sheet" style="margin-top:6px;max-width:640px"><tr><th>Date</th><th class="r">Qty</th><th>From</th><th></th></tr>${rows}</table></div>`+h; }; }
 </script>
 </body>
 </html>
