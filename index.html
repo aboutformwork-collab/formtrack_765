@@ -661,7 +661,7 @@ select.dzin{width:auto;max-width:230px;text-align:left}
 <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="if(this.files[0])restoreBackup(this.files[0]);this.value=''">
 <input type="file" id="fsPick" style="display:none" onchange="fsOpenFile(this.files[0]);this.value=''">
 
-<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.10-2040"; window.__FORMTRACK_VERNAME="10 Dec 20:40"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
+<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.10-2215"; window.__FORMTRACK_VERNAME="10 Dec 22:15"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
 <script>
 /* FormTrack */
 const STORE_KEY = 'formtrack_data_v2';
@@ -13265,18 +13265,18 @@ function rcGroupOf(it){ const s=num(it.sqmPerNo); if(s>0){ const m=String(it.ite
 function rcDec(k){ return ((state.meta||{}).rcDec||{})[k]||''; }
 function rcSet(k,v){ state.meta=state.meta||{}; state.meta.rcDec=Object.assign({},state.meta.rcDec||{}); if(v) state.meta.rcDec[k]=v; else delete state.meta.rcDec[k]; save(); render(); }
 function rcRate(sid){ const R=(state.rates||[]).filter(r=>r.systemId===sid&&num(r.rate)>0); return R.length?R.reduce((a,r)=>a+num(r.rate),0)/R.length:0; }
-lrCheck=function(sid){ const IT=new Map((state.items||[]).map(i=>[i.id,i])), L=lrLots(sid,'Dispatched').concat(lrLots(sid,'Received')), rate=rcRate(sid), out=[]; let lines=0, netS=0, shortN=0, open=0, openS=0;
+lrCheck=function(sid){ const IT=new Map((state.items||[]).map(i=>[i.id,i])), L=lrLots(sid,'Dispatched').concat(lrLots(sid,'Received')), rate=rcRate(sid), out=[]; window.__rcSeen=new Set(); let lines=0, netS=0, shortN=0, open=0, openS=0;
   L.forEach(l=>{ const G=new Map(); let diff=false;
-    l.tx.forEach(t=>{ const it=IT.get(t.itemId)||{}, o=t.gpNos!=null&&t.gpNos!==''?num(t.gpNos):num(t.nos), v=t.vNos!=null&&t.vNos!==''?num(t.vNos):num(t.nos); if(o!==v){ diff=true; lines++; }
+    l.tx.forEach(t=>{ const it=IT.get(t.itemId)||{}, o=t.gpNos!=null&&t.gpNos!==''?num(t.gpNos):num(t.nos), v=t.vNos!=null&&t.vNos!==''?num(t.vNos):num(t.nos); if(o!==v){ diff=true; const lk=l.doc+'|'+l.date+'|'+t.itemId; if(!window.__rcSeen.has(lk)){ window.__rcSeen.add(lk); lines++; } }
       const g=rcGroupOf(it); if(!G.has(g.k)) G.set(g.k,{g,o:0,v:0,os:[],vs:[],d:false}); const x=G.get(g.k); x.o+=o; x.v+=v; if(o!==v) x.d=true; if(o) x.os.push([it.code,o]); if(v) x.vs.push([it.code,v]); });
-    if(!diff) return;
-    const cards=[...G.values()].filter(x=>x.d).map(x=>{ const dn=x.v-x.o, ds=dn*x.g.s, k=sid+'|'+l.doc+'|'+l.date+'|'+x.g.k, dec=rcDec(k); netS+=ds;
-      const swap=dn===0, lab=c=>c.map(([c,n])=>`${esc(c||'')} × ${fmtN(n,0)}`).join(' + ')||'—';
+    const dk=x=>sid+'|'+l.doc+'|'+l.date+'|'+x.g.k; if(!diff&&![...G.values()].some(x=>rcDec(dk(x)))) return;
+    const cards=[...G.values()].filter(x=>x.d||rcDec(dk(x))).map(x=>{ const dn=x.v-x.o, ds=dn*x.g.s, k=sid+'|'+l.doc+'|'+l.date+'|'+x.g.k, dec=rcDec(k); netS+=ds;
+      const swap=dn===0, lab=c=>{ const M=new Map(); c.forEach(([k,n])=>M.set(k,(M.get(k)||0)+n)); return [...M].map(([k,n])=>`${esc(k||'')} × ${fmtN(n,0)}`).join(' + ')||'—'; };
       if(!swap&&!dec){ open++; openS+=ds; } if(dn<0) shortN+=-dn;
-      const tag=swap?(dec==='acc'?'<span class="rcp ok">✓ vendor codes accepted</span>':'<span class="rcp ok">same size · code swap</span>'):dec==='acc'?'<span class="rcp na">accepted vendor qty</span>':dec==='claim'?'<span class="rcp wn">claim raised</span>':dec==='found'?'<span class="rcp ok">found on site</span>':`<span class="rcp bad">${dn<0?'short '+fmtN(-dn,0):'extra '+fmtN(dn,0)} nos · open</span>`;
+      const tag=swap?(dec==='acc'?'<span class="rcp ok">✓ vendor codes accepted – item lines changed</span>':dec==='claim'?'<span class="rcp wn">claim raised – ours kept</span>':'<span class="rcp ok">same size · code swap</span>'):dec==='acc'?'<span class="rcp na">accepted vendor qty</span>':dec==='claim'?'<span class="rcp wn">claim raised</span>':dec==='found'?'<span class="rcp ok">found on site</span>':`<span class="rcp bad">${dn<0?'short '+fmtN(-dn,0):'extra '+fmtN(dn,0)} nos · open</span>`;
       const eff=swap?'net 0 nos · 0.00 sqm · no effect on stock sqm or rent':`${dn<0?'short':'extra'} ${fmtN(Math.abs(dn),0)} nos · ${fmtN(Math.abs(ds),2)} sqm${ds?` · rent ≈ ${money(Math.abs(ds)*rate/30)}/day while open`:' · no rent effect'}`;
-      const q=k.replace(/'/g,"\\'"), b=(v,n)=>`<button class="btn sm ${dec===v?'p':''}" onclick="rcSet('${q}','${dec===v?'':v}')">${n}</button>`;
-      return `<div class="rcg ${swap?'':'rco'}"><div class="rch"><b>${esc(x.g.n)}</b>${tag}</div><div class="rcl">Ours ${lab(x.os)} = <b>${fmtN(x.o,0)}</b> → vendor ${lab(x.vs)} = <b>${fmtN(x.v,0)}</b></div><div class="rcl">${eff}</div><div class="rcb">${swap?b('acc','Accept vendor codes'):b('acc','Accept vendor')+b('claim','Raise claim')+b('found','Found on site')}</div></div>`; });
+      const q=k.replace(/'/g,"\\'"), b=(v,n)=>`<button class="btn sm ${dec===v?'p':''}" title="${dec===v?'tap again to undo':''}" onclick="${dec===v?`rcUndo('${q}')`:`rcDo('${q}','${v}')`}">${dec===v?'✓ ':''}${n}</button>`;
+      return `<div class="rcg ${swap?'':'rco'}"><div class="rch"><b>${esc(x.g.n)}</b>${tag}</div><div class="rcl">Ours ${lab(x.os)} = <b>${fmtN(x.o,0)}</b> → vendor ${lab(x.vs)} = <b>${fmtN(x.v,0)}</b></div><div class="rcl">${eff}</div><div class="rcb">${swap?b('acc','Accept vendor codes')+b('claim','Keep ours, raise claim'):b('acc','Accept vendor (lost)')+b('claim','Raise claim')+b('found','Found on site')}</div></div>`; });
     out.push(`<h4 style="margin:12px 0 6px;color:#16324f">${l.tx[0].type==='Received'?'📥 Receipt':'📤 Return'} ${esc(l.doc)} · ${fmtD(l.date)}</h4>`+cards.join('')); });
   if(!out.length) return `<p style="margin:6px 0"><b style="color:#2e7d4f">✓ Every lot matches</b> – our qty = vendor qty on all lines.</p>`;
   const kp=(t,v,c)=>`<div><small>${t}</small><b style="${c||''}">${v}</b></div>`;
@@ -13510,6 +13510,84 @@ function pmEntDel(eid){ const e=state.execution.find(z=>z.id===eid); if(!e) retu
   if(!(q>0&&d>q*1.02)) return h;
   const rows=L.map(e=>`<tr><td>${fmtD(e.date||e.shutDate||'')}</td><td class="r">${fmtN(wbsQE(e,x),2)}</td><td>${e.cyc?'Daily Labour cycle':e.per==='m'?'month total':e.per==='w'?'week total':e.open?'one-time executed':'day entry'}${e.remarks?' <small class="muted">'+esc(e.remarks)+'</small>':''}</td><td>${e.cyc?'<small class="muted">change in Daily Labour</small>':`<button class="btn sm" onclick="pmEntDel('${e.id}')">✕ remove</button>`}</td></tr>`).join('');
   return `<div class="banner" style="margin:8px 0;display:block">${PILL('bd','OVER 100 %')} <b>${fmtN(d,2)} done of ${fmtN(q,2)} ${esc(lvU(x))}</b> – the qty was entered more than once. Remove the extra entry:<table class="sheet" style="margin-top:6px;max-width:640px"><tr><th>Date</th><th class="r">Qty</th><th>From</th><th></th></tr>${rows}</table></div>`+h; }; }
+/* Progress Map: say WHY an element shows Completed when a folder above was marked completed, with one tap to undo */
+{ const o=pmQuick; pmQuick=function(x){ const h=o.apply(this,arguments); if(!x||x.stDone) return h; const up=lvPath(x.id).slice(0,-1).filter(y=>y.stDone); if(!up.length) return h; const f=up[up.length-1];
+  return `<div class="banner" style="margin:8px 0;display:block">${PILL('wn','COMPLETED BY FOLDER')} <b>${esc(x.n)}</b> shows Completed because <b>${esc(lvPath(f.id).map(y=>y.n).join(' › '))}</b> was marked completed on ${fmtD(f.stDone)} – everything under it counts as done.
+    <div style="margin-top:6px"><button class="btn sm p" onclick="pmFolderAuto('${f.id}')">Put ${esc(f.n)} back to auto</button> <small class="muted">elements already done by qty or stages stay done; only the rest go back to what was entered</small></div></div>`+h; }; }
+function pmFolderAuto(id){ const f=lvO(id); if(!f) return; delete f.stDone; lvTouch(f); WBS_C=null; save(); render(); toast(f.n+': back to auto – each element shows its own status'); }
+/* BUG: a row with qty entered but NO total qty showed Completed (green). Now: no total → in progress until a total is set, stages finish, or it is marked completed */
+wmQtyDone=function(x){ if(!x) return false; if(x.stDone||lvPath(x.id).some(y=>y.stDone)) return true; const d=wbsD(x); if(!(d>0)) return false; const q=wbsQ(x); return q>0&&d>=q*0.999; };
+/* BUG: "Mark completed" did not turn an element green while a Daily Labour / map cycle was still open (showed Late). Completed now always wins. */
+{ const o=wmStatus; wmStatus=function(x,I,leafN){ if(x&&(x.stDone||lvPath(x.id).slice(0,-1).some(y=>y.stDone))&&!lvKids(x.id).length) { const r=o.apply(this,arguments); return {k:'done',e:r&&r.e}; } return o.apply(this,arguments); }; }
+/* BUG: when a row with work was split (children added), its qty, stages and "Completed" stayed on the folder – the new rows got nothing, or all showed Completed. Now the folder offers to move them to one of its rows. */
+function lvOwnWork(x){ if(!x||!lvKids(x.id).length) return null; const E=state.execution.filter(e=>e.wbs===x.id), q=E.reduce((a,e)=>a+wbsQE(e,x),0), cy=E.filter(e=>e.cyc);
+  if(!E.length&&!x.stDone) return null; return {E,q,cy,done:x.stDone||''}; }
+function lvMoveOwn(fid){ const f=lvO(fid), sel=document.getElementById('lvMv_'+fid), to=lvO(sel&&sel.value); if(!f||!to){ toast('Choose the row'); return; } const W=lvOwnWork(f); if(!W) return;
+  W.E.forEach(e=>{ e.wbs=to.id; if(e.cyc) e.element=wbsShort?wbsShort(to.id):to.n; e._u=nowMs(); });
+  if(f.stDone){ to.stDone=to.stDone||f.stDone; delete f.stDone; }
+  if(num(f.tq)&&!num(to.tq)&&!lvOwn(to)){ to.tq=f.tq; delete f.tq; }
+  lvTouch(f); lvTouch(to); WBS_C=null; try{ clearCaches(); }catch(e){} save(); render(); toast(`Moved to ${to.n}: ${W.E.length} entr${W.E.length===1?'y':'ies'}${W.done?' · completed':''}`); }
+function lvOwnBanner(x){ const W=lvOwnWork(x); if(!W) return ''; const K=wmLeaves(x);
+  return `<div class="banner" style="margin:8px 0;display:block">${PILL('wn','SPLIT ROW')} <b>${esc(x.n)}</b> still holds work from before it was split:
+   ${W.q>0.005?`<b>${fmtN(W.q,2)} ${esc(lvU(x))}</b> in ${W.E.length} entr${W.E.length===1?'y':'ies'}`:W.E.length?W.E.length+' entr'+(W.E.length===1?'y':'ies'):''}${W.cy.length?' · stages from '+fmtD(Object.keys(W.cy[0].days||{}).sort()[0]||''):''}${W.done?' · marked completed '+fmtD(W.done):''}.
+   ${W.done?'Because the folder is marked completed, every row under it shows Completed. ':''}Move it to the row it belongs to:
+   <div style="margin-top:6px;display:flex;gap:6px;align-items:center"><select id="lvMv_${x.id}" class="coi">${K.map(y=>`<option value="${y.id}">${esc(lvPath(y.id).slice(lvPath(x.id).length).map(z=>z.n).join(' › '))}</option>`).join('')}</select><button class="btn sm p" onclick="lvMoveOwn('${x.id}')">Move</button><small class="muted">qty, stages, dates and “completed” move together</small></div></div>`; }
+{ const o=PAGES.tkMap; PAGES.tkMap=function(){ const h=o.apply(this,arguments); const B=LV().map(lvOwnBanner).filter(Boolean).join(''); if(!B) return h; const k=h.indexOf('<div class="panel'); return k>0?h.slice(0,k)+B+h.slice(k):B+h; }; }
+{ const o=PAGES.wbs; PAGES.wbs=function(){ const h=o.apply(this,arguments); const B=LV().map(lvOwnBanner).filter(Boolean).join(''); if(!B) return h; const k=h.indexOf('<div class="panel'); return k>0?h.slice(0,k)+B+h.slice(k):B+h; }; }
+/* BUG: an element marked Completed with its cycle still open (no de-shuttering entered) kept its folder "Late", and its end date ignored the last stage. Completed closes the cycle for status and dates (data not changed). */
+{ const o=wmIndex; wmIndex=function(){ const I=o.apply(this,arguments), cache=new Map();
+  const fix=e=>{ if(e.deshutDate||!e.wbs) return e; const x=lvO(e.wbs); if(!x||!(x.stDone||lvPath(x.id).some(y=>y.stDone))) return e; if(cache.has(e)) return cache.get(e);
+    const D=Object.keys(e.days||{}).sort(), st=(lvPath(x.id).filter(y=>y.stDone).map(y=>y.stDone).sort()[0])||x.stDone, last=D[D.length-1]||e.castDate||e.shutDate||st;
+    const v=Object.assign(Object.create(e),{deshutDate:last,_byMark:1}); cache.set(e,v); return v; };
+  I.forEach((L,k)=>I.set(k,L.map(fix))); return I; }; }
+/* BUG: a folder showed Completed when ONE of its rows had a finished cycle and the others had nothing yet. A folder is completed only when every row under it is. */
+{ const o=wmStatus; wmStatus=function(x,I,leafN){ const r=o.apply(this,arguments); if(!x||!r||r.k!=='done'||!lvKids(x.id).length||x.stDone||lvPath(x.id).some(y=>y.stDone)) return r;
+  const Lf=wmLeaves(x), cyc=new Set((I.get(x.id)||[]).filter(e=>e.deshutDate).map(e=>e.wbs)), all=Lf.every(y=>cyc.has(y.id)||wmQtyDone(y)||wmStatus(y,I,1).k==='done');
+  return all?r:{k:'wait',e:r.e}; }; }
+/* BUG (the 1,626 case): "Save qty" and then "Shuttering done" with the same number in the box counted the qty twice; pressing Shuttering done again added it again. The box is the total done till date for stages too – only the new part is added. */
+{ const o=pmStage; pmStage=function(id,st){ const x=lvO(id), el=document.getElementById('weQ'); if(!x||!el||el.value===''||weU(x)!==lvU(x)) return o.apply(this,arguments);
+  const T=num(el.value), d=wbsD(x), add=T-d; if(add<=0.005){ el.value=''; toast(`${x.n}: ${fmtN(d,2)} ${lvU(x)} already recorded – stage saved, no qty added`); } else el.value=add.toFixed(3);
+  return o.apply(this,arguments); }; }
+/* Day / Week entry inside a month that already has a MONTH total: warn, so the same work is not typed twice (month total + days) */
+{ const o=wlPanel; wlPanel=function(){ const h=o.apply(this,arguments), P=wlPer(); if(P.p!=='d'&&P.p!=='w') return h;
+  const sp=e=>[e.from||e.shutDate||'',e.to||e.deshutDate||''], M=state.execution.filter(e=>{ if(e.cyc||e.per==='d'||e.per==='w') return false; const [f,t]=sp(e); return (e.per==='m'||e.open||(f&&t&&f<t))&&f&&t&&f<=P.to&&t>=P.from; }), G=new Map(); M.forEach(e=>{ const k=e.systemId+'|'+e.areaId; G.set(k,(G.get(k)||0)+num(e.sqm)); });
+  if(!G.size) return h; const L=[...G].map(([k,v])=>{ const [s,a]=k.split('|'); return `<b>${esc(sysName(s))} › ${esc(areaName(a))}</b> ${fmtN(v,1)}`; }).join(' · ');
+  const B=`<div class="banner" style="margin:0 0 8px;display:block">${PILL('wn','MONTH TOTAL EXISTS')} These already have a month / one-time total covering ${esc(P.lab)}: ${L}. If that total already includes this ${P.p==='d'?'day':'week'}, do not type it again here – day entries are added on top of it. To switch to daily entry, go to the Month tab and type the month total again: it keeps the days and adds only the rest.</div>`;
+  const k=h.indexOf('<b>Qty done</b>'); const k2=h.indexOf('Qty done'); const at=k>0?k:k2; if(at<0) return h; const s=h.lastIndexOf('<',at); return h.slice(0,s)+B+h.slice(s); }; }
+/* Reconcile actions that really act: Accept rewrites our count on those lines to the vendor's (codes follow the vendor, totals and sqm unchanged) · Keep ours / Raise claim goes to a claims list · every action can be undone */
+function rcLines(k){ const [sid,doc,date,gk]=k.split('|'), L=lrLots(sid,'Dispatched').concat(lrLots(sid,'Received')).find(l=>l.doc===doc&&l.date===date); if(!L) return null; const IT=new Map((state.items||[]).map(i=>[i.id,i]));
+  return {sid,doc,date,l:L,T:L.tx.filter(t=>rcGroupOf(IT.get(t.itemId)||{}).k===gk),gk}; }
+const rcV=t=>t.vNos!=null&&t.vNos!==''?num(t.vNos):num(t.nos), rcO=t=>t.gpNos!=null&&t.gpNos!==''?num(t.gpNos):num(t.nos);
+function rcDo(k,v){ const R=rcLines(k); if(!R) return; state.meta=state.meta||{}; const M=state.meta; M.rcDec=Object.assign({},M.rcDec||{}); M.rcUndo=Object.assign({},M.rcUndo||{}); M.rcClaims=(M.rcClaims||[]).filter(c=>c.k!==k);
+  if(M.rcDec[k]) rcUndo(k,1);
+  const IT=new Map((state.items||[]).map(i=>[i.id,i])), dn=R.T.reduce((a,t)=>a+rcV(t)-rcO(t),0), ds=R.T.reduce((a,t)=>a+(rcV(t)-rcO(t))*num((IT.get(t.itemId)||{}).sqmPerNo),0), gname=rcGroupOf(IT.get((R.T[0]||{}).itemId)||{}).n;
+  if(v==='acc'||v==='found'){ M.rcUndo[k]=R.T.map(t=>({id:t.id,gpNos:t.gpNos,vNos:t.vNos,vchk:t.vchk})); R.T.forEach(t=>{ const x=rcV(t); t.gpNos=x; t.vNos=x; t.vchk=1; t._u=nowMs(); }); }
+  if(v==='claim'||(v==='acc'&&Math.abs(dn)>1e-9)) M.rcClaims.push({k,on:todayStr(),sid:R.sid,doc:R.doc,date:R.date,g:gname,dn,ds,kind:v==='claim'?'claim':'lost'});
+  M.rcDec[k]=v; try{ clearCaches(); }catch(e){} save(); render();
+  toast(v==='acc'?(Math.abs(dn)>1e-9?`${gname}: vendor count accepted – ${fmtN(-dn,0)} nos written off as lost`:`${gname}: item lines now follow the vendor's codes`):v==='found'?`${gname}: found on site – our gate pass corrected`:`${gname}: claim raised with the vendor`); }
+function rcUndo(k,quiet){ const M=state.meta||{}; (M.rcUndo&&M.rcUndo[k]||[]).forEach(p=>{ const t=(state.itemTx||[]).find(z=>z.id===p.id); if(t){ t.gpNos=p.gpNos; t.vNos=p.vNos; t.vchk=p.vchk; t._u=nowMs(); } });
+  if(M.rcUndo) delete M.rcUndo[k]; if(M.rcDec) delete M.rcDec[k]; M.rcClaims=(M.rcClaims||[]).filter(c=>c.k!==k); if(quiet) return; try{ clearCaches(); }catch(e){} save(); render(); toast('Undone – back as it was'); }
+function rcSettle(k){ const c=((state.meta||{}).rcClaims||[]).find(z=>z.k===k); if(!c) return; c.settled=todayStr(); save(); render(); toast('Claim settled'); }
+{ const o=lrCheck; lrCheck=function(sid){ const h=o.apply(this,arguments), C=((state.meta||{}).rcClaims||[]).filter(c=>c.sid===sid); if(!C.length) return h;
+  const t=simpleTable([['Raised'],['Challan'],['Group'],['Nos',1],['Sqm',1],['Kind'],['']],C.map(c=>`<tr><td>${fmtD(c.on)}</td><td>${esc(c.doc)} · ${fmtD(c.date)}</td><td>${esc(c.g)}</td><td class="r">${fmtN(c.dn,0)}</td><td class="r">${fmtN(c.ds,2)}</td><td>${c.settled?PILL('ok','settled '+fmtD(c.settled)):c.kind==='lost'?PILL('bd','lost – vendor may charge'):PILL('wn','claim open')}</td><td>${c.settled?'':`<button class="btn sm" onclick="rcSettle('${c.k.replace(/'/g,"\\'")}')">Settled</button>`}</td></tr>`));
+  return h.replace('<div class="rck">','<div style="margin:0 0 10px"><b style="color:#16324f">Claims and losses with the vendor</b>'+t+'</div><div class="rck">'); }; }
+/* Returns typed item-wise without area: split each line over the areas by the sqm share on Rental challans (same challan number and date) */
+function lrSplitPlan(l){ const G=lrLg(l).filter(t=>t.areaId&&num(t.sqm)>0); if(!G.length) return null; const S=new Map(); G.forEach(t=>S.set(t.areaId,(S.get(t.areaId)||0)+num(t.sqm))); const tot=[...S.values()].reduce((a,b)=>a+b,0);
+  return {A:[...S.entries()].map(([a,v])=>({a,f:v/tot,sq:v})),tx:l.tx.filter(t=>!t.areaId)}; }
+function lrSplitN(n,A){ const raw=A.map(x=>n*x.f), fl=raw.map(Math.floor); let left=Math.round(n-fl.reduce((a,b)=>a+b,0)); raw.map((r,i)=>[r-fl[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{ if(left>0){ fl[i]++; left--; } }); return fl; }
+function lrSplitRet(sid,type,doc,date){ const l=lrLots(sid,type).find(x=>x.doc===doc&&x.date===date); if(!l) return; const P=lrSplitPlan(l); if(!P||!P.tx.length){ toast('No sqm split by area on Rental challans for this challan'); return; }
+  let n=0; P.tx.forEach(t=>{ const N=lrSplitN(num(t.nos),P.A), V=t.vNos!=null&&t.vNos!==''?lrSplitN(num(t.vNos),P.A):null, G=t.gpNos!=null&&t.gpNos!==''?lrSplitN(num(t.gpNos),P.A):null;
+    P.A.forEach((x,i)=>{ if(!N[i]&&!(V&&V[i])&&!(G&&G[i])) return; state.itemTx.push(Object.assign({},t,{id:uid(),_u:nowMs(),areaId:x.a,nos:N[i],vNos:V?V[i]:t.vNos,gpNos:G?G[i]:t.gpNos,splitFrom:t.id})); n++; });
+    state.itemTx=state.itemTx.filter(z=>z!==t); tomb(t.id); });
+  try{ clearCaches(); }catch(e){} save(); render(); toast(`${doc}: ${P.tx.length} item lines split into ${n} by area – ${P.A.map(x=>areaName(x.a)+' '+Math.round(x.f*100)+'%').join(' · ')}`); }
+{ const o=lrD2; lrD2=function(l){ let h=o.apply(this,arguments); const P=lrSplitPlan(l); if(!P||!P.tx.length) return h; const q=s=>String(s).replace(/'/g,"\\'");
+  return h+`<small class="lrdt"><button class="btn sm" style="font-size:10.5px;padding:1px 6px;background:#fff1d6;border-color:#e0a43a" onclick="event.stopPropagation();lrSplitRet('${l.tx[0].systemId}','${l.tx[0].type}','${q(esc(l.doc))}','${l.date}')" title="${P.A.map(x=>areaName(x.a)+' '+fmtN(x.sq,2)+' sqm').join(' · ')}">⇢ split ${P.tx.length} lines by area</button></small>`; }; }
+/* Transport on the Material register: every challan column has its transport ₹ (same figure as the Transport cost page – type in either place) */
+{ const o=lrD2; lrD2=function(l){ const h=o.apply(this,arguments); const t=l.tx[0]; if(!t) return h; let k=''; try{ k=t.systemId+'|'+(t.type==='Received'?'Received':'Dispatched')+'|'+chNorm(l.doc==='—'?'':l.doc)+'|'+l.date; }catch(e){ return h; } const v=chTrS()[k]||'', q=s=>String(s).replace(/'/g,"\\'");
+  return h+`<small class="lrdt" title="transport cost of this truck – same as Store › Transport cost">🚚 ₹ <input type="number" value="${v}" placeholder="transport" style="width:84px" onclick="event.stopPropagation()" onchange="chTrSet('${q(k)}',this.value)"></small>`; }; }
+/* system boxes: transport so far */
+{ const o=lrTree; lrTree=function(){ let h=o.apply(this,arguments); try{ const T=chTrS(); rentalSystems().forEach(s=>{ const a=Object.entries(T).filter(([k])=>k.startsWith(s.id+'|')).reduce((x,[,v])=>x+num(v),0), n=chAll().filter(c=>c.sys===s.id).length, m=chAll().filter(c=>c.sys===s.id&&!num(T[c.k])).length;
+    h=h.replace(new RegExp(`(onclick="state.ui.lrS='${s.id}';setUI\\('lrSys','${s.id}'\\)"><h4>[\\s\\S]*?)(</div></div>)`),(z,a1,a2)=>a1+`<br>🚚 transport <b>${money(a)}</b>${m?` · <span style="color:#b8860b">${m} of ${n} without ₹</span>`:''}`+a2); }); }catch(e){} return h; }; }
 </script>
 </body>
 </html>
