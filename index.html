@@ -661,7 +661,7 @@ select.dzin{width:auto;max-width:230px;text-align:left}
 <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="if(this.files[0])restoreBackup(this.files[0]);this.value=''">
 <input type="file" id="fsPick" style="display:none" onchange="fsOpenFile(this.files[0]);this.value=''">
 
-<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.10-2215"; window.__FORMTRACK_VERNAME="10 Dec 22:15"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
+<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.11-0920"; window.__FORMTRACK_VERNAME="11 Dec 09:20"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
 <script>
 /* FormTrack */
 const STORE_KEY = 'formtrack_data_v2';
@@ -1989,7 +1989,7 @@ PAGES.ledger=()=>{
   h+=panel('Received / Dispatch ledger',table('ledger',[
     {key:'date',label:'Date',type:'date'},{key:'systemId',label:'System',type:'system',filter:s=>s.ownership==='Rental'},{key:'areaId',label:'Area',type:'area'},
     {key:'type',label:'Type',type:'select',options:LEDGER_TYPES},{key:'challan',label:'Challan no.'},{key:'item',label:'Item (optional)'},
-    {key:'sqm',label:'Sqm',type:'number',r:1},{key:'nos',label:'Nos',type:'number',r:1},{key:'mt',label:'MT (tons)',type:'number',r:1},{key:'rentFrom',label:'Invoice date',type:'date',na:t=>t.type!=='Received',naTip:'only for received material'},{key:'vRecv',label:'Vendor received on',type:'date',na:t=>t.type!=='Dispatched'||!/^When vendor receives/.test((sysObj(t.systemId)||{}).rentStop||''),naTip:'only for returns of a system whose rent stops when the vendor receives'},{key:'amount',label:`Claim (${cur()})`,type:'number',r:1},{key:'remarks',label:'Remarks'}],{rows}));
+    {key:'sqm',label:'Sqm',type:'number',r:1},{key:'nos',label:'Nos',type:'number',r:1},{key:'mt',label:'MT (tons)',type:'number',r:1},{key:'siteRecv',label:'Received at site',type:'date',na:t=>t.type!=='Received',naTip:'only for received material – leave blank when it came on the challan date; rent starts here'},{key:'rentFrom',label:'Invoice date',type:'date',na:t=>t.type!=='Received',naTip:'only for received material'},{key:'vRecv',label:'Vendor received on',type:'date',na:t=>t.type!=='Dispatched'||!/^When vendor receives/.test((sysObj(t.systemId)||{}).rentStop||''),naTip:'only for returns of a system whose rent stops when the vendor receives'},{key:'amount',label:`Claim (${cur()})`,type:'number',r:1},{key:'remarks',label:'Remarks'}],{rows}));
   const c0=(x,d=0)=>x?fmtN(x,d):'—';
   const itKg=t=>{const it=itemObj(t.itemId); return it?num(t.nos)*num(it.kgPerNo):0;}, itSq=t=>{const it=itemObj(t.itemId); return it?num(t.nos)*num(it.sqmPerNo):0;};
   /* systems with no sqm challans but item-by-item entries (cuplock, scaffolding): their challans come from Item-wise Material */
@@ -2135,7 +2135,7 @@ PAGES.items=()=>{
   const months=[...new Set(state.itemTx.filter(t=>t.systemId===sId).map(t=>monthOf(t.date)))].filter(Boolean).sort();
   const rows=state.itemTx.filter(t=>t.systemId===sId && (!mf||monthOf(t.date)===mf)).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.doc||'').localeCompare(b.doc||''));
   h+=`<div class="chips"><label>Movements for</label><select onchange="setUI('itemTxMonth',this.value)"><option value="">All months</option>${months.map(m=>`<option value="${m}" ${m===mf?'selected':''}>${monthLabel(m)}</option>`).join('')}</select></div>`;
-  h+=panel('Item movements – enter each challan line',table('itemTx',[{key:'date',label:'Date',type:'date'},{key:'doc',label:'Challan / document',w:140},{key:'itemId',label:'Item',type:'itemsel',w:260},{key:'type',label:'Type',type:'select',options:['Received','Dispatched']},{key:'nos',label:'Nos',type:'number',r:1},{key:'areaId',label:'Area',type:'area'},{key:'rentFrom',label:'Invoice date',type:'date',na:t=>t.type!=='Received',naTip:'only for received material'},{key:'vRecv',label:'Vendor received on',type:'date',na:t=>t.type!=='Dispatched'||!/^When vendor receives/.test((sysObj(t.systemId)||{}).rentStop||''),naTip:'only for returns of a system whose rent stops when the vendor receives'},
+  h+=panel('Item movements – enter each challan line',table('itemTx',[{key:'date',label:'Date',type:'date'},{key:'doc',label:'Challan / document',w:140},{key:'itemId',label:'Item',type:'itemsel',w:260},{key:'type',label:'Type',type:'select',options:['Received','Dispatched']},{key:'nos',label:'Nos',type:'number',r:1},{key:'areaId',label:'Area',type:'area'},{key:'siteRecv',label:'Received at site',type:'date',na:t=>t.type!=='Received',naTip:'only for received material – leave blank when it came on the challan date; rent starts here'},{key:'rentFrom',label:'Invoice date',type:'date',na:t=>t.type!=='Received',naTip:'only for received material'},{key:'vRecv',label:'Vendor received on',type:'date',na:t=>t.type!=='Dispatched'||!/^When vendor receives/.test((sysObj(t.systemId)||{}).rentStop||''),naTip:'only for returns of a system whose rent stops when the vendor receives'},
     {label:'Sqm',r:1,dec:2,val:t=>{const it=itemObj(t.itemId); return it?num(t.nos)*num(it.sqmPerNo):0;},calc:t=>{const it=itemObj(t.itemId); return it&&num(it.sqmPerNo)?fmtN(num(t.nos)*num(it.sqmPerNo),2):'—';}},{key:'remarks',label:'Remarks'}],{rows,totals:['nos'],sums:[{label:'Weight (MT)',val:t=>{const it=itemObj(t.itemId); return it?num(t.nos)*num(it.kgPerNo)/1000:0;},dec:3,only:1}]}),rows.length+' lines');
   if(!pcs && s && s.ownership==='Rental') h+=`<p class="note hint">For sqm-rated systems the rent still comes from the sqm Received / Dispatch ledger. This page tracks pieces item by item, so you can see exactly what is still to go back.</p>`;
   return h;
@@ -9422,7 +9422,7 @@ PAGES.start=function(){ const C=stChecks(), L=(a,n)=>a.slice(0,n).map(esc).join(
     stRow(4,C.unl.size===0,'Link work to the material set','Tick which material set did each work, so rent and work meet in the same place.','dashboard','Repetition tab',C.unl.size?'<span class="neg">Work with no material linked:</span> '+L([...C.unl].map(([k,v])=>k+' ('+fmtN(v,0)+' sqm)'),4):'')];
   const dc=stDays(C.lc,7), dw=stDays(C.lw,3), di=stDays(C.li,7);
   const B=[
-    stRow(1,dc.ok,'Inward & Outward','Add every challan the day it comes or goes · '+dc.t+'.','ioSum','Inward & Outward'),
+    stRow(1,dc.ok,'Store – challans','Add every challan the day it comes or goes · '+dc.t+'.','stkSum','Open Store'),
     stRow(2,dw.ok&&C.noEl===0,'Work done','System, area, <b>element</b> and sqm for each pour · '+dw.t+'.','tkEntry','Daily Progress',C.noEl?`<span class="neg">${C.noEl} of ${C.ex} entries have no element</span> – element-wise cost can't be shown`:''),
     stRow(3,di.ok,'Issue & Return','Store items issued to gangs · '+di.t+'.','isSum','Issue & Return')];
   const bk=stAgo(C.lbD);
@@ -10411,7 +10411,7 @@ function lgLine(s){ const IT=(state.itemTx||[]).filter(t=>t.systemId===s.id), L=
 { const _o=PAGES.ledger; PAGES.ledger=function(){ const f=state.ui.ledgerSys||'', raw=_o.apply(this,arguments), {head,P}=pnSplit(raw);
   const has=t=>p=>p.includes('<span>'+t), bal=P.find(has('Balance on site today')), led=P.find(has('Received / Dispatch ledger')), rest=P.filter(p=>p!==bal&&p!==led&&!has('Transport per challan')(p));
   const top=head.replace(/<div class="crp"[^>]*>[\s\S]*?<\/div>/,'').replace(/<p class="note hint">Enter every challan[\s\S]*?<\/p>/,'').replace(/<div class="chips systabs">[\s\S]*?<\/div>/,'');
-  const crumb=`<div class="crp" style="margin:0 0 12px"><a onclick="go('ioSum')">📁 Inward &amp; Outward</a><span>›</span>${f?`<a onclick="setUI('ledgerSys','')">Rental challans</a><span>›</span>${esc(sysName(f))}`:'Rental challans'}</div>`;
+  const crumb=`<div class="crp" style="margin:0 0 12px"><a onclick="go('stkSum')">📁 Store</a><span>›</span>${f?`<a onclick="setUI('ledgerSys','')">Rental challans</a><span>›</span>${esc(sysName(f))}`:'Rental challans'}</div>`;
   if(!f){ const S=lgSys(); const cards=S.map(s=>{ return `<div class="fdc" onclick="setUI('ledgerSys','${s.id}')"><span class="ic">${s.ownership==='Owned'?'🏢':'🏗'}</span><div><b>${esc(s.name)}</b><div class="l">${s.ownership==='Owned'?'own':'rental'} · on site ${lgLine(s)}</div></div><span class="go">›</span></div>`; }).join('');
     return CR_CSS+FD_CSS+crumb+(bal||'')+panel('Systems – open one to see or enter its challans',`<div class="fdg">${cards}</div><div class="acts" style="margin-top:10px"><button class="btn sm" onclick="addMaterial()">＋ Add material / system</button> <button class="btn sm" onclick="go('trCost')">🚚 Transport cost</button></div>`); }
   const ledW=led?`<details class="panel" style="padding:0"><summary style="padding:10px 14px;cursor:pointer;font-weight:700">✎ Challan entries – open to add or edit <small class="muted">(${state.ledger.filter(t=>t.systemId===f).length})</small></summary>${led}</details>`:'';
@@ -10864,7 +10864,7 @@ function trcBySys(m){ const T=chTrS(), A=chAll(), R=new Map(), get=k=>{ if(!R.ha
   /* one system open: path + its own numbers + only its movements */
   const r=S.find(x=>x.k===f)||{mi:0,mo:0,ti:0,to:0,miss:0}, keep=f==='_o'?(x=>!/^Rental/.test(x.kind)):(x=>x.what===sysName(f)&&/^Rental/.test(x.kind));
   const R=trcAll(m).filter(keep);
-  const crumb=CR_CSS+`<div class="crp" style="margin:0 0 12px"><a onclick="go('ioSum')">📁 Inward &amp; Outward</a><span>›</span><a onclick="setUI('trSys','')">Transport cost</a><span>›</span>${esc(nm(f))}</div>`;
+  const crumb=CR_CSS+`<div class="crp" style="margin:0 0 12px"><a onclick="go('stkSum')">📁 Store</a><span>›</span><a onclick="setUI('trSys','')">Transport cost</a><span>›</span>${esc(nm(f))}</div>`;
   const kp=`<div class="kpis">${kpi(esc(nm(f))+' · '+monthLabel(m),money(r.mi+r.mo),R.length+' movements')}${f==='_o'?'':kpi('In',money(r.mi))+kpi('Out',money(r.mo))}${kpi('From start',money(r.ti+r.to))}${kpi('Without cost',r.miss,'type ₹ in the list',r.miss?'warn':'good')}</div>`;
   const list=panel('Movements – type the transport ₹',R.length?simpleTable([['Date'],['Movement'],['Challan / doc'],['Area'],['Transport '+cur(),1]],R.map(x=>`<tr><td>${fmtD(x.date)}</td><td>${/in$|Received|receipt/.test(x.kind)?PILL('ok',x.kind):PILL('wn',x.kind)}</td><td>${esc(x.doc||'—')}</td><td>${esc(x.area||'')}</td><td class="r">${x.edit?`<input class="coi" type="number" style="width:110px;text-align:right" value="${x.v}" placeholder="₹" onchange="chTrSet('${x.k.replace(/'/g,"\\'")}',this.value)">`:money(x.v)+' <small class="muted">on transfer</small>'}</td></tr>`),`<tr><td colspan="4"><b>Total</b></td><td class="r"><b>${money(R.reduce((a,x)=>a+num(x.v),0))}</b></td></tr>`):'<p class="muted">No movements this month.</p>');
   const mb=h.match(/<div class="chips"><button class="btn sm" onclick="setUI\('trM'[\s\S]*?<\/div>/);
@@ -13588,6 +13588,17 @@ function lrSplitRet(sid,type,doc,date){ const l=lrLots(sid,type).find(x=>x.doc==
 /* system boxes: transport so far */
 { const o=lrTree; lrTree=function(){ let h=o.apply(this,arguments); try{ const T=chTrS(); rentalSystems().forEach(s=>{ const a=Object.entries(T).filter(([k])=>k.startsWith(s.id+'|')).reduce((x,[,v])=>x+num(v),0), n=chAll().filter(c=>c.sys===s.id).length, m=chAll().filter(c=>c.sys===s.id&&!num(T[c.k])).length;
     h=h.replace(new RegExp(`(onclick="state.ui.lrS='${s.id}';setUI\\('lrSys','${s.id}'\\)"><h4>[\\s\\S]*?)(</div></div>)`),(z,a1,a2)=>a1+`<br>🚚 transport <b>${money(a)}</b>${m?` · <span style="color:#b8860b">${m} of ${n} without ₹</span>`:''}`+a2); }); }catch(e){} return h; }; }
+/* ONE place for rental material: Material register gets "✎ Challan entry" (the Rental challans page) and "Item balance" (the Rental Register) as tabs under the same system boxes. Store cards open these tabs. */
+{ const o=lrViews; lrViews=function(){ const h=o.apply(this,arguments), v=state.ui.lrV||'sum'; return h.replace(/<\/div>$/,['ent','✎ Challan entry'].concat([]).length?`<span style="width:10px"></span><button class="wmc ${v==='ent'?'on':''}" onclick="setUI('lrV','ent')">✎ Challan entry</button><button class="wmc ${v==='itm'?'on':''}" onclick="setUI('lrV','itm')">Item balance</button></div>`:'</div>'); }; }
+{ const o=PAGES.lotReg; PAGES.lotReg=function(){ const v=state.ui.lrV; if(v!=='ent'&&v!=='itm') return o.apply(this,arguments);
+  let cards=''; try{ const t=lrTree(), e=t.indexOf('<div style="display:flex;gap:8px;margin:0 0 6px;align-items:center">'); cards=e>0?t.slice(0,e):''; }catch(er){}
+  const SY=rentalSystems(); let sel=state.ui.lrSys; if(!SY.some(s=>s.id===sel)) sel=SY[0]&&SY[0].id; state.ui.lrS=sel;
+  let body=''; try{ if(v==='ent'){ const k=state.ui.ledgerSys; state.ui.ledgerSys=sel; body=PAGES.ledger(); state.ui.ledgerSys=k; } else { const k=state.ui.rfS; state.ui.rfS=sel; state.ui.itemSys=sel; body=PAGES.items(); state.ui.rfS=k; } }catch(er){ console.warn(er); body='<p class="muted">Could not open.</p>'; }
+  body=body.replace(/<div class="crp"[^>]*>[\s\S]*?<\/div>/,'').replace(/<div class="chips"><label>System<\/label>[\s\S]*?<\/div>/,'').replace(/<b>System<\/b>[\s\S]*?<\/div>/,'');
+  const top=`<div class="panel"><div class="ph"><span>Material register – all systems</span><small>${v==='ent'?'type and edit challans here – every other view updates':'item-wise balance, BOQ, rates, “In store” tick'}</small></div><div class="pb"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 10px">${lrViews()}${cards}</div></div>`;
+  return top+body; }; }
+/* Store cards and old links open the register tabs */
+{ const o=PAGES.stkSum; PAGES.stkSum=function(){ return o.apply(this,arguments).replace(/onclick="go\('ledger'\)"/g,`onclick="state.ui.lrV='ent';go('lotReg')"`).replace(/onclick="go\('items'\)"/g,`onclick="state.ui.lrV='itm';go('lotReg')"`); }; }
 </script>
 </body>
 </html>
