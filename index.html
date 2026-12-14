@@ -661,7 +661,7 @@ select.dzin{width:auto;max-width:230px;text-align:left}
 <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="if(this.files[0])restoreBackup(this.files[0]);this.value=''">
 <input type="file" id="fsPick" style="display:none" onchange="fsOpenFile(this.files[0]);this.value=''">
 
-<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.14-1248"; window.__FORMTRACK_VERNAME="14 Dec 12:48"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
+<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.14-1307"; window.__FORMTRACK_VERNAME="14 Dec 13:07"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
 <script>
 /* FormTrack */
 const STORE_KEY = 'formtrack_data_v2';
@@ -14049,7 +14049,7 @@ function elMerge(id){ const x=lvO(id); if(!x) return; const R=elRows(x); if(R.le
   const q=s=>s.replace(/'/g,"\\'");
   const form=`<div class="pmq pmed" style="border:1px solid #dfe3ea;border-radius:10px;padding:10px 12px;margin:10px 0;background:#fbfcfe"><b style="font-size:13px">Element dates${M.cycleNo>1?' · cycle '+M.cycleNo+' (re-use)':''}</b> <small class="muted">– type or correct any date; the cycle, delays and the Work Done log follow</small>
    ${M.n>1?`<div style="margin:6px 0;padding:6px 10px;background:#fff3d6;border-radius:8px;font-size:12.5px">⚠ ${M.n} separate stage records for this element (${M.open} still open) – <a href="#" onclick="elMerge('${x.id}');return false"><b>merge into one</b></a></div>`:''}
-   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px">${EL_ST.map(([k,act,lab])=>`<label style="display:flex;flex-direction:column;font-size:11.5px;color:#5a6577">${lab}<input type="date" class="coi" value="${k==='deshutDate'&&M.assumed?'':(M[k]||'')}" onchange="elSetStage('${x.id}','${q(act)}',this.value)"></label>`).join('')}</div>
+   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px">${EL_ST.map(([k,act,lab])=>`<label style="display:flex;flex-direction:column;font-size:11.5px;color:#5a6577">${lab}<input type="date" class="coi" value="${k==='deshutDate'&&M.assumed?'':(M[k]||'')}" onchange="elDt(this,'${x.id}','${q(act)}')" onblur="elDtB(this,'${x.id}','${q(act)}')" onkeydown="if(event.key==='Enter')this.blur()"></label>`).join('')}</div>
    ${!M.n?`<div style="margin:6px 0;padding:6px 10px;background:#eef4fb;border-radius:8px;font-size:12.5px">📅 No stage dates for this element – dates come from your <b>day / week / month / one-time qty entries</b>: first ${M.shutDate?fmtD(M.shutDate):'—'}${M.deshutDate?' → done '+fmtD(M.deshutDate):''}. Good enough for monthly tracking – type a date in the boxes above only if you know it.</div>`:''}
    <small class="muted">Shuttering start also comes from the first qty entry (${M.shutDate?fmtD(M.shutDate):'—'}). Full cycle = shuttering start → de-shuttering done.</small></div>`;
   const k=h.indexOf('<table class="sheet" style="margin-top:8px">'); return k>0?h.slice(0,k)+form+h.slice(k):h+form; }; }
@@ -14566,6 +14566,14 @@ if(typeof M13_SITE!=='undefined') M13_SITE.forEach(r=>{ const L=r[1]; const i=L.
     if(e&&c&&c.gap!=null) h=h.replace(/(<tr><td class="muted" style="width:180px">Casting delay<\/td><td><b>[^<]*<\/b><\/td><\/tr>)/,'$1'+row('Waiting for casting',c.gap+' d'+(c.stl!=null?' <small class="muted">(steel work '+c.stl+' d)</small>':'')));
     if(e&&e.castDate&&!e.deshutDate&&x.stDone) h=h.replace(/(Marked completed by you<\/td><td><b>[^<]*)/,'$1 <small class="neg">– but De-shuttering done is not entered, so it stays open. Enter that date to close it.</small>');
   }catch(er){} return h; }; }
+
+/* FIX (Dec 14): Element dates could not be typed – the page saved and redrew after the first digit. Now it saves when you leave the box (or 1.5 s after a full date), and an emptied box removes that date. */
+let EL_DT=null;
+function elDt(el,id,act){ clearTimeout(EL_DT); const v=el.value; if(v&&+v.slice(0,4)<1990) return; EL_DT=setTimeout(()=>{ if(document.activeElement===el) return; elDtGo(id,act,v); },1500); }
+function elDtB(el,id,act){ clearTimeout(EL_DT); const v=el.value; if(v===el.defaultValue) return; if(v&&+v.slice(0,4)<1990){ toast('Type the full year, e.g. 2026'); return; } elDtGo(id,act,v); }
+function elDtGo(id,act,v){ if(v) return elSetStage(id,act,v); const x=lvO(id); if(!x) return; let n=0; elRows(x).forEach(r=>{ Object.keys(r.days||{}).forEach(k=>{ if(r.days[k].act===act){ r.days[k].act=''; n++; } }); if(n){ r._u=nowMs(); cyRecalc(r); } });
+  if(act==='Shuttering') elRows(x).forEach(r=>{ if(r.shutDate){ r.shutDate=''; r._u=nowMs(); cyRecalc(r); n++; } });
+  WBS_C=null; try{ clearCaches(); }catch(e){} save(); render(); toast(n?x.n+': '+act+' date removed':'Nothing to remove'); }
 </script>
 </body>
 </html>
