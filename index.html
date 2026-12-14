@@ -661,7 +661,7 @@ select.dzin{width:auto;max-width:230px;text-align:left}
 <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="if(this.files[0])restoreBackup(this.files[0]);this.value=''">
 <input type="file" id="fsPick" style="display:none" onchange="fsOpenFile(this.files[0]);this.value=''">
 
-<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.14-1206"; window.__FORMTRACK_VERNAME="14 Dec 12:06"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
+<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.14-1248"; window.__FORMTRACK_VERNAME="14 Dec 12:48"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
 <script>
 /* FormTrack */
 const STORE_KEY = 'formtrack_data_v2';
@@ -13517,7 +13517,7 @@ function pmFolderAuto(id){ const f=lvO(id); if(!f) return; delete f.stDone; lvTo
 /* BUG: a row with qty entered but NO total qty showed Completed (green). Now: no total → in progress until a total is set, stages finish, or it is marked completed */
 wmQtyDone=function(x){ if(!x) return false; if(x.stDone||lvPath(x.id).some(y=>y.stDone)) return true; const d=wbsD(x); if(!(d>0)) return false; const q=wbsQ(x); return q>0&&d>=q*0.999; };
 /* BUG: "Mark completed" did not turn an element green while a Daily Labour / map cycle was still open (showed Late). Completed now always wins. */
-{ const o=wmStatus; wmStatus=function(x,I,leafN){ if(x&&(x.stDone||lvPath(x.id).slice(0,-1).some(y=>y.stDone))&&!lvKids(x.id).length) { const r=o.apply(this,arguments); return {k:'done',e:r&&r.e}; } return o.apply(this,arguments); }; }
+{ const o=wmStatus; wmStatus=function(x,I,leafN){ if(x&&(x.stDone||lvPath(x.id).slice(0,-1).some(y=>y.stDone))&&!lvKids(x.id).length&&!(()=>{ try{ const M=elStage(x,false); return M.castDate&&!M.deshutDate; }catch(e){ return false; } })()) { const r=o.apply(this,arguments); return {k:'done',e:r&&r.e}; } return o.apply(this,arguments); }; }
 /* BUG: when a row with work was split (children added), its qty, stages and "Completed" stayed on the folder – the new rows got nothing, or all showed Completed. Now the folder offers to move them to one of its rows. */
 function lvOwnWork(x){ if(!x||!lvKids(x.id).length) return null; const E=state.execution.filter(e=>e.wbs===x.id), q=E.reduce((a,e)=>a+wbsQE(e,x),0), cy=E.filter(e=>e.cyc);
   if(!E.length&&!x.stDone) return null; return {E,q,cy,done:x.stDone||''}; }
@@ -13535,7 +13535,7 @@ function lvOwnBanner(x){ const W=lvOwnWork(x); if(!W) return ''; const K=wmLeave
 { const o=PAGES.wbs; PAGES.wbs=function(){ const h=o.apply(this,arguments); const B=LV().map(lvOwnBanner).filter(Boolean).join(''); if(!B) return h; const k=h.indexOf('<div class="panel'); return k>0?h.slice(0,k)+B+h.slice(k):B+h; }; }
 /* BUG: an element marked Completed with its cycle still open (no de-shuttering entered) kept its folder "Late", and its end date ignored the last stage. Completed closes the cycle for status and dates (data not changed). */
 { const o=wmIndex; wmIndex=function(){ const I=o.apply(this,arguments), cache=new Map();
-  const fix=e=>{ if(e.deshutDate||!e.wbs) return e; const x=lvO(e.wbs); if(!x||!(x.stDone||lvPath(x.id).some(y=>y.stDone))) return e; if(cache.has(e)) return cache.get(e);
+  const fix=e=>{ if(e.deshutDate||!e.wbs||e.castDate) return e;   /* cast but de-shuttering done not entered = still working, even if marked */ const x=lvO(e.wbs); if(!x||!(x.stDone||lvPath(x.id).some(y=>y.stDone))) return e; if(cache.has(e)) return cache.get(e);
     const D=Object.keys(e.days||{}).sort(), st=(lvPath(x.id).filter(y=>y.stDone).map(y=>y.stDone).sort()[0])||x.stDone, last=D[D.length-1]||e.castDate||e.shutDate||st;
     const v=Object.assign(Object.create(e),{deshutDate:last,_byMark:1}); cache.set(e,v); return v; };
   I.forEach((L,k)=>I.set(k,L.map(fix))); return I; }; }
@@ -14556,6 +14556,16 @@ if(typeof M13_SITE!=='undefined') M13_SITE.forEach(r=>{ const L=r[1]; const i=L.
   return `<div class="wenote" style="font-size:12.5px;color:#475569;background:#f1f5f9;border-radius:8px;padding:8px 10px;margin:0 0 12px">This is the list of everything entered – edit or delete here. To enter work: <button class="btn sm p" onclick="go('wEntry')">＋ Work entry</button></div>`+h; }; }
 /* Not yet placed on the Progress Map and the Progress Register */
 ['tkMap','pReg'].forEach(k=>{ const o=PAGES[k]; if(!o) return; PAGES[k]=function(){ const h=o.apply(this,arguments); let b=''; try{ b=npBox(1); }catch(e){} if(!b) return h; const i=h.indexOf('<div class="panel"'); return i>=0?h.slice(0,i)+b+h.slice(i):b+h; }; });
+
+/* FIX (Dec 14): "Completed" only when De-shuttering done is entered. A cast element without that date stays open (blue / late) even if marked completed. */
+{ const o=wmQtyDone; wmQtyDone=function(x){ if(x&&!lvKids(x.id).length){ try{ const M=elStage(x,false); if(M.castDate&&!M.deshutDate) return false; }catch(e){} } return o.apply(this,arguments); }; }
+/* FIX: casting delay = shuttering done → casting, minus steel work time, minus the allowed day (steel fixing is a stage, not a formwork delay) */
+{ const o=cyCalc; cyCalc=function(R){ const c=o.apply(this,arguments); try{ if(c&&R&&R.steelDate&&R.castDate&&R.shutEnd&&R.steelDate<=R.castDate&&c.gap!=null){ const st=Math.max(0,cyDiff(R.steelDate,R.castDate)); c.stl=st; c.cD=Math.max(0,c.gap-st-cyAllow()); if(c.full!=null) c.net=Math.max(1,c.full-c.cD-c.dD-c.wD); } }catch(e){} return c; }; }
+{ const o=pmDetail; pmDetail=function(id,I){ let h=o.apply(this,arguments); try{ const x=lvO(id); if(!x||lvKids(x.id).length) return h; const i=pmInfo(x,I||wmIndex()), e=i.e, c=i.c;
+    const row=(a,b)=>`<tr><td class="muted" style="width:180px">${a}</td><td><b>${b}</b></td></tr>`;
+    if(e&&c&&c.gap!=null) h=h.replace(/(<tr><td class="muted" style="width:180px">Casting delay<\/td><td><b>[^<]*<\/b><\/td><\/tr>)/,'$1'+row('Waiting for casting',c.gap+' d'+(c.stl!=null?' <small class="muted">(steel work '+c.stl+' d)</small>':'')));
+    if(e&&e.castDate&&!e.deshutDate&&x.stDone) h=h.replace(/(Marked completed by you<\/td><td><b>[^<]*)/,'$1 <small class="neg">– but De-shuttering done is not entered, so it stays open. Enter that date to close it.</small>');
+  }catch(er){} return h; }; }
 </script>
 </body>
 </html>
