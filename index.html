@@ -661,7 +661,7 @@ select.dzin{width:auto;max-width:230px;text-align:left}
 <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="if(this.files[0])restoreBackup(this.files[0]);this.value=''">
 <input type="file" id="fsPick" style="display:none" onchange="fsOpenFile(this.files[0]);this.value=''">
 
-<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.15-0940"; window.__FORMTRACK_VERNAME="15 Dec 09:40"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
+<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.15-2049"; window.__FORMTRACK_VERNAME="15 Dec 20:49"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
 <script>
 /* FormTrack */
 const STORE_KEY = 'formtrack_data_v2';
@@ -2106,7 +2106,7 @@ PAGES.items=()=>{
   const cols=[{label:'In store',calc:i=>lockTick(i)},{key:'code',label:'Code',w:90},{key:'item',label:'Item',w:250},{key:'sqmPerNo',label:'Sqm / no',type:'number',r:1},{key:'kgPerNo',label:'Kg / no',type:'number',r:1},{key:'boq',label:'BOQ (nos)',type:'number',r:1}];
   if(pcs) cols.push({key:'ratePcDay',label:`Rate (${cur()}/pc/day)`,type:'number',r:1});
   else cols.push({key:'ratePcDay',label:`Vendor day rate (${cur()}/pc/day)`,type:'number',r:1});
-  cols.push({label:'Received',sumLabel:'Received (nos)',r:1,val:i=>T.get(i.id).r,calc:i=>fmtN(T.get(i.id).r)},{label:'Returned',sumLabel:'Returned (nos)',r:1,val:i=>T.get(i.id).d,calc:i=>fmtN(T.get(i.id).d)},
+  cols.push({label:'Received',sumLabel:'Received (nos)',r:1,val:i=>T.get(i.id).r,calc:i=>txLk('rent',i.id,{type:'Received'},fmtN(T.get(i.id).r))},{label:'Returned',sumLabel:'Returned (nos)',r:1,val:i=>T.get(i.id).d,calc:i=>T.get(i.id).d?txLk('rent',i.id,{type:'Dispatched'},fmtN(T.get(i.id).d)):fmtN(T.get(i.id).d)},
     {label:'On site',sumLabel:'On site (nos)',r:1,val:i=>T.get(i.id).bal,calc:i=>{const b=T.get(i.id).bal; return `<b class="${b<0?'neg':''}">${fmtN(b)}</b>`;}},
     {label:'Sqm on site',r:1,dec:2,val:i=>Math.max(0,T.get(i.id).bal)*num(i.sqmPerNo),calc:i=>num(i.sqmPerNo)?fmtN(Math.max(0,T.get(i.id).bal)*num(i.sqmPerNo),2):'—'},
     {label:'Last received',calc:i=>esc(T.get(i.id).lastR||'—')},{label:'Last returned',calc:i=>esc(T.get(i.id).lastD||'—')},
@@ -2395,7 +2395,7 @@ function assetRegisterPanel(){ const v=state.ui.assetView||'sheet', TY=assetType
     T.forEach((G,t)=>{ const TT={n:0,s:0,m:0}; out+=`<tr class="grp t1"><td class="v" colspan="10"><b>${esc(t.toUpperCase())}</b></td></tr>`;
       G.forEach((items,g)=>{ const S={n:0,s:0,m:0}; out+=`<tr class="grp"><td class="v" colspan="10"><b>${esc(g)}</b></td></tr>`;
         items.forEach((o,i)=>{ const m=Q.get(o.id)||new Map(), hold=[...m.values()].reduce((a,x)=>a+x,0), rec=ownedMove(o.id).in, n=aNos(o,hold), sq=aSqm(o,hold), mt=aMt(o,hold); S.n+=n; S.s+=sq; S.m+=mt;
-          out+=`<tr><td class="sn">${i+1}</td><td class="v"><b>${esc(o.item)}</b></td><td class="v">${esc(o.unit||'')}</td><td class="calc r">${num(o.unitWt)?fmtN(o.unitWt,3):'<span class="neg">—</span>'}</td><td class="calc r">${num(o.sqmPerNo)?fmtN(o.sqmPerNo,3):'—'}</td><td class="calc r">${f2(rec)}</td><td class="calc r"><b>${f2(hold)}</b></td><td class="calc r">${f2(sq)}</td><td class="calc r">${f3(mt)}</td></tr>`; });
+          out+=`<tr><td class="sn">${i+1}</td><td class="v"><b>${esc(o.item)}</b></td><td class="v">${esc(o.unit||'')}</td><td class="calc r">${num(o.unitWt)?fmtN(o.unitWt,3):'<span class="neg">—</span>'}</td><td class="calc r">${num(o.sqmPerNo)?fmtN(o.sqmPerNo,3):'—'}</td><td class="calc r"><a href="#" class="alnk" title="See the challan lines – correct a wrong qty here" onclick="assetLines('${o.id}');return false">${f2(rec)} ✎</a></td><td class="calc r"><b>${f2(hold)}</b></td><td class="calc r">${f2(sq)}</td><td class="calc r">${f3(mt)}</td></tr>`; });
         ['n','s','m'].forEach(k=>TT[k]+=S[k]); out+=`<tr class="sub"><td></td><td class="v" colspan="5">Sub total – ${esc(g)}</td><td class="calc r"><b>${f2(S.n)}</b></td><td class="calc r"><b>${f2(S.s)}</b></td><td class="calc r"><b>${f3(S.m)}</b></td></tr>`; });
       ['n','s','m'].forEach(k=>GT[k]+=TT[k]); out+=`<tr class="sub t1"><td></td><td class="v" colspan="5"><b>TOTAL – ${esc(t)}</b></td><td class="calc r"><b>${f2(TT.n)}</b></td><td class="calc r"><b>${f2(TT.s)}</b></td><td class="calc r"><b>${f3(TT.m)}</b></td></tr>`; });
     out+=`<tr class="gtot"><td></td><td class="v" colspan="5"><b>GRAND TOTAL</b></td><td class="calc r"><b>${f2(GT.n)}</b></td><td class="calc r"><b>${f2(GT.s)}</b></td><td class="calc r"><b>${f3(GT.m)}</b></td></tr>`;
@@ -2410,7 +2410,7 @@ function assetRegisterPanel(){ const v=state.ui.assetView||'sheet', TY=assetType
       G.forEach((items,g)=>{ const S=new Array(cols.length).fill(0); let sr=0,so=0,sh=0,ss=0,sm=0; out+=`<tr class="grp"><td class="v" colspan="${nc}"><b>${esc(g)}</b></td></tr>`;
         items.forEach((o,i)=>{ const m=R.get(o.id)||new Map(), vals=cols.map(c=>m.get(c)||0), rec=vals.reduce((a,x)=>a+x,0), out_=O.get(o.id)||0, hold=rec-out_;
           vals.forEach((x,k)=>S[k]+=x); sr+=rec; so+=out_; sh+=hold; ss+=aSqm(o,hold); sm+=aMt(o,hold);
-          out+=`<tr><td class="sn">${i+1}</td><td class="v"><b>${esc(o.item)}</b></td><td class="v">${esc(o.unit||'')}</td>${vals.map(x=>`<td class="calc r">${f2(x)}</td>`).join('')}<td class="calc r tdc"><b>${f2(rec)}</b></td><td class="calc r">${out_?'−'+f2(out_):'—'}</td><td class="calc r"><b>${f2(hold)}</b></td><td class="calc r">${f2(aSqm(o,hold))}</td><td class="calc r">${f3(aMt(o,hold))}</td></tr>`; });
+          out+=`<tr><td class="sn">${i+1}</td><td class="v"><b>${esc(o.item)}</b></td><td class="v">${esc(o.unit||'')}</td>${vals.map((x,k)=>`<td class="calc r">${x?`<a href="#" class="alnk" title="See / correct these lines" onclick='assetLines("${o.id}",${esc(JSON.stringify(AR?{area:cols[k]}:{loc:cols[k]}))});return false'>${f2(x)}</a>`:f2(x)}</td>`).join('')}<td class="calc r tdc"><b>${f2(rec)}</b></td><td class="calc r">${out_?'−'+f2(out_):'—'}</td><td class="calc r"><b>${f2(hold)}</b></td><td class="calc r">${f2(aSqm(o,hold))}</td><td class="calc r">${f3(aMt(o,hold))}</td></tr>`; });
         S.forEach((x,k)=>GT[k]+=x); gr+=sr; go+=so; gh+=sh; gs+=ss; gm+=sm;
         out+=`<tr class="sub"><td></td><td class="v" colspan="2">Sub total – ${esc(g)}</td>${S.map(x=>`<td class="calc r"><b>${f2(x)}</b></td>`).join('')}<td class="calc r"><b>${f2(sr)}</b></td><td class="calc r"><b>${so?'−'+f2(so):'—'}</b></td><td class="calc r"><b>${f2(sh)}</b></td><td class="calc r"><b>${f2(ss)}</b></td><td class="calc r"><b>${f3(sm)}</b></td></tr>`; }); });
     out+=`<tr class="gtot"><td></td><td class="v" colspan="2"><b>GRAND TOTAL</b></td>${GT.map(x=>`<td class="calc r"><b>${f2(x)}</b></td>`).join('')}<td class="calc r"><b>${f2(gr)}</b></td><td class="calc r"><b>${go?'−'+f2(go):'—'}</b></td><td class="calc r"><b>${f2(gh)}</b></td><td class="calc r"><b>${f2(gs)}</b></td><td class="calc r"><b>${f3(gm)}</b></td></tr>`;
@@ -2422,7 +2422,7 @@ function assetRegisterPanel(){ const v=state.ui.assetView||'sheet', TY=assetType
   const K=new Map(); tx.forEach(t=>{ const o=ownObj(t), sg=OWN_IN.test(t.type)?1:-1, k=(t.date||'')+'|'+(t.location||t.party||'')+'|'+(t.areaId||'')+'|'+(o.atype||'')+'|'+(sg>0?'in':'out'); if(!K.has(k)) K.set(k,{date:t.date||'',from:t.location||t.party||'',area:t.areaId?areaName(t.areaId):'',type:o.atype||'',sg,n:0,s:0,m:0,lines:0}); const r=K.get(k), q=num(t.qty); r.n+=aNos(o,q); r.s+=aSqm(o,q); r.m+=aMt(o,q); r.lines++; });
   let cn=0,cs=0,cm=0,out='',last=null;
   [...K.values()].forEach(r=>{ cn+=r.sg*r.n; cs+=r.sg*r.s; cm+=r.sg*r.m; const nd=r.date!==last; last=r.date;
-    out+=`<tr class="${nd?'dnew':''}"><td class="v">${nd?`<b>${r.date?fmtD(r.date):'No date (opening)'}</b>`:''}</td><td class="v">${r.sg>0?PILL('ok','Received'):PILL('wn','Out')} ${esc(r.from||'—')}</td><td class="v">${esc(r.area||'—')}</td><td class="v">${esc(r.type||'—')}</td><td class="calc r">${r.lines}</td><td class="calc r">${r.sg<0?'−':''}${f2(r.n)}</td><td class="calc r">${r.sg<0&&r.s?'−':''}${f2(r.s)}</td><td class="calc r">${r.sg<0&&r.m?'−':''}${f3(r.m)}</td><td class="calc r tdc"><b>${f2(cn)}</b></td><td class="calc r"><b>${f2(cs)}</b></td><td class="calc r"><b>${f3(cm)}</b></td></tr>`; });
+    out+=`<tr class="${nd?'dnew':''}"><td class="v">${nd?`<b>${r.date?fmtD(r.date):'No date (opening)'}</b>`:''}</td><td class="v">${r.sg>0?PILL('ok','Received'):PILL('wn','Out')} ${esc(r.from||'—')}</td><td class="v">${esc(r.area||'—')}</td><td class="v">${esc(r.type||'—')}</td><td class="calc r"><a href="#" class="alnk" title="See / correct these lines" onclick='assetLines("",${esc(JSON.stringify({date:r.date,loc:r.from,area:r.area,out:r.sg<0}))});return false'>${r.lines} ✎</a></td><td class="calc r">${r.sg<0?'−':''}${f2(r.n)}</td><td class="calc r">${r.sg<0&&r.s?'−':''}${f2(r.s)}</td><td class="calc r">${r.sg<0&&r.m?'−':''}${f3(r.m)}</td><td class="calc r tdc"><b>${f2(cn)}</b></td><td class="calc r"><b>${f2(cs)}</b></td><td class="calc r"><b>${f3(cm)}</b></td></tr>`; });
   h+=`<div class="tw tall"><table class="sheet asr"><thead><tr><th colspan="8" class="grp">This day</th><th colspan="3" class="grp tdc">Till date (holding)</th></tr><tr><th>Date</th><th>From / to</th><th>Area</th><th>Material type</th><th class="r">Lines</th><th class="r">Nos</th><th class="r">Sqm</th><th class="r">MT</th><th class="r">Nos</th><th class="r">Sqm</th><th class="r">MT</th></tr></thead><tbody>${out||'<tr><td colspan="11" class="calc">No entries yet.</td></tr>'}</tbody></table></div>`;
   return panel('Asset register – date-wise',h,'Nos · Sqm · MT by day and where from'); }
 async function assetExcel(){ try{ const L=assetLocs(), Q=assetQty(), T=assetTree(), CL=n=>XW.colL(n-1);
@@ -2529,10 +2529,10 @@ PAGES.machines=()=>{
   if(low.length) h+=`<div class="banner">${PILL('bd','LOW')} <span>Below minimum in store (counting open POs): ${low.map(m=>{ const qn=Math.max(1,num(m.minStore)-B.get(m.id).store-openPOQty(m.name)); return `<b>${esc(m.name)}</b> (${fmtN(B.get(m.id).store)} of ${fmtN(m.minStore)}) <button class="btn sm p" onclick="raisePR('${esc(m.name).replace(/'/g,"\\'")}',${qn},'Nos',${num(m.unitValue)},'Machinery')">Raise PR for ${fmtN(qn)}</button>`; }).join(' · ')}</span></div>`;
   h+=panel('Machine & tool register',table('machines',[
     {key:'name',label:'Machine / tool',w:150},{key:'model',label:'Make / model',w:120},{key:'unitValue',label:`Value per no (${cur()})`,type:'number',r:1},{key:'minStore',label:'Min. in store',type:'number',r:1},
-    ...(state.machineTx.some(t=>/^Available on takeover/.test(t.type))?[{label:'Available on takeover',r:1,calc:m=>fmtN(B.get(m.id).open+B.get(m.id).openV)}]:[]),{label:'Purchased',r:1,calc:m=>fmtN(B.get(m.id).buy)},{label:'Transfer in',r:1,calc:m=>fmtN(B.get(m.id).tin)},
+    ...(state.machineTx.some(t=>/^Available on takeover/.test(t.type))?[{label:'Available on takeover',r:1,calc:m=>fmtN(B.get(m.id).open+B.get(m.id).openV)}]:[]),{label:'Purchased',r:1,calc:m=>B.get(m.id).buy?txLk('mach',m.id,{type:'Received (purchase)'},fmtN(B.get(m.id).buy)):fmtN(0)},{label:'Transfer in',r:1,calc:m=>B.get(m.id).tin?txLk('mach',m.id,{type:'Received (transfer in)'},fmtN(B.get(m.id).tin)):fmtN(0)},
     {label:'With vendors',r:1,calc:m=>{const x=B.get(m.id).withV; return x?`<b>${fmtN(x)}</b>`:'—';}},{label:'In repair',r:1,calc:m=>{const x=B.get(m.id).inRep; return x?fmtN(x):'—';}},
     {label:'Damaged',r:1,calc:m=>{const x=B.get(m.id).damaged; return x?`<span class="neg">${fmtN(x)}</span>`:'—';}},{label:'Transferred out',r:1,calc:m=>{const x=B.get(m.id).out; return x?fmtN(x):'—';}},
-    {label:'In store',r:1,calc:m=>{const x=B.get(m.id).store; return `<b class="${x<0?'neg':''}">${fmtN(x)}</b>`;}},{label:'On order (open PO)',r:1,calc:m=>{const x=openPOQty(m.name); return x?`<a href="#" onclick="state.ui.prFilter='Open';go('prpo');return false">${fmtN(x)}</a>`:'—';}},{label:'Total on site',r:1,calc:m=>fmtN(B.get(m.id).total)},
+    {label:'In store',r:1,calc:m=>{const x=B.get(m.id).store; return `<b class="${x<0?'neg':''}">${txLk('mach',m.id,{},fmtN(x))}</b>`;}},{label:'On order (open PO)',r:1,calc:m=>{const x=openPOQty(m.name); return x?`<a href="#" onclick="state.ui.prFilter='Open';go('prpo');return false">${fmtN(x)}</a>`:'—';}},{label:'Total on site',r:1,calc:m=>fmtN(B.get(m.id).total)},
     {label:'Stock value',r:1,money:1,val:m=>B.get(m.id).valTotal,calc:m=>money(B.get(m.id).valTotal)},{key:'remarks',label:'Remarks'}]),'Add each machine type once');
   h+=panel('Movements – purchase, transfer, issue, return, repair, damage',table('machineTx',[
     {key:'date',label:'Date',type:'date'},{key:'machineId',label:'Machine / tool',type:'machine',w:170},{key:'type',label:'Movement',type:'select',options:MACH_TX},{key:'qty',label:'Qty',type:'number',r:1},
@@ -3006,12 +3006,12 @@ function skStockTable(k){ const S=SK[k], its=S.items(), B=new Map(its.map(i=>[i.
     ...(k!=='mach'&&!window.SK_SIMPLE?[{label:'Count in store today',calc:i=>{ const t=physToday(k,i.id), x=t?(physList(pkind(k),i.id).find(y=>y.t===t)||{}):null;
       return `<input type="number" step="any" inputmode="decimal" class="c r cnt" data-cid="${i.id}" onfocus="this.select()" value="${t?num(t.qty):''}" onkeydown="if(event.key==='Enter'||(event.key==='Tab'&&!event.shiftKey)){ const L=[...document.querySelectorAll('input.cnt')]; const n=L[L.indexOf(this)+1]; window.CNT_NEXT=n?n.dataset.cid:null; if(event.key==='Enter'){ event.preventDefault(); if(n) n.focus(); else this.blur(); } }" placeholder="type count" title="what you counted in the store today – saved as a physical stock count" onchange="physSet('${k}','${i.id}',this.value)">`; }}]:[]),
     ...(k!=='mach'&&!window.SK_SIMPLE?[{label:'Difference (count − register)',r:1,calc:i=>{ const t=lastCount(k,i.id); if(!t||i.regQty==null||i.regQty==='') return '—'; const d=num(t.qty)-num(i.regQty); return Math.abs(d)<1e-9?'<span class="ok-t">✓ matches</span>':`<b class="${d<0?'neg':''}">${d>0?'+':''}${fmtN(d,Math.abs(d-Math.round(d))>1e-9?2:0)} ${d<0?'short':'excess'}</b>${t.date!==todayStr()?` <small>(count ${fmtD(t.date)})</small>`:''}`; }}]:[]),
-    {label:'In store',r:1,calc:i=>{const x=B.get(i.id).st; return `<b class="${x<0?'neg':''}">${fmtN(x,Math.abs(x-Math.round(x))>1e-9?2:0)}</b>`;}},
+    {label:'In store',r:1,calc:i=>{const x=B.get(i.id).st; return `<b class="${x<0?'neg':''}">${txLk(k,i.id,{},fmtN(x,Math.abs(x-Math.round(x))>1e-9?2:0))}</b>`;}},
     ...(k!=='cons'&&k!=='own'?[{label:k==='mach'?'With vendors':'With contractors',r:1,calc:i=>fmtN(B.get(i.id).out)}]:[]),...(k==='mach'?[{label:'In repair',r:1,calc:i=>fmtN(B.get(i.id).rep)}]:[]),
     ...(k!=='cons'?[{label:'Damaged',r:1,calc:i=>{const x=B.get(i.id).dmg; return x?`<span class="neg">${fmtN(x)}</span>`:'0';}}]:[]),...(k==='mat'?[{label:'Missing',r:1,calc:i=>{const x=B.get(i.id).mis; return x?`<span class="neg">${fmtN(x)}</span>`:'0';}}]:[]),
     {label:'Arrived till now',r:1,calc:i=>{ const A=arrived(k,i.id), pb=`<button class="btn sm" title="Add what arrived in store" onclick="arrDlg('${k}','${i.id}')">＋</button>`; if(!A.tot) return pb; const bits=[A.po?'purchase '+fmtN(A.po):'',A.nop?'source not known '+fmtN(A.nop):'',A.cy?'central yard '+fmtN(A.cy):'',A.tin?'site transfer '+fmtN(A.tin):''].filter(Boolean).join(' · ');
-      return `<b>${fmtN(A.tot)}</b> ${pb}<br><small class="muted">${bits}${A.last?` · last ${fmtD(A.last.date)}: ${fmtN(goodQ(A.last))}${A.last.supplier||A.last.site||A.last.party?' from '+esc(A.last.supplier||A.last.site||A.last.party):''}`:''}</small>`; }},
-    {label:'Issued / used',r:1,calc:i=>{ const q=state[S.arr].filter(t=>t[S.key]===i.id&&t.type===S.iss).reduce((a,t)=>a+num(t.qty),0); return q?fmtN(q):'—'; }},
+      return `<b>${txLk(k,i.id,{dir:'in'},fmtN(A.tot))}</b> ${pb}<br><small class="muted">${bits}${A.last?` · last ${fmtD(A.last.date)}: ${fmtN(goodQ(A.last))}${A.last.supplier||A.last.site||A.last.party?' from '+esc(A.last.supplier||A.last.site||A.last.party):''}`:''}</small>`; }},
+    {label:'Issued / used',r:1,calc:i=>{ const q=state[S.arr].filter(t=>t[S.key]===i.id&&t.type===S.iss).reduce((a,t)=>a+num(t.qty),0); return q?txLk(k,i.id,{type:S.iss},fmtN(q)):'—'; }},
     {label:'On order (PO, not received)',r:1,calc:i=>{ const o=itemOrders(S.name(i)); return o.onOrder?`<b>${fmtN(o.onOrder)}</b>`:'—'; }},
     {label:'PR – PO not raised',r:1,calc:i=>{ const o=itemOrders(S.name(i)); return o.toPO?`<b class="neg">${fmtN(o.toPO)}</b>`:'—'; }},
     {label:'Still to receive',r:1,calc:i=>{ const o=itemOrders(S.name(i)), t=o.onOrder+o.toPO; return t?`<b>${fmtN(t)}</b> <small class="muted">${esc(o.prs)}</small>`:'—'; }},{label:'Status',calc:st}];
@@ -13184,7 +13184,7 @@ function lrByArea(sid){ const {TX,A,IT}=lrArea(sid), used=[...new Set(TX.map(t=>
   const q=(it,a,type)=>TX.filter(t=>t.itemId===it.id&&(t.areaId||'')===a&&t.type===type).reduce((x,t)=>x+num(t.nos),0); let g='', n=0;
   const body=used.map(it=>{ let h=''; if(lrGroup(it)!==g){ g=lrGroup(it); h=`<tr><td colspan="${4+A.length*3+3}" style="background:#eef2f7;font-weight:700">${esc(g)}</td></tr>`; } n++;
     const tr=A.reduce((x,a)=>x+q(it,a,'Received'),0), td=A.reduce((x,a)=>x+q(it,a,'Dispatched'),0);
-    return h+`<tr><td class="r">${n}</td><td>${esc(it.code||'')}</td><td class="lrd">${esc(it.item||'')}</td><td class="r">${num(it.sqmPerNo)?fmtN(num(it.sqmPerNo),3):'—'}</td>${A.map(a=>{ const r=q(it,a,'Received'), d=q(it,a,'Dispatched'); return `<td class="r">${r||'<span class="muted">-</span>'}</td><td class="r dis">${d||'<span class="muted">-</span>'}</td><td class="r"><b>${r-d||(r?0:'')}</b></td>`; }).join('')}<td class="r lrt">${tr}</td><td class="r lrt dis">${td||'-'}</td><td class="r lrt"><b>${tr-td}</b></td></tr>`; }).join('');
+    return h+`<tr><td class="r">${n}</td><td>${esc(it.code||'')}</td><td class="lrd">${esc(it.item||'')}</td><td class="r">${num(it.sqmPerNo)?fmtN(num(it.sqmPerNo),3):'—'}</td>${A.map(a=>{ const r=q(it,a,'Received'), d=q(it,a,'Dispatched'); return `<td class="r">${r?txLk('rent',it.id,{area:a,type:'Received'},r):'<span class="muted">-</span>'}</td><td class="r dis">${d?txLk('rent',it.id,{area:a,type:'Dispatched'},d):'<span class="muted">-</span>'}</td><td class="r"><b>${r-d||(r?0:'')}</b></td>`; }).join('')}<td class="r lrt">${tr?txLk('rent',it.id,{type:'Received'},tr):tr}</td><td class="r lrt dis">${td?txLk('rent',it.id,{type:'Dispatched'},td):'-'}</td><td class="r lrt"><b>${tr-td}</b></td></tr>`; }).join('');
   return `<div class="lrw"><table><thead><tr><th rowspan="2">#</th><th rowspan="2">Item</th><th rowspan="2">Description</th><th rowspan="2" class="r">Sqm / pc</th>${A.map(a=>`<th colspan="3" style="text-align:center">${a?esc(areaName(a)):'no area'}</th>`).join('')}<th colspan="3" style="text-align:center">ALL AREAS</th></tr><tr>${[...A,'_'].map(()=>`<th class="r">Received</th><th class="r dis">Dispatched</th><th class="r">Balance</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`; }
 function lrCheck(sid){ const D=lrLots(sid,'Dispatched').concat(lrLots(sid,'Received')), IT=new Map((state.items||[]).map(i=>[i.id,i])); const bad=[];
   D.forEach(l=>l.tx.forEach(t=>{ const v=t.vNos!=null&&t.vNos!==''?num(t.vNos):null, g=t.gpNos!=null&&t.gpNos!==''?num(t.gpNos):null; if((v!=null&&v!==num(t.nos))||(g!=null&&g!==num(t.nos))) bad.push({l,t,v,g}); }));
@@ -13831,10 +13831,10 @@ function rxForm(){ if(!RX) return ''; const rec=RX.type==='Received', s=sysObj(R
   if(!RX) return h; const i=h.indexOf('＋ New system</button></span>'); if(i<0) return rxForm()+h; const j=h.indexOf('</div>',i)+6; return h.slice(0,j)+rxForm()+h.slice(j); }; }
 /* NEW: ONE entry place – Store › Received & Dispatch entry. Register tabs (Rental · Company asset · Tools & equipment · Consumables · Material only if used), Received / Dispatched, one challan = one save. The Material register keeps only viewing. */
 const IO_REG=()=>[['rent','Rental'],['own','Company asset'],['mach','Tools & equipment'],['cons','Consumables']].concat((state.storeItems||[]).length||(state.storeTx||[]).some(t=>/purchase/i.test(t.type||''))?[['mat','Material']]:[]);
-const IO_TY={ own:{in:[['Received (purchase)','Purchase'],['Received (other site)','From other site']],out:[['Dispatched (other site)','To other site']]},
-  mach:{in:[['Received (purchase)','Purchase'],['Received (transfer in)','From other site']],out:[['Transferred out','To other site'],['Returned to supplier','Back to supplier']]},
-  cons:{in:[['Received','Purchase'],['Transfer in (other site)','From other site']],out:[['Transfer out (other site)','To other site'],['Returned to vendor','Back to vendor']]},
-  mat:{in:[['Received (purchase)','Purchase'],['Transfer in (other site)','From other site']],out:[['Transfer out (other site)','To other site'],['Returned to supplier','Back to supplier']]} };
+const IO_TY={ own:{in:[['Received (purchase)','Purchase'],['Received (other site)','Transfer – from site / yard']],out:[['Dispatched (other site)','Transfer – to site / yard']]},
+  mach:{in:[['Received (purchase)','Purchase'],['Received (transfer in)','Transfer – from site / yard']],out:[['Transferred out','Transfer – to site / yard'],['Returned to supplier','Back to supplier']]},
+  cons:{in:[['Received','Purchase'],['Transfer in (other site)','Transfer – from site / yard']],out:[['Transfer out (other site)','Transfer – to site / yard'],['Returned to vendor','Back to vendor']]},
+  mat:{in:[['Received (purchase)','Purchase'],['Transfer in (other site)','Transfer – from site / yard']],out:[['Transfer out (other site)','Transfer – to site / yard'],['Returned to supplier','Back to supplier']]} };
 let IOF=null;
 function ioK(){ const R=IO_REG().map(x=>x[0]); return R.includes(state.ui.ioK)?state.ui.ioK:'rent'; }
 function ioDir(){ return state.ui.ioD==='out'?'out':'in'; }
@@ -13845,7 +13845,7 @@ function ioSave(){ const F=IOF, S=SK[F.k], L=Object.entries(F.q).filter(([k,v])=
   if(state[S.arr].some(t=>t.date===F.date&&String(t.doc||'').trim()===doc&&t.type===F.ty)&&!confirm(doc+' of '+fmtD(F.date)+' is already entered. Add again?')) return;
   if(F.d==='out'){ const over=L.find(([id,v])=>{ const o=skObj(F.k,id); return o&&v>num(S.bal(o).st)+1e-9; }); if(over&&!confirm(S.name(skObj(F.k,over[0]))+': '+over[1]+' is more than in store ('+fmtN(S.bal(skObj(F.k,over[0])).st)+'). Save anyway?')) return; }
   const site=/other site|transfer/i.test(F.ty);
-  L.forEach(([id,v])=>state[S.arr].push({id:uid(),_u:nowMs(),date:F.d==='in'?(F.d2||F.date):F.date,docDate:F.date,rcvDate:F.d==='out'?F.d2:'',type:F.ty,[S.key]:id,qty:v,doc,supplier:site?'':F.party,site:site?F.party:'',contractorId:'',areaId:'',remarks:num(F.tr)?'Transport ₹'+num(F.tr):''}));
+  L.forEach(([id,v])=>state[S.arr].push({id:uid(),_u:nowMs(),date:F.d==='in'?(F.d2||F.date):F.date,docDate:F.date,rcvDate:F.d==='out'?F.d2:'',type:F.ty,[S.key]:id,qty:v,doc,supplier:site?'':F.party,site:site?F.party:'',...(F.k==='own'&&site&&F.party?{location:F.party.trim()}:{}),contractorId:'',areaId:'',remarks:num(F.tr)?'Transport ₹'+num(F.tr):''}));
   if(num(F.tr)>0){ (state.transport=state.transport||[]).push({id:uid(),_u:nowMs(),date:F.date,systemId:'',areaId:'',amount:num(F.tr),dir:F.d==='in'?'Received':'Dispatched',ref:doc+' · '+S.label}); }
   const n=L.length; IOF=null; try{ clearCaches(); }catch(e){} save(); toast(S.label+' · '+doc+' saved · '+n+' items'); render(); }
 function ioForm(){ if(!IOF||IOF.k!==ioK()||IOF.d!==ioDir()) ioNew(); const F=IOF, S=SK[F.k], rec=F.d==='in', col=rec?'#1e7a4f':'#b4472f', Fq=(F.f||'').toLowerCase(), site=/other site|transfer/i.test(F.ty);
@@ -13855,7 +13855,7 @@ function ioForm(){ if(!IOF||IOF.k!==ioK()||IOF.d!==ioDir()) ioNew(); const F=IOF
    .rxt{max-height:46vh;overflow:auto;margin:6px 14px}.rxt input.coi{width:90px;text-align:right}.rxb{display:flex;gap:10px;align-items:center;padding:10px 140px 12px 14px;border-top:1px solid #e3e8ef;flex-wrap:wrap}</style><div class="rxf" style="border-color:${col}"><div class="rxh" style="background:${col}"><b>${rec?'⬇ Received':'⬆ Dispatched'} · ${esc(S.label)}</b></div>
   <div class="rxg"><label>${rec?'Came as':'Going as'}<select class="coi" onchange="ioSet('ty',this.value,1)">${IO_TY[F.k][F.d].map(([v,l])=>`<option value="${v}" ${F.ty===v?'selected':''}>${l}</option>`).join('')}</select></label>
    <label>Challan / bill no.<input class="coi" value="${esc(F.doc)}" onchange="ioSet('doc',this.value)" placeholder="DC / invoice"></label><label>${rec?'Challan / bill date':'Dispatch date'}<input type="date" class="coi" value="${F.date}" onchange="ioSet('date',this.value)"></label><label>${rec?'Received at site':(site?'Received at other site':'Supplier received date')}<input type="date" class="coi" value="${F.d2||''}" onchange="ioSet('d2',this.value)">${rec?ioQk(F):'<span class="muted" style="font-size:11px">fill later if not known</span>'}</label>
-   <label>${site?(rec?'From site':'To site'):(rec?'Supplier':'Supplier / vendor')}<input class="coi" value="${esc(F.party)}" onchange="ioSet('party',this.value)"></label>
+   <label>${site?(rec?'From site / yard':'To site / yard'):(rec?'Supplier':'Supplier / vendor')}<input class="coi" list="ioPL" value="${esc(F.party)}" onchange="ioSet('party',this.value)" placeholder="pick or type"><datalist id="ioPL">${ioParties(F.k,site).map(x=>`<option value="${esc(x)}">`).join('')}</datalist></label>
    <label>Transport ₹ (truck)<input type="number" class="coi" value="${F.tr}" placeholder="optional" onchange="ioSet('tr',this.value)"></label></div>
   <div class="chips" style="padding:4px 14px"><input class="qei" style="width:260px" placeholder="Search item…" value="${esc(F.f)}" onchange="ioSet('f',this.value,1)"><label class="dzck"><input type="checkbox" ${F.on?'checked':''} onchange="ioSet('on',this.checked,1)"> Only items in store</label><span class="muted" style="margin-left:auto">${I.length} items · new item? <a href="#" onclick="setUI('ioM','items');return false">add in Items</a></span></div>
   <div class="rxt"><table class="sheet"><thead><tr><th>Item</th><th>Unit</th><th class="r">In store now</th><th class="r">Qty in this challan</th></tr></thead><tbody>
@@ -14001,7 +14001,7 @@ function lrAreaDates(sid,a){ const IT=new Map(state.items.map(i=>[i.id,i])), TX=
   TX.forEach(t=>{ const k=t.date+'|'+t.type+'|'+(t.doc||'—'); const g=G.get(k)||{d:t.date,ty:t.type,doc:t.doc||'—',n:0,s:0,c:0}; g.n+=num(t.nos); g.s+=num(t.nos)*num((IT.get(t.itemId)||{}).sqmPerNo); g.c++; G.set(k,g); });
   const L=[...G.values()].sort((x,y)=>x.d.localeCompare(y.d)||(x.ty==='Received'?-1:1)); let bn=0,bs=0,ri=0,rs=0,di=0,ds=0;
   const rows=L.map(g=>{ const r=g.ty==='Received'; if(r){ bn+=g.n; bs+=g.s; ri+=g.n; rs+=g.s; } else { bn-=g.n; bs-=g.s; di+=g.n; ds+=g.s; }
-    return `<tr><td>${fmtD(g.d)}</td><td><b>${esc(g.doc)}</b></td><td class="r">${g.c}</td><td class="r">${r?fmtN(g.n):''}</td><td class="r">${r?fmtN(g.s,2):''}</td><td class="r dis">${r?'':fmtN(g.n)}</td><td class="r dis">${r?'':fmtN(g.s,2)}</td><td class="r"><b>${fmtN(bn)}</b></td><td class="r"><b>${fmtN(bs,2)}</b></td></tr>`; }).join('');
+    return `<tr><td>${fmtD(g.d)}</td><td><b>${esc(g.doc)}</b></td><td class="r">${txLk('rent','',{sys:sid,area:a,date:g.d,type:g.ty,doc:g.doc==='—'?'':g.doc},g.c+' ✎')}</td><td class="r">${r?fmtN(g.n):''}</td><td class="r">${r?fmtN(g.s,2):''}</td><td class="r dis">${r?'':fmtN(g.n)}</td><td class="r dis">${r?'':fmtN(g.s,2)}</td><td class="r"><b>${fmtN(bn)}</b></td><td class="r"><b>${fmtN(bs,2)}</b></td></tr>`; }).join('');
   return `<div class="lrw lrad" style="max-height:60vh"><style>.lrad table{width:100%;min-width:0!important;table-layout:auto}.lrad th,.lrad td{position:static!important;width:auto!important;min-width:0!important;max-width:none!important}.lrad .r{text-align:right!important}</style><table><thead><tr><th rowspan="2">Date</th><th rowspan="2">Challan</th><th rowspan="2" class="r">Lines</th><th colspan="2" style="text-align:center">Received</th><th colspan="2" class="dis" style="text-align:center">Dispatched</th><th colspan="2" style="text-align:center">Balance in ${a?esc(areaName(a)):'area not given'}</th></tr><tr><th class="r">Nos</th><th class="r">Sqm</th><th class="r dis">Nos</th><th class="r dis">Sqm</th><th class="r">Nos</th><th class="r">Sqm</th></tr></thead>
    <tbody>${rows||'<tr><td colspan="9" class="muted">Nothing in this area.</td></tr>'}<tr style="background:#fbe9df"><td colspan="3"><b>TOTAL</b></td><td class="r"><b>${fmtN(ri)}</b></td><td class="r"><b>${fmtN(rs,2)}</b></td><td class="r"><b>${fmtN(di)}</b></td><td class="r"><b>${fmtN(ds,2)}</b></td><td class="r"><b>${fmtN(bn)}</b></td><td class="r"><b>${fmtN(bs,2)}</b></td></tr></tbody></table></div>
    <p class="muted" style="font-size:12px;margin:6px 0 0">Sqm = nos × sqm / pc of each item. Received = receipt challan lines given this area · Dispatched = return challan lines given this area · Balance runs date by date.</p>`; }
@@ -14590,6 +14590,131 @@ const LATE_RING='box-shadow:0 0 0 3px #c0392b;position:relative;';
     return h.replace(/(<button class="pmt[^"]*"[^>]*>)/,'$1<span style="position:absolute;top:-7px;right:-6px;background:#c0392b;color:#fff;font:700 9px/1 sans-serif;padding:2px 4px;border-radius:6px">LATE</span>'); }; }
 { const o=pmDetail; pmDetail=function(id,I){ let h=o.apply(this,arguments); try{ const x=lvO(id); if(!x||lvKids(x.id).length) return h; const s=wmStatus(x,I||wmIndex(),1); if(s.k!=='late'||!PM_C[s.stage]) return h;
     return h.replace(/<span class="pmdot" style="background:[^"]*"><\/span>/,`<span class="pmdot" style="background:${PM_C[s.stage]};${LATE_RING.replace('3px','2px')}"></span>`); }catch(e){ return h; } }; }
+
+/* =====================================================================================================
+   NEW (Dec 15) – whole app, every page with a wide table:
+   1) a horizontal scrollbar FIXED at the bottom of the screen (no need to scroll down to find it)
+   2) Excel-style "fx" box: shows the FULL text of the cell you are typing in, and you can type there
+   3) click-and-drag (grab) on a table to move it left / right / up / down
+   ===================================================================================================== */
+(function(){
+  if(typeof document==='undefined') return;
+  const css=document.createElement('style'); css.textContent=`
+  #xsb{position:fixed;bottom:0;height:18px;z-index:60;background:#e2e8f0;border-top:1px solid #cbd5e1;display:none;touch-action:none}
+  #xsb>div{position:absolute;top:3px;height:12px;border-radius:6px;background:#64748b;cursor:grab;min-width:30px}#xsb>div:hover,#xsb>div.on{background:#1e40af}
+  #fxb{position:fixed;top:0;z-index:70;display:none;align-items:center;gap:8px;background:#fff;border-bottom:2px solid #1e40af;box-shadow:0 4px 14px rgba(15,23,42,.12);padding:6px 10px}
+  #fxb b{font:italic 700 14px Georgia,serif;color:#1e40af;padding:0 6px;border-right:1px solid #cbd5e1}
+  #fxb span{font-size:12px;color:#475569;white-space:nowrap;max-width:32%;overflow:hidden;text-overflow:ellipsis}
+  #fxb input{flex:1;min-width:0;font:14px inherit;padding:7px 9px;border:1px solid #93a3b8;border-radius:6px;background:#fffef5}
+  .xgrab{cursor:grab}.xgrabbing,.xgrabbing *{cursor:grabbing!important;user-select:none!important}`;
+  document.head.appendChild(css);
+  const sb=document.createElement('div'); sb.id='xsb'; sb.innerHTML='<div></div>'; document.body.appendChild(sb);
+  const fx=document.createElement('div'); fx.id='fxb'; fx.innerHTML='<span></span><input type="text" autocomplete="off">'; document.body.appendChild(fx);
+  const fxIn=fx.querySelector('input'), fxLb=fx.querySelector('span');
+  let cur=null, cell=null, lock=false;
+  const isScroller=el=>{ if(!el||el===document.body||el.id==='main') return false; const s=getComputedStyle(el); return /(auto|scroll)/.test(s.overflowX)&&el.scrollWidth>el.clientWidth+4; };
+  function scrollers(){ const S=[], root=document.getElementById('main')||document.body; root.querySelectorAll('div,section,form,ul').forEach(e=>{ if(e.scrollWidth>e.clientWidth+4&&e.clientHeight>40&&isScroller(e)&&!S.some(z=>z.contains(e))) S.push(e); }); return S; }
+  let scT=0; const refreshSC=()=>{ clearTimeout(scT); scT=setTimeout(()=>{ SC=scrollers(); later(); },120); };
+  let SC=[];
+  function pick(){ const vh=innerHeight; let best=null;
+    SC.forEach(w=>{ const r=w.getBoundingClientRect(); if(r.top<vh-40&&r.bottom>vh-2&&r.height>60){ if(!best||r.top>best.getBoundingClientRect().top) best=w; } });
+    if(best!==cur){ cur=best; } if(!cur){ sb.style.display='none'; return; }
+    const r=cur.getBoundingClientRect(); sb.style.display='block'; sb.style.left=Math.max(0,r.left)+'px'; sb.style.width=Math.min(r.width,innerWidth-Math.max(0,r.left))+'px';
+    thumb(); }
+  function thumb(){ if(!cur) return; const T=sb.clientWidth, w=Math.max(30,T*cur.clientWidth/cur.scrollWidth), mx=Math.max(1,cur.scrollWidth-cur.clientWidth); sb.firstChild.style.width=w+'px'; sb.firstChild.style.left=((T-w)*cur.scrollLeft/mx)+'px'; }
+  let tg=null; sb.addEventListener('pointerdown',e=>{ if(!cur) return; const T=sb.clientWidth, w=sb.firstChild.offsetWidth, mx=cur.scrollWidth-cur.clientWidth;
+    if(e.target===sb){ const x=e.clientX-sb.getBoundingClientRect().left; cur.scrollLeft=mx*Math.min(1,Math.max(0,(x-w/2)/Math.max(1,T-w))); thumb(); }
+    tg={x:e.clientX,l:cur.scrollLeft,k:mx/Math.max(1,T-w)}; sb.firstChild.classList.add('on'); sb.setPointerCapture(e.pointerId); e.preventDefault(); });
+  sb.addEventListener('pointermove',e=>{ if(!tg||!cur) return; cur.scrollLeft=tg.l+(e.clientX-tg.x)*tg.k; thumb(); });
+  sb.addEventListener('pointerup',()=>{ tg=null; sb.firstChild.classList.remove('on'); });
+  
+  let rq=0; const later=()=>{ if(rq) return; rq=requestAnimationFrame(()=>{ rq=0; try{ pick(); posFx(); }catch(e){} }); };
+  document.addEventListener('scroll',e=>{ if(e.target===cur) thumb(); later(); },true);
+  addEventListener('resize',refreshSC); new MutationObserver(()=>{ refreshSC(); if(cell&&!document.body.contains(cell)) hideFx(); }).observe(document.getElementById('main')||document.body,{childList:true,subtree:true});
+  /* fx box */
+  const okCell=el=>el&&el.tagName==='INPUT'&&/^(text|number|)$/.test(el.type||'')&&!el.closest('#fxb,#cfm .lkf')&&!['psq','askq','npQ'].includes(el.id)&&el.offsetParent!==null;
+  const needFx=el=>el.closest('table')||el.clientWidth<170||el.scrollWidth>el.clientWidth+2;
+  function label(el){ try{ if(!el.closest('table')){ const l=el.closest('label'); const t=l?[...l.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join(' ').trim():''; return t||el.placeholder||''; } const td=el.closest('td,th'), tr=el.closest('tr'), tb=el.closest('table'); const i=[...tr.children].indexOf(td); const hr=tb.querySelector('thead tr')||tb.querySelector('tr'); let h=hr&&hr.children[i]?hr.children[i].innerText.split('\n')[0].replace(/[▾▴▼▲]/g,'').trim():''; const first=tr.children[0]?tr.children[0].innerText.trim():''; return (h?h:'')+(first&&first.length<6?' · row '+first:''); }catch(e){ return ''; } }
+  function posFx(){ if(!cell) return; const m=document.getElementById('main')||document.body, r=m.getBoundingClientRect(); fx.style.left=Math.max(0,r.left)+'px'; fx.style.width=(Math.min(r.right,innerWidth)-Math.max(0,r.left))+'px'; }
+  function showFx(el){ cell=el; fxLb.textContent=label(el); fxIn.type=el.type==='number'?'text':'text'; fxIn.value=el.value; fx.style.display='flex'; posFx(); }
+  function hideFx(){ cell=null; fx.style.display='none'; }
+  document.addEventListener('focusin',e=>{ if(e.target===fxIn) return; const el=e.target; if(okCell(el)&&needFx(el)) showFx(el); else hideFx(); });
+  document.addEventListener('input',e=>{ const el=e.target; if(el===cell){ fxIn.value=cell.value; return; } if(el!==fxIn&&okCell(el)&&document.activeElement===el&&needFx(el)) showFx(el); },true);
+  fxIn.addEventListener('input',()=>{ if(!cell) return; cell.value=fxIn.value; cell.dispatchEvent(new Event('input',{bubbles:true})); });
+  const commit=()=>{ if(!cell) return; const c=cell; if(c.value!==c.defaultValue||true) c.dispatchEvent(new Event('change',{bubbles:true})); };
+  fxIn.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); const c=cell; commit(); hideFx(); if(c&&document.body.contains(c)) c.focus(); } if(e.key==='Escape'){ const c=cell; if(c){ c.value=c.defaultValue; fxIn.value=c.value; } hideFx(); if(c) c.focus(); } });
+  fxIn.addEventListener('blur',()=>{ setTimeout(()=>{ if(document.activeElement===fxIn) return; if(cell&&document.activeElement!==cell){ commit(); hideFx(); } },0); });
+  document.addEventListener('focusout',e=>{ if(e.target===cell) setTimeout(()=>{ if(document.activeElement!==fxIn&&document.activeElement!==cell) hideFx(); },0); });
+  /* grab to move */
+  const skip=el=>el.closest('input,select,textarea,button,a,label,summary,[onclick],[contenteditable]');
+  let dr=null;
+  document.addEventListener('mousedown',e=>{ if(e.button!==0) return; const w=SC.find(s=>s.contains(e.target)); if(!w||skip(e.target)) return; dr={w,x:e.clientX,y:e.clientY,l:w.scrollLeft,moved:false}; });
+  document.addEventListener('mousemove',e=>{ if(!dr) return; const dx=e.clientX-dr.x, dy=e.clientY-dr.y; if(!dr.moved&&Math.abs(dx)+Math.abs(dy)<6) return; if(!dr.moved){ dr.moved=true; document.body.classList.add('xgrabbing'); getSelection&&getSelection().removeAllRanges(); }
+    dr.w.scrollLeft=dr.l-dx; scrollBy(0,-(e.movementY||0)); e.preventDefault(); });
+  document.addEventListener('mouseup',()=>{ if(dr&&dr.moved){ const k=e=>{ e.stopPropagation(); e.preventDefault(); removeEventListener('click',k,true); }; addEventListener('click',k,true); setTimeout(()=>removeEventListener('click',k,true),50); } dr=null; document.body.classList.remove('xgrabbing'); });
+  document.addEventListener('mouseover',e=>{ const w=SC.find(s=>s.contains(e.target)); document.querySelectorAll('.xgrab').forEach(z=>{ if(z!==w) z.classList.remove('xgrab'); }); if(w) w.classList.add('xgrab'); },{passive:true});
+  setTimeout(refreshSC,300);
+})();
+/* NEW (Dec 15): Asset register – click "Received till date ✎" to see that item's challan lines and correct a wrong count (qty / date) or delete a wrong line */
+function assetLines(oid,f){ f=f||{}; const o=oid?state.owned.find(z=>z.id===oid):null; if(oid&&!o) return; const old=document.getElementById('cfm'); if(old) old.remove(); window.__aLF=[oid,f];
+  const ok=t=>(!oid||t.ownedId===oid)&&(f.date===undefined||(t.date||'')===f.date)&&(f.loc===undefined||(t.location||t.party||'')===(f.loc==='—'?'':f.loc))&&(f.area===undefined||(t.areaId?areaName(t.areaId):'')===(f.area==='—'?'':f.area))&&(f.out===undefined||(f.out?OWN_OUT:OWN_IN).test(t.type||''));
+  const L=state.ownedTx.filter(t=>ok(t)&&(oid||num(t.qty))).sort((a,b)=>(a.date||'').localeCompare(b.date||'')); let bal=0;
+  const rows=L.map(t=>{ const it=state.owned.find(z=>z.id===t.ownedId)||{}, sg=OWN_IN.test(t.type)?1:OWN_OUT.test(t.type)?-1:0; bal+=sg*num(t.qty);
+    return `<tr><td><input type="date" class="coi" value="${t.date||''}" onchange="aLineSet('${t.id}','date',this.value)"></td>${oid?'':`<td><b>${esc(it.item||'—')}</b></td>`}<td>${esc(t.type||'')}</td><td>${esc(t.doc||'—')}</td><td>${esc(t.location||t.supplier||t.site||'—')}</td><td>${esc(t.areaId?areaName(t.areaId):'—')}</td><td class="r"><input type="number" class="coi" style="width:90px;text-align:right" value="${num(t.qty)}" onchange="aLineSet('${t.id}','qty',this.value)"> <small class="muted">${esc(it.unit||'')}</small></td>${oid?`<td class="r"><b>${fmtN(bal)}</b></td>`:''}<td><button class="btn sm" title="Delete this line" onclick="aLineDel('${t.id}')">🗑</button></td></tr>`; }).join('');
+  const fl=[f.date!==undefined?(f.date?fmtD(f.date):'no date'):'', f.loc!==undefined?'from / to '+(f.loc||'—'):'', f.area!==undefined?'area '+(f.area||'—'):'', f.out!==undefined?(f.out?'out':'received'):''].filter(Boolean).join(' · ');
+  const m=o?ownedMove(oid):null, d=document.createElement('div'); d.id='cfm'; d.className='cfm';
+  d.innerHTML=`<div class="cfm-box" style="max-width:960px;width:96vw;max-height:86vh;overflow:auto;text-align:left"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap"><b style="font-size:16px">${o?esc(o.item):'Lines'}</b><span class="muted" style="font-size:12.5px">${o?esc(o.unit||'')+' · received '+fmtN(m.in)+' · out '+fmtN(m.out)+' · holding '+fmtN(m.in-m.out):''}${fl?(o?' · ':'')+'<b>'+esc(fl)+'</b>':''}</span>${oid&&Object.keys(f).length?`<a href="#" style="font-size:12.5px" onclick="assetLines('${oid}');return false">show all lines of this item</a>`:''}<button class="btn sm" style="margin-left:auto" onclick="document.getElementById('cfm').remove()">✕</button></div>
+   <p class="muted" style="margin:0 0 8px;font-size:12.5px">The challan / invoice lines behind the number you clicked. Wrong qty or date? Type the right one – it saves at once and every view (data sheet, from-wise, area-wise, date-wise) follows. A line that should not be there: 🗑.</p>
+   ${L.length?simpleTable([['Date'],...(oid?[]:[['Item']]),['Type'],['Challan / bill'],['From / to'],['Area'],['Qty',1],...(oid?[['Balance',1]]:[]),['']],[rows]):'<p class="note">No lines.</p>'}
+   <div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end"><button class="btn sm" onclick="document.getElementById('cfm').remove();state.ui.ioK='own';state.ui.ioM='entry';go('inOut')">＋ Add a missed challan</button><button class="btn p sm" onclick="document.getElementById('cfm').remove()">Done</button></div></div>`;
+  document.body.appendChild(d); }
+const aReopen=()=>{ const z=window.__aLF||['',{}]; assetLines(z[0],z[1]); };
+function aLineSet(id,f,v){ const t=state.ownedTx.find(z=>z.id===id); if(!t) return; const go2=()=>{ if(f==='qty'){ const q=num(v); if(!(q>0)){ toast('Qty must be more than 0 – use 🗑 to remove the line'); return; } t.qty=q; } else { if(!v) return; t.date=v; } t._u=nowMs(); try{ clearCaches(); }catch(e){} save(); setTimeout(()=>{ render(); aReopen(); toast('Corrected – every view follows'); },0); };
+  if(typeof weGuard==='function'&&weGuard(t.date,'Correct a company asset line',go2)) return; go2(); }
+function aLineDel(id){ const t=state.ownedTx.find(z=>z.id===id); if(!t) return; const oid=t.ownedId; askConfirm('Delete this line ('+(t.type||'')+' '+fmtN(t.qty)+' on '+fmtD(t.date)+')?',()=>{ state.ownedTx=state.ownedTx.filter(z=>z!==t); tomb(t.id); try{ clearCaches(); }catch(e){} save(); setTimeout(()=>{ render(); aReopen(); toast('Line deleted'); },0); },'Delete'); }
+
+/* FIX (Dec 15): Purchase = Supplier (own list). Transfer = Site / yard = the SAME list as the Asset register Locations; a name typed in either place appears in both. */
+/* Purchase → Supplier list (past suppliers). Transfer → Site / yard list (= the Locations of the Asset register). */
+function ioParties(k,site){ const S=new Set(); const arr=(SK[k]||{}).arr; if(site){ try{ assetLocs().forEach(x=>S.add(x)); }catch(e){} (state[arr]||[]).forEach(t=>{ if(t.site) S.add(t.site); }); } else (state[arr]||[]).forEach(t=>{ if(t.supplier) S.add(t.supplier); }); return [...S].filter(Boolean).sort((a,b)=>a.localeCompare(b)); }
+{ const o=assetLocs; assetLocs=function(){ const L=o.apply(this,arguments); state.ownedTx.forEach(t=>{ const n=(t.site||'').trim(); if(n&&!L.includes(n)) L.push(n); }); return L; }; }
+/* old lines that have only a supplier: show them under that location too (same name, nothing else changes) */
+function ownLocFill(){ let n=0; (state.ownedTx||[]).forEach(t=>{ if(!t.location&&t.site){ t.location=String(t.site).trim(); n++; } }); return n; }
+{ const o=PAGES.owned; PAGES.owned=function(){ try{ ownLocFill(); }catch(e){} return o.apply(this,arguments); }; o.__base&&(PAGES.owned.__base=o.__base); }
+
+/* NEW (Dec 15): the same "click a number → see its lines → correct qty / date or delete" for EVERY register:
+   Rental (item balance, by area, area date-wise), Material, Consumables, Machinery & tools (stock in store), Company asset (asset register) */
+function txCfg(k){ if(k==='rent') return {arr:'itemTx',key:'itemId',qf:'nos',items:()=>state.items,name:i=>((i.code?i.code+' · ':'')+(i.item||'')),unit:()=>'Nos',inT:/^Received$/,label:'Rental'};
+  const S=SK[k]; if(!S) return null; return {arr:S.arr,key:S.key,qf:'qty',items:()=>state[S.master]||[],name:S.name,unit:S.unit,inT:/^Received|in\b|^Returned (good|from)|Back from/i,label:S.label}; }
+function txLk(k,id,f,txt){ if(k==='own'&&id) return `<a href="#" class="alnk" title="See / correct these lines" onclick="assetLines('${id}');return false">${txt}</a>`; return `<a href="#" class="alnk" title="See / correct these lines" onclick='txLines("${k}","${id||''}",${esc(JSON.stringify(f||{}))});return false'>${txt}</a>`; }
+function txLines(k,id,f){ f=f||{}; const C=txCfg(k); if(!C) return; const old=document.getElementById('cfm'); if(old) old.remove(); window.__tLF=[k,id,f];
+  const it=id?C.items().find(z=>z.id===id):null;
+  const ok=t=>!t.del&&(!id||t[C.key]===id)&&(f.sys===undefined||t.systemId===f.sys)&&(f.area===undefined||(t.areaId||'')===f.area)&&(f.type===undefined||t.type===f.type)&&(f.date===undefined||t.date===f.date)&&(f.doc===undefined||String(t.doc||'')===f.doc)&&(f.dir===undefined||(f.dir==='in'?C.inT.test(t.type||''):!C.inT.test(t.type||'')));
+  const L=(state[C.arr]||[]).filter(ok).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const rows=L.map(t=>{ const o=C.items().find(z=>z.id===t[C.key])||{};
+    return `<tr><td><input type="date" class="coi" value="${t.date||''}" onchange="txSet('${k}','${t.id}','date',this.value)"></td>${id?'':`<td><b>${esc(C.name(o)||'—')}</b></td>`}<td>${esc(t.type||'')}</td><td>${esc(t.doc||t.challan||'—')}</td><td>${esc(t.supplier||t.site||t.party||(k==='rent'?sysName(t.systemId):'')||'—')}</td><td>${esc(t.areaId?areaName(t.areaId):'—')}</td><td class="r"><input type="number" class="coi" style="width:90px;text-align:right" value="${num(t[C.qf])}" onchange="txSet('${k}','${t.id}','q',this.value)"> <small class="muted">${esc(C.unit(o)||'')}</small></td><td><button class="btn sm" title="Delete this line" onclick="txDel('${k}','${t.id}')">🗑</button></td></tr>`; }).join('');
+  const fl=[f.date?fmtD(f.date):'', f.doc?'challan '+f.doc:'', f.type||'', f.dir?(f.dir==='in'?'received':'out'):'', f.area!==undefined?'area '+(f.area?areaName(f.area):'not given'):''].filter(Boolean).join(' · ');
+  const d=document.createElement('div'); d.id='cfm'; d.className='cfm';
+  d.innerHTML=`<div class="cfm-box" style="max-width:980px;width:96vw;max-height:86vh;overflow:auto;text-align:left"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap"><b style="font-size:16px">${it?esc(C.name(it)):esc(C.label)+' – lines'}</b><span class="muted" style="font-size:12.5px">${esc(C.label)}${fl?' · <b>'+esc(fl)+'</b>':''}</span>${id&&Object.keys(f).length?`<a href="#" style="font-size:12.5px" onclick="txLines('${k}','${id}');return false">show all lines of this item</a>`:''}<button class="btn sm" style="margin-left:auto" onclick="document.getElementById('cfm').remove()">✕</button></div>
+   <p class="muted" style="margin:0 0 8px;font-size:12.5px">The challan lines behind the number you clicked. Wrong qty or date? Type the right one – it saves at once and every page follows${k==='rent'?' (the challan sqm and rent are worked out again)':''}. A line that should not be there: 🗑.</p>
+   ${L.length?simpleTable([['Date'],...(id?[]:[['Item']]),['Type'],['Challan'],[k==='rent'?'System':'From / to'],['Area'],['Qty',1],['']],[rows]):'<p class="note">No lines.</p>'}
+   <div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end"><button class="btn sm" onclick="document.getElementById('cfm').remove();state.ui.ioK='${k}';state.ui.ioM='entry';go('inOut')">＋ Add a missed challan</button><button class="btn p sm" onclick="document.getElementById('cfm').remove()">Done</button></div></div>`;
+  document.body.appendChild(d); }
+const tReopen=()=>{ const z=window.__tLF; if(z) txLines(z[0],z[1],z[2]); };
+/* rental: keep the challan's sqm line (ledger) equal to its items after a correction */
+function txRentSqm(t0){ const doc=String(t0.doc||''); if(!doc) return; const IT=new Map(state.items.map(i=>[i.id,i]));
+  const items=state.itemTx.filter(t=>!t.del&&t.systemId===t0.systemId&&t.date===t0.date&&t.type===t0.type&&String(t.doc||'')===doc&&(t.areaId||'')===(t0.areaId||''));
+  const sq=+items.reduce((a,t)=>a+num(t.nos)*num((IT.get(t.itemId)||{}).sqmPerNo),0).toFixed(3);
+  const lg=state.ledger.find(l=>l.systemId===t0.systemId&&l.date===t0.date&&l.type===t0.type&&chNorm(l.challan||l.doc)===chNorm(doc)&&(l.areaId||'')===(t0.areaId||''));
+  if(!lg) return; if(/Vendor sqm/.test(lg.remarks||'')) return;
+  if(!items.length){ state.ledger=state.ledger.filter(z=>z!==lg); tomb(lg.id); return; } lg.sqm=sq; lg._u=nowMs(); }
+function txSet(k,id,f,v){ const C=txCfg(k), t=(state[C.arr]||[]).find(z=>z.id===id); if(!t) return;
+  const go2=()=>{ if(f==='q'){ const q=num(v); if(!(q>0)){ toast('Qty must be more than 0 – use 🗑 to remove the line'); return; } t[C.qf]=q; if(k==='rent') txRentSqm(t); }
+    else { if(!v) return; if(k==='rent'){ const old=Object.assign({},t); t.date=v; txRentSqm(old); const lg=state.ledger.find(l=>l.systemId===old.systemId&&l.date===old.date&&l.type===old.type&&chNorm(l.challan||l.doc)===chNorm(old.doc)); if(lg&&!state.itemTx.some(z=>z!==t&&z.systemId===old.systemId&&z.date===old.date&&String(z.doc||'')===String(old.doc||''))){ lg.date=v; lg._u=nowMs(); } else txRentSqm(t); } else t.date=v; }
+    t._u=nowMs(); try{ clearCaches(); }catch(e){} save(); setTimeout(()=>{ render(); tReopen(); toast('Corrected – every page follows'); },0); };
+  if(typeof weGuard==='function'&&weGuard(t.date,'Correct a '+C.label+' line',go2)) return; go2(); }
+function txDel(k,id){ const C=txCfg(k), t=(state[C.arr]||[]).find(z=>z.id===id); if(!t) return;
+  askConfirm('Delete this line ('+(t.type||'')+' '+fmtN(num(t[C.qf]))+' on '+fmtD(t.date)+')?',()=>{ const go2=()=>{ state[C.arr]=state[C.arr].filter(z=>z!==t); tomb(t.id); if(k==='rent') txRentSqm(t); try{ clearCaches(); }catch(e){} save(); setTimeout(()=>{ render(); tReopen(); toast('Line deleted'); },0); };
+    if(typeof weGuard==='function'&&weGuard(t.date,'Delete a '+C.label+' line',go2)) return; go2(); },'Delete'); }
 </script>
 </body>
 </html>
