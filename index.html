@@ -661,7 +661,7 @@ select.dzin{width:auto;max-width:230px;text-align:left}
 <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="if(this.files[0])restoreBackup(this.files[0]);this.value=''">
 <input type="file" id="fsPick" style="display:none" onchange="fsOpenFile(this.files[0]);this.value=''">
 
-<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.15-0916"; window.__FORMTRACK_VERNAME="15 Dec 09:16"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
+<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.15-0940"; window.__FORMTRACK_VERNAME="15 Dec 09:40"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
 <script>
 /* FormTrack */
 const STORE_KEY = 'formtrack_data_v2';
@@ -12773,7 +12773,7 @@ function pmDetail(id,I){ const x=lvO(id); if(!x) return ''; const i=pmInfo(x,I),
     ${!e&&!i.L.length&&!x.stDone?row('Note','no work entered yet – Daily Labour & Work (with this element) or the Enter box'):''}${x.stDone?row('Marked completed by you',D(x.stDone)):''}${kids?row('Inside',kids+' rows – click them on the map'):''}</table></div>`; }
 function pmBlock(top,I,f){ const hasKid=new Set(LV().map(y=>y.p||'')), leaves=wmLeaves(top), INF=new Map(leaves.map(y=>[y.id,pmInfo(y,I)]));
   const n=leaves.length, dn=leaves.filter(y=>INF.get(y.id).s.k==='done').length, late=leaves.filter(y=>INF.get(y.id).s.k==='late').length, st=wmStatus(top,I,wmLeafCount(top)).k;
-  const show=y=>!f||INF.get(y.id).s.k===f, sel=state.ui.pmSel;
+  const show=y=>{ const z=INF.get(y.id).s; return !f||z.k===f||(z.k==='late'&&z.stage===f); }, sel=state.ui.pmSel;
   let body='';
   if(!hasKid.has(top.id)) body=`<div class="pmg">${pmTile(INF.get(top.id),sel===top.id)}</div>`;
   else lvKids(top.id).forEach(ch=>{ const L=wmLeaves(ch).filter(show); if(!L.length) return;
@@ -12784,8 +12784,8 @@ function pmBlock(top,I,f){ const hasKid=new Set(LV().map(y=>y.p||'')), leaves=wm
     <div class="pmbar"><i style="width:${n?dn/n*100:0}%"></i></div>${body}</div>`; }
 function pmPage(){ const T=lvKids(''); if(!T.length) return `<p class="note">Make your WBS first on <a href="#" onclick="go('wbs');return false">Planning › Project WBS</a> – this map draws it.</p>`;
   const I=wmIndex(), f=state.ui.pmF||'', only=state.ui.pmOnly||'';
-  const allLeaves=T.flatMap(t=>wmLeaves(t)), cnt={}; allLeaves.forEach(y=>{ const k=wmStatus(y,I,1).k; cnt[k]=(cnt[k]||0)+1; });
-  const chips=`<div class="wmk">${WM_ST.map(([k,l,c])=>`<button class="wmc ${f===k?'on':''}" onclick="setUI('pmF',state.ui.pmF==='${k}'?'':'${k}')"><span style="background:${c}"></span>${l}<b>${cnt[k]||0}</b></button>`).join('')}<button class="wmc ${!f?'on':''}" onclick="setUI('pmF','')">All<b>${allLeaves.length}</b></button></div>`;
+  const allLeaves=T.flatMap(t=>wmLeaves(t)), cnt={}; allLeaves.forEach(y=>{ const z=wmStatus(y,I,1), k=z.k==='late'&&z.stage&&WM_ST.some(w=>w[0]===z.stage)?z.stage:z.k; cnt[k]=(cnt[k]||0)+1; if(z.k==='late') cnt.late=(cnt.late||0)+1; });   /* FIX Dec 15: a late element counts in its STAGE; Late is shown apart */
+  const chips=`<div class="wmk">${WM_ST.filter(z=>z[0]!=='late').map(([k,l,c])=>`<button class="wmc ${f===k?'on':''}" onclick="setUI('pmF',state.ui.pmF==='${k}'?'':'${k}')"><span style="background:${c}"></span>${l}<b>${cnt[k]||0}</b></button>`).join('')}<button class="wmc ${!f?'on':''}" onclick="setUI('pmF','')">All<b>${allLeaves.length}</b></button><span style="display:inline-flex;align-items:center;margin-left:6px;padding-left:10px;border-left:2px solid #e5e7eb"><button class="wmc ${f==='late'?'on':''}" style="border-color:#c0392b" onclick="setUI('pmF',state.ui.pmF==='late'?'':'late')"><span style="background:#fff;box-shadow:0 0 0 2px #c0392b inset"></span>⚠ Late – over allowed days<b style="background:#c0392b;color:#fff">${cnt.late||0}</b></button><small class="muted" style="margin-left:6px">also counted in its stage</small></span></div>`;
   const pick=`<label style="font-size:12.5px">Show <select class="coi" onchange="setUI('pmOnly',this.value)"><option value="">all ${T.length} blocks</option>${T.map(t=>`<option value="${t.id}" ${only===t.id?'selected':''}>${esc(t.n)}</option>`).join('')}</select></label>`;
   const blocks=T.filter(t=>!only||t.id===only).map(t=>pmBlock(t,I,f)).join('');
   const det=state.ui.pmSel&&lvO(state.ui.pmSel)?pmDetail(state.ui.pmSel,I):'';
@@ -14503,7 +14503,7 @@ function lbPartBox(cid,d){ const c=state.contractors.find(z=>z.id===cid)||{}, x=
 { const o=PAGES.labour; PAGES.labour=function(){ let h=o.apply(this,arguments); const d=state.ui.lbD&&monthOf(state.ui.lbD)===(state.ui.month||thisMonth())?state.ui.lbD:((state.ui.month||thisMonth())===thisMonth()?todayStr():(state.ui.month||thisMonth())+'-01');
   const K='<div class="lbdw"><span class="lbdt">Extra day work', parts=h.split(K); if(parts.length>1) h=parts[0]+parts.slice(1).map(s=>{ const m=s.match(/id="lbDc_([^"]+)"/); return (m?lbPartBox(m[1],d):'')+K+s; }).join('');
   h=h.replace(/(onclick="lbK\('[^']+','idle'\)">)Idle</g,'$1Whole day idle<');
-  return h.replace('<div class="lbl">','<style>.lbl{align-items:start!important}.lbl>div:first-child{padding-top:18px}.lbpi{border-color:#f0d28a;background:#fffaf0}</style><div class="lbl">'); }; }
+  return h.replace('<div class="lbl">','<style>.lbl{align-items:start!important}@media(max-width:820px){.lbl{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}.lbl>*:first-child,.lbl>*:nth-child(n+5){grid-column:1/-1}.lbl>div:first-child{padding-top:4px!important}.lbl input{width:100%}}.lbl>div:first-child{padding-top:18px}.lbpi{border-color:#f0d28a;background:#fffaf0}</style><div class="lbl">'); }; }
 /* ---------- One-time (any From – To, e.g. 2–3 months in one go) · by work type or at a location · total wins, spread by days over the months ---------- */
 const otMine=(e,f,t,w)=>e.ot&&e.f0===f&&e.t0===t&&(e.wbs||'')===(w||'');
 function otRange(){ const t=state.ui.otTo||todayStr(), f=state.ui.otFrom||addDays(t,-59); return {f,t:t<f?f:t}; }
