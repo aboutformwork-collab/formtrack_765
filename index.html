@@ -661,7 +661,7 @@ select.dzin{width:auto;max-width:230px;text-align:left}
 <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="if(this.files[0])restoreBackup(this.files[0]);this.value=''">
 <input type="file" id="fsPick" style="display:none" onchange="fsOpenFile(this.files[0]);this.value=''">
 
-<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.14-1307"; window.__FORMTRACK_VERNAME="14 Dec 13:07"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
+<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.15-0916"; window.__FORMTRACK_VERNAME="15 Dec 09:16"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
 <script>
 /* FormTrack */
 const STORE_KEY = 'formtrack_data_v2';
@@ -14574,6 +14574,22 @@ function elDtB(el,id,act){ clearTimeout(EL_DT); const v=el.value; if(v===el.defa
 function elDtGo(id,act,v){ if(v) return elSetStage(id,act,v); const x=lvO(id); if(!x) return; let n=0; elRows(x).forEach(r=>{ Object.keys(r.days||{}).forEach(k=>{ if(r.days[k].act===act){ r.days[k].act=''; n++; } }); if(n){ r._u=nowMs(); cyRecalc(r); } });
   if(act==='Shuttering') elRows(x).forEach(r=>{ if(r.shutDate){ r.shutDate=''; r._u=nowMs(); cyRecalc(r); n++; } });
   WBS_C=null; try{ clearCaches(); }catch(e){} save(); render(); toast(n?x.n+': '+act+' date removed':'Nothing to remove'); }
+/* FIX (Dec 15): a LATE element still shows WHICH stage it is in (e.g. "Late · De-shuttering not finished") and WHY it is late */
+{ const o=wmStatus; wmStatus=function(x,I,leafN){ const r=o.apply(this,arguments); try{ if(!x||!r||r.k!=='late'||lvKids(x.id).length) return r; const M=elStage(x,false);
+    if(M.castDate&&!M.deshutDate) return Object.assign({},r,{stage:M.deshutStart?'dsh':'cast'}); }catch(e){} return r; }; }
+{ const o=pmDetail; pmDetail=function(id,I){ let h=o.apply(this,arguments); try{ const x=lvO(id); if(!x||lvKids(x.id).length) return h; const II=I||wmIndex(), s=wmStatus(x,II,1); if(s.k!=='late') return h;
+    const sl=PM_L[s.stage]||'', e=s.e||{}, M=elStage(x,false), w=e.lbw||M.lbw||'', al=wmLateDays(w), sd=M.shutDate||e.shutDate, d=sd?cyDiff(sd,todayStr())+1:null;
+    if(sl) h=h.replace(/(<span class="pill bd">)Late(<\/span>)/,'$1Late · '+esc(sl)+'$2');
+    if(d!=null) h=h.replace(/(<tr><td class="muted" style="width:180px">Days<\/td><td><b>[^<]*<\/b><\/td><\/tr>)/,`$1<tr><td class="muted" style="width:180px">Why late</td><td><b class="neg">${d} d since shuttering start – allowed ${al} d${w?' for '+esc(w):''}</b> <small class="muted">(still open until De-shuttering done is entered)</small></td></tr>`);
+  }catch(er){} return h; }; }
+/* LAYOUT (Dec 15): a late element keeps its STAGE colour (e.g. light blue = de-shuttering) with a red ring + "late" mark */
+const LATE_RING='box-shadow:0 0 0 3px #c0392b;position:relative;';
+{ const o=pmTile; pmTile=function(i,sel){ if(!i||!i.s||i.s.k!=='late'||!i.s.stage||!PM_C[i.s.stage]) return o.apply(this,arguments);
+    const j=Object.assign({},i,{s:Object.assign({},i.s,{k:i.s.stage})}); let h=o.call(this,j,sel);
+    h=h.replace(/style="background:/,'style="'+LATE_RING+'background:').replace(/title="([^"]*)"/,(m,t)=>'title="Late · '+t+'"');
+    return h.replace(/(<button class="pmt[^"]*"[^>]*>)/,'$1<span style="position:absolute;top:-7px;right:-6px;background:#c0392b;color:#fff;font:700 9px/1 sans-serif;padding:2px 4px;border-radius:6px">LATE</span>'); }; }
+{ const o=pmDetail; pmDetail=function(id,I){ let h=o.apply(this,arguments); try{ const x=lvO(id); if(!x||lvKids(x.id).length) return h; const s=wmStatus(x,I||wmIndex(),1); if(s.k!=='late'||!PM_C[s.stage]) return h;
+    return h.replace(/<span class="pmdot" style="background:[^"]*"><\/span>/,`<span class="pmdot" style="background:${PM_C[s.stage]};${LATE_RING.replace('3px','2px')}"></span>`); }catch(e){ return h; } }; }
 </script>
 </body>
 </html>
