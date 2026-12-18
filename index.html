@@ -661,7 +661,7 @@ select.dzin{width:auto;max-width:230px;text-align:left}
 <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="if(this.files[0])restoreBackup(this.files[0]);this.value=''">
 <input type="file" id="fsPick" style="display:none" onchange="fsOpenFile(this.files[0]);this.value=''">
 
-<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.18-1915"; window.__FORMTRACK_VERNAME="18 Dec 19:15"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
+<script>window.__FORMTRACK_PWA=true; window.__FORMTRACK_VER="2026.12.18-2325"; window.__FORMTRACK_VERNAME="18 Dec 23:25"; window.__FT_TRIAL_FROM=1793358725887; window.__FT_OWNER_KEYS=["FTK1.KFWlfr8L9B9vCV5zDqch0g==.dbjdxh8PZxOLP1CNQ2z3RabZkTuh7AORMJY1xre+tWo=", "FTK1.Osl5ooyWCagTRuMdk06Obg==.rchABMlUZsicdxq192DnzmUcdgRXTqVE0LzUln8iqDY="]; window.__FT_ACCESS_PUB="SC1QzgBryXETIvpdPX-L1vNG0PfXbclYD1uqU4rGGy0"; window.__FT_BLOCKED=[];</script>
 <script>
 /* FormTrack */
 const STORE_KEY = 'formtrack_data_v2';
@@ -14879,6 +14879,283 @@ if(typeof M13_SITE!=='undefined') M13_SITE.forEach(r=>{ [1,2].forEach(j=>{ const
 { const o=go; go=function(r){ if(r==='labour'&&!window.__lbForm){ state.ui.wnW='r'; return o.call(this,'wEntry'); } return o.apply(this,arguments); }; }
 /* LAYOUT (Dec 18): full DESIGN section on SITE too – Element Design · Design Register · Design Criteria · Design Verification · Calculator & Drafting (same pages as HO; HO kept as is) */
 if(typeof M13_SITE!=='undefined') M13_SITE.forEach(r=>{ if(r[0]==='Design'){ r[1].length=0; ['dzSlab','dzReg','dzCrit','dzPack','qe'].forEach(k=>r[1].push(k)); } });
+/* NEW (Dec 18): SITE REPORT – one page for the head of department: month or till date · Table / Charts (clean visual, not a graph) · Print / PDF.
+   Same numbers as the rest of the app (qsQty per system: executed qty, formwork cost, repetition, material on site; cycle from the work entries). */
+function srData(td){ const m=state.ui.month||thisMonth(), p0=monthOf(projectStart()), m0=td?(p0<m?p0:m):m; const cyc=avgCycles();
+  const R=state.systems.map(s=>{ let q; try{ q=qsQty(s.id,m0,m); }catch(e){ return null; } if(!q.ex&&!q.cost&&!q.onsite) return null; const cy=cyc.filter(x=>x.s===s.id), ca=cy.length?cy.reduce((a,x)=>a+x.t,0)/cy.reduce((a,x)=>a+x.n,0):null;
+    return {s,name:s.name,own:s.ownership!=='Rental',ex:q.ex,eu:q.eu||'sqm',cost:q.cost,cpu:q.ex?q.cost/q.ex:null,rep:q.rep,onsite:q.onsite,unit:q.unit,cyc:ca}; }).filter(Boolean).sort((a,b)=>b.ex-a.ex||b.cost-a.cost);
+  const sq=R.filter(r=>/sqm/i.test(r.eu)), ex=sq.reduce((a,r)=>a+r.ex,0), cost=R.reduce((a,r)=>a+r.cost,0), cs=sq.reduce((a,r)=>a+r.cost,0), on=R.filter(r=>r.unit==='sqm').reduce((a,r)=>a+r.onsite,0);
+  const rp=R.filter(r=>r.rep>0), rep=rp.length?rp.reduce((a,r)=>a+r.rep*r.ex,0)/Math.max(1,rp.reduce((a,r)=>a+r.ex,0)):0, cy=R.filter(r=>r.cyc!=null), cyA=cy.length?cy.reduce((a,r)=>a+r.cyc,0)/cy.length:null;
+  return {m,m0,R,ex,cost,cpu:ex?cs/ex:null,on,rep,cyA}; }
+const srL=v=>{ v=num(v); const a=Math.abs(v); return a>=1e7?'₹'+(v/1e7).toFixed(2)+' Cr':a>=1e5?'₹'+(v/1e5).toFixed(2)+' L':'₹'+fmtN(v); };
+PAGES.siteRep=function(){ const U=state.ui, td=U.srP==='td', vis=U.srV!=='t', D=srData(td), per=td?(D.m0===D.m?monthLabel(D.m):monthLabel(D.m0)+' – '+monthLabel(D.m)+' (till date)'):monthLabel(D.m);
+  const seg=(k,v,L)=>`<span class="srsg">${L.map(([a,b])=>`<button class="${v===a?'on':''}" onclick="setUI('${k}','${a}')">${b}</button>`).join('')}</span>`;
+  const bar=`<div class="srbar noprint">${seg('srP',td?'td':'m',[['m','This month'],['td','Till date']])}${seg('srV',vis?'c':'t',[['c','📊 Charts'],['t','Table']])}<button class="btn sm" onclick="window.print()">Print / PDF</button><span class="muted" style="font-size:12px">month: change it on the month bar</span></div>`;
+  const css=`<style>
+  .srbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 14px}.srsg{display:inline-flex;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;background:#fff}.srsg button{border:0;background:none;padding:7px 14px;font:600 13px inherit;color:#334155;cursor:pointer;border-right:1px solid #e2e8f0}.srsg button:last-child{border-right:0}.srsg button.on{background:#0f2a4a;color:#fff}
+  .srhd{background:linear-gradient(135deg,#0f2a4a,#1e40af);color:#fff;border-radius:16px;padding:18px 22px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px;margin-bottom:14px}.srhd h2{margin:0;font-size:22px;letter-spacing:.2px}.srhd .s{opacity:.8;font-size:12.5px;margin-top:4px}.srhd .p{font-size:15px;font-weight:700;text-align:right}
+  .srk{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}.srk>div{background:#fff;border:1px solid #e5e9f0;border-radius:14px;padding:14px 16px;box-shadow:0 1px 2px rgba(15,23,42,.04)}.srk .l{font-size:11.5px;color:#64748b;text-transform:uppercase;letter-spacing:.6px;font-weight:600}.srk .v{font-size:24px;font-weight:800;color:#0f172a;margin-top:6px;font-variant-numeric:tabular-nums}.srk .u{font-size:12px;color:#64748b;font-weight:500;margin-left:3px}.srk .n{font-size:11.5px;color:#94a3b8;margin-top:4px}
+  .srs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}.src{background:#fff;border:1px solid #e5e9f0;border-radius:14px;padding:14px 16px;break-inside:avoid}.src h4{margin:0;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}.srpill{font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 8px;letter-spacing:.4px}.srpill.r{background:#e0ecff;color:#1e40af}.srpill.o{background:#e7f6ec;color:#1b7a3d}
+  .srrow{display:grid;grid-template-columns:118px 1fr 92px;align-items:center;gap:10px;margin-top:10px;font-size:12.5px;color:#475569}.srtr{height:8px;background:#eef2f7;border-radius:6px;overflow:hidden}.srtr i{display:block;height:100%;border-radius:6px;background:#1e40af}.srrow b{color:#0f172a;text-align:right;font-variant-numeric:tabular-nums}
+  .srd{font-size:10.5px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:4px}.srd.g{background:#e7f6ec;color:#1b7a3d}.srd.b{background:#fdecec;color:#b42318}
+  .srft{font-size:11.5px;color:#94a3b8;margin-top:12px}
+  @media print{.noprint,.sidebar,#side,aside,nav{display:none!important}.srhd{-webkit-print-color-adjust:exact;print-color-adjust:exact}.src,.srk>div{box-shadow:none}}
+  </style>`;
+  const hd=`<div class="srhd"><div><h2>${esc(state.meta.project||'Site')} – formwork report</h2><div class="s">Executed work · formwork cost · repetition · material on site · cycle</div></div><div class="p">${esc(per)}<div class="s">prepared ${fmtD(todayStr())}</div></div></div>`;
+  const k=(l,v,u,n)=>`<div><div class="l">${l}</div><div class="v">${v}${u?`<span class="u">${u}</span>`:''}</div>${n?`<div class="n">${n}</div>`:''}</div>`;
+  const kp=`<div class="srk">${k('Work done',fmtN(D.ex,0),'sqm',D.R.length+' systems')}${k('Formwork cost',srL(D.cost),'',td?'till date':'this month')}${k('Cost per sqm',D.cpu!=null?'₹'+fmtN(D.cpu,0):'—','','all sqm systems')}${k('Repetition',D.rep?fmtN(D.rep,1):'—','×','work ÷ material held')}${k('Material on site',fmtN(D.on,0),'sqm','at '+monthLabel(D.m)+' end')}${k('Avg cycle',D.cyA!=null?fmtN(D.cyA,1):'—','days','shutter → de-shutter')}</div>`;
+  if(!D.R.length) return css+bar+hd+panel('Site report','<p class="muted">No work or cost in this period.</p>');
+  let body='';
+  if(vis){ const mx=Math.max(1,...D.R.map(r=>r.ex)), mxr=Math.max(1,...D.R.map(r=>r.rep||0)), mxc=Math.max(1,...D.R.map(r=>r.cost));
+    body=`<div class="srs">${D.R.map(r=>{ const dl=r.cpu!=null&&D.cpu?Math.round((r.cpu/D.cpu-1)*100):null;
+      return `<div class="src"><h4>${esc(r.name)}<span class="srpill ${r.own?'o':'r'}">${r.own?'OWN':'RENTAL'}</span></h4>
+        <div class="srrow"><span>Work done</span><div class="srtr"><i style="width:${(r.ex/mx*100).toFixed(1)}%"></i></div><b>${fmtN(r.ex,0)} <small class="muted">${esc(r.eu)}</small></b></div>
+        <div class="srrow"><span>Formwork cost</span><div class="srtr"><i style="width:${(r.cost/mxc*100).toFixed(1)}%;background:#0f766e"></i></div><b>${srL(r.cost)}</b></div>
+        <div class="srrow"><span>Repetition</span><div class="srtr"><i style="width:${((r.rep||0)/mxr*100).toFixed(1)}%;background:#7c3aed"></i></div><b>${r.rep?fmtN(r.rep,1)+'×':'—'}</b></div>
+        <div class="srrow"><span>Cost per ${esc(r.eu)}</span><div style="font-size:11.5px;color:#64748b">${dl==null?'':dl<=0?`<span class="srd g">${dl}% vs site avg</span>`:`<span class="srd b">+${dl}% vs site avg</span>`}</div><b>${r.cpu!=null?'₹'+fmtN(r.cpu,0):'—'}</b></div>
+        <div class="srrow"><span>On site · cycle</span><div style="font-size:11.5px;color:#64748b">${r.onsite?fmtN(r.onsite,0)+' '+esc(r.unit):'—'}</div><b>${r.cyc!=null?fmtN(r.cyc,1)+' d':'—'}</b></div></div>`; }).join('')}</div>`; }
+  else body=panel('By system',simpleTable([['System'],['Type'],['Work done',1],['Unit'],['Formwork cost',1],['Cost / unit',1],['Repetition',1],['On site',1],['Cycle (d)',1]],D.R.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${r.own?'Own':'Rental'}</td><td class="r">${fmtN(r.ex,1)}</td><td>${esc(r.eu)}</td><td class="r">${money(r.cost)}</td><td class="r">${r.cpu!=null?'₹'+fmtN(r.cpu,0):'—'}</td><td class="r">${r.rep?fmtN(r.rep,2):'—'}</td><td class="r">${r.onsite?fmtN(r.onsite,0)+' '+esc(r.unit):'—'}</td><td class="r">${r.cyc!=null?fmtN(r.cyc,1):'—'}</td></tr>`),
+      `<tr><td><b>Site total</b></td><td></td><td class="r"><b>${fmtN(D.ex,1)}</b></td><td>sqm</td><td class="r"><b>${money(D.cost)}</b></td><td class="r"><b>${D.cpu!=null?'₹'+fmtN(D.cpu,0):'—'}</b></td><td class="r"><b>${D.rep?fmtN(D.rep,2):'—'}</b></td><td class="r"><b>${fmtN(D.on,0)} sqm</b></td><td class="r"><b>${D.cyA!=null?fmtN(D.cyA,1):'—'}</b></td></tr>`));
+  return css+bar+hd+kp+body+`<div class="srft hint">Cost = rent + transport + labour + store as in Cost reports · repetition = work done ÷ average material held · cost per sqm counts sqm systems only · cycle = average shuttering start → de-shuttering done of finished elements.</div>`; };
+try{ T2_NAMES.siteRep='Site report'; }catch(e){}
+if(typeof M13_SITE!=='undefined') M13_SITE.forEach(r=>{ if(r[0]==='Daily'&&!r[1].includes('siteRep')){ const i=r[1].indexOf('dashboard'); r[1].splice(i>=0?i+1:r[1].length,0,'siteRep'); } });
+/* FIX (Dec 18): Progress Board (Site Dashboard) showed scope 0 / completed 0 – it read only the old area-scope list.
+   Now: old list if it has scope; else your WBS (top rows: scope and done); else the manual lump-sum scope from Budget & scope. */
+{ const o=manAutoData; manAutoData=function(){ const D=o.apply(this,arguments); if(!window.__srScope) return D; /* only the new Site report tab uses this – old Progress Board left exactly as it was */ try{ if(D.A.reduce((t,a)=>t+num(a.scope),0)>0) return D;
+    const S=bgScope(); if(S.src==='wbs'){ WBS_C=null; const T=lvKids('').filter(y=>lvU(y)==='sqm'&&wbsQ(y)>0); D.A=T.map(y=>({name:y.n,scope:wbsQ(y),done:Math.min(wbsDq(y),wbsQ(y))})); }
+    else if(S.q>0){ const ex=state.execution.filter(e=>!String(e.id).startsWith('lv_')&&/sqm/i.test(sysUnit(e.systemId)||'sqm')).reduce((a,e)=>a+num(e.sqm),0); D.A=[{name:'Whole job (scope from Budget & scope)',scope:S.q,done:Math.min(ex,S.q)}]; }
+    else { const ex=state.execution.filter(e=>!String(e.id).startsWith('lv_')&&/sqm/i.test(sysUnit(e.systemId)||'sqm')).reduce((a,e)=>a+num(e.sqm),0); D.A=ex>0?[{name:'All work done – scope not set yet (Cost › Budget & scope)',scope:0,done:ex}]:[]; }
+  }catch(e){ console.warn(e); } return D; }; }
+/* REMOVED (Dec 18): the separate "Site report" page – the Site Dashboard already shows the same (work done, cost/sqm, repetition, cost, systems, schedule, budget & scope, tabs).
+   Instead the Site Dashboard gets a Print / PDF button next to Full screen. Old links open the dashboard. */
+if(typeof M13_SITE!=='undefined') M13_SITE.forEach(r=>{ [1,2].forEach(j=>{ const L=r[j]; if(!Array.isArray(L)) return; const i=L.indexOf('siteRep'); if(i>=0) L.splice(i,1); }); });
+/* NEW (Dec 18): "Site report" = Progress Board + Site report in ONE professional page (Site Dashboard tab, in place of Progress Board).
+   Overview of the Site Dashboard is not touched. Scope ring · 6 key figures · area-wise progress · rent as required vs excess · system cards · Table · Present full screen · Print / PDF. */
+PAGES.siteRep=function(){ const U=state.ui, td=U.srP==='td', vis=U.srV!=='t', D=srData(td), per=td?(D.m0===D.m?monthLabel(D.m):monthLabel(D.m0)+' – '+monthLabel(D.m)+' (till date)'):monthLabel(D.m);
+  let M={A:[],S:[],sc:0,dn:0,bal:0,pct:0}; try{ const z=state.meta.manMode; state.meta.manMode='auto'; window.__srScope=1; try{ M=manData(); } finally{ window.__srScope=0; state.meta.manMode=z; } }catch(e){ console.warn(e); }
+  const seg=(k,v,L)=>`<span class="srsg">${L.map(([a,b])=>`<button class="${v===a?'on':''}" onclick="setUI('${k}','${a}')">${b}</button>`).join('')}</span>`;
+  const bar=`<div class="srbar noprint">${seg('srP',td?'td':'m',[['m','This month'],['td','Till date']])}${seg('srV',vis?'c':'t',[['c','📊 Charts'],['t','Table']])}<button class="btn sm p" onclick="srFull()">⛶ Present full screen</button><button class="btn sm" onclick="window.print()">🖨 Print / PDF</button><span class="muted hint" style="font-size:12px">month: change it on the month bar</span></div>`;
+  const css=`<style>
+  #srx{background:#f4f6fa}#srx:fullscreen{overflow:auto;padding:24px 32px}#srx:fullscreen .noprint{display:none!important}
+  .srbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 14px}.srsg{display:inline-flex;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;background:#fff}.srsg button{border:0;background:none;padding:7px 14px;font:600 13px inherit;color:#334155;cursor:pointer;border-right:1px solid #e2e8f0}.srsg button:last-child{border-right:0}.srsg button.on{background:#0f2a4a;color:#fff}
+  .srhd{background:linear-gradient(135deg,#0f2a4a,#1e40af);color:#fff;border-radius:16px;padding:18px 22px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px;margin-bottom:14px}.srhd h2{margin:0;font-size:22px}.srhd .s{opacity:.8;font-size:12.5px;margin-top:4px}.srhd .p{font-size:15px;font-weight:700;text-align:right}
+  .srtop{display:grid;grid-template-columns:minmax(260px,330px) 1fr;gap:12px;margin-bottom:12px}@media(max-width:900px){.srtop{grid-template-columns:1fr}}
+  .srcard{background:#fff;border:1px solid #e5e9f0;border-radius:14px;padding:16px 18px;box-shadow:0 1px 2px rgba(15,23,42,.04);break-inside:avoid}.srcard h3{margin:0 0 12px;font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:#1e3a8a}
+  .srring{display:flex;gap:16px;align-items:center}.srring .n{display:grid;gap:8px}.srring .n div{font-size:11.5px;color:#64748b;text-transform:uppercase;letter-spacing:.5px;font-weight:600}.srring .n b{display:block;font-size:20px;color:#0f172a;text-transform:none;letter-spacing:0;font-variant-numeric:tabular-nums}
+  .srk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media(max-width:900px){.srk{grid-template-columns:repeat(2,1fr)}}.srk>div{background:#fff;border:1px solid #e5e9f0;border-radius:12px;padding:12px 14px}.srk .l{font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:.6px;font-weight:600}.srk .v{font-size:22px;font-weight:800;color:#0f172a;margin-top:4px;font-variant-numeric:tabular-nums}.srk .u{font-size:12px;color:#64748b;font-weight:500;margin-left:3px}.srk .n{font-size:11px;color:#94a3b8;margin-top:3px}
+  .srmid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}@media(max-width:900px){.srmid{grid-template-columns:1fr}}
+  .srar{margin:0 0 12px}.srar .t{display:flex;justify-content:space-between;font-size:13px;color:#334155;margin-bottom:5px}.srar .t b{font-variant-numeric:tabular-nums}.srtr{height:8px;background:#eef2f7;border-radius:6px;overflow:hidden}.srtr i{display:block;height:100%;border-radius:6px;background:#1e40af}
+  .srrent{display:grid;grid-template-columns:1fr 1fr;gap:10px}.srrent>div{border:1px solid #e5e9f0;border-radius:12px;padding:12px 14px}.srrent .l{font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:.5px;font-weight:600}.srrent .v{font-size:20px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}.srrent .x{border-color:#f5c2c0;background:#fffafa}.srrent .x .v{color:#b42318}
+  .srs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}.src{background:#fff;border:1px solid #e5e9f0;border-radius:14px;padding:14px 16px;break-inside:avoid}.src h4{margin:0;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}.srpill{font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 8px;letter-spacing:.4px}.srpill.r{background:#e0ecff;color:#1e40af}.srpill.o{background:#e7f6ec;color:#1b7a3d}
+  .srrow{display:grid;grid-template-columns:118px 1fr 92px;align-items:center;gap:10px;margin-top:10px;font-size:12.5px;color:#475569}.srrow b{color:#0f172a;text-align:right;font-variant-numeric:tabular-nums}.srd{font-size:10.5px;font-weight:700;border-radius:6px;padding:1px 6px}.srd.g{background:#e7f6ec;color:#1b7a3d}.srd.b{background:#fdecec;color:#b42318}
+  .srsec{font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:#1e3a8a;font-weight:700;margin:16px 0 8px}
+  @media print{.noprint,.sidebar,#side,aside,nav{display:none!important}.srhd,.srtr i,.srpill,.srd{-webkit-print-color-adjust:exact;print-color-adjust:exact}.srcard,.src{box-shadow:none}}
+  </style>`;
+  const hd=`<div class="srhd"><div><h2>${esc(state.meta.project||'Site')} – formwork report</h2><div class="s">Progress · formwork cost · rent · repetition · material on site · cycle</div></div><div class="p">${esc(per)}<div class="s">prepared ${fmtD(todayStr())}</div></div></div>`;
+  const R=34, C=2*Math.PI*R, pc=Math.max(0,Math.min(1,M.pct||0));
+  const ring=`<svg width="96" height="96" viewBox="0 0 80 80"><circle cx="40" cy="40" r="${R}" fill="none" stroke="#e5eaf2" stroke-width="9"/><circle cx="40" cy="40" r="${R}" fill="none" stroke="#1e40af" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(C*pc).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 40 40)"/><text x="40" y="45" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a">${M.sc?Math.round(pc*100)+'%':'—'}</text></svg>`;
+  const scope=`<div class="srcard"><h3>Formwork scope</h3><div class="srring">${ring}<div class="n"><div>Scope<b>${M.sc?fmtN(M.sc,0)+' sqm':'not set'}</b></div><div>Completed<b style="color:#1b7a3d">${fmtN(M.dn,0)} sqm</b></div><div>Balance<b style="color:#b45309">${M.sc?fmtN(M.bal,0)+' sqm':'—'}</b></div></div></div>${M.sc?'':'<div class="muted noprint" style="font-size:12px;margin-top:8px">Set scope once in Cost › Budget &amp; scope (WBS or lump sum).</div>'}</div>`;
+  const k=(l,v,u,n)=>`<div><div class="l">${l}</div><div class="v">${v}${u?`<span class="u">${u}</span>`:''}</div>${n?`<div class="n">${n}</div>`:''}</div>`;
+  const kp=`<div class="srk">${k('Work done',fmtN(D.ex,0),'sqm',td?'till date':'this month')}${k('Formwork cost',srL(D.cost),'',D.R.length+' systems')}${k('Cost per sqm',D.cpu!=null?'₹'+fmtN(D.cpu,0):'—','','sqm systems')}${k('Repetition',D.rep?fmtN(D.rep,1):'—','×','work ÷ material held')}${k('Material on site',fmtN(D.on,0),'sqm','at '+monthLabel(D.m)+' end')}${k('Avg cycle',D.cyA!=null?fmtN(D.cyA,1):'—','days','shutter → de-shutter')}</div>`;
+  const A=(M.A||[]).filter(a=>num(a.scope)||num(a.done)), mxA=Math.max(1,...A.map(a=>num(a.scope)||num(a.done)));
+  const areas=`<div class="srcard"><h3>Area-wise progress</h3>${A.length?A.map(a=>{ const s0=num(a.scope), d0=num(a.done), p=s0?Math.min(1,d0/s0):null; return `<div class="srar"><div class="t"><span>${esc(a.name)}</span><b>${fmtN(d0,0)}${s0?' / '+fmtN(s0,0):''} sqm${p!=null?' · '+Math.round(p*100)+'%':''}</b></div><div class="srtr"><i style="width:${((p!=null?p:d0/mxA)*100).toFixed(1)}%"></i></div></div>`; }).join(''):'<div class="muted">No area scope yet.</div>'}</div>`;
+  const S=M.S||[], sm=(f)=>S.reduce((a,x)=>a+num(x[f]),0);
+  const rent=`<div class="srcard"><h3>Rent – as required vs excess</h3><div class="srrent"><div><div class="l">Rent as required · ${esc(monthLabel(D.m))}</div><div class="v">${srL(sm('rentM'))}</div></div><div><div class="l">Rent as required · till now</div><div class="v">${srL(sm('rent'))}</div></div><div class="x"><div class="l">Excess rent · ${esc(monthLabel(D.m))}</div><div class="v">${srL(sm('xsM'))}</div></div><div class="x"><div class="l">Excess rent · till now</div><div class="v">${srL(sm('xs'))}</div></div></div><div class="muted" style="font-size:11.5px;margin-top:8px">excess = rent of material above the required quantity</div></div>`;
+  let sys='';
+  if(!D.R.length) sys='<div class="srcard"><div class="muted">No work or cost in this period.</div></div>';
+  else if(vis){ const mx=Math.max(1,...D.R.map(r=>r.ex)), mxr=Math.max(1,...D.R.map(r=>r.rep||0)), mxc=Math.max(1,...D.R.map(r=>r.cost));
+    sys=`<div class="srs">${D.R.map(r=>{ const dl=r.cpu!=null&&D.cpu?Math.round((r.cpu/D.cpu-1)*100):null;
+      return `<div class="src"><h4>${esc(r.name)}<span class="srpill ${r.own?'o':'r'}">${r.own?'OWN':'RENTAL'}</span></h4>
+        <div class="srrow"><span>Work done</span><div class="srtr"><i style="width:${(r.ex/mx*100).toFixed(1)}%"></i></div><b>${fmtN(r.ex,0)} <small class="muted">${esc(r.eu)}</small></b></div>
+        <div class="srrow"><span>Formwork cost</span><div class="srtr"><i style="width:${(r.cost/mxc*100).toFixed(1)}%;background:#0f766e"></i></div><b>${srL(r.cost)}</b></div>
+        <div class="srrow"><span>Repetition</span><div class="srtr"><i style="width:${((r.rep||0)/mxr*100).toFixed(1)}%;background:#7c3aed"></i></div><b>${r.rep?fmtN(r.rep,1)+'×':'—'}</b></div>
+        <div class="srrow"><span>Cost per ${esc(r.eu)}</span><div>${dl==null?'':dl<=0?`<span class="srd g">${dl}% vs site avg</span>`:`<span class="srd b">+${dl}% vs site avg</span>`}</div><b>${r.cpu!=null?'₹'+fmtN(r.cpu,0):'—'}</b></div>
+        <div class="srrow"><span>On site · cycle</span><div style="font-size:11.5px;color:#64748b">${r.onsite?fmtN(r.onsite,0)+' '+esc(r.unit):'—'}</div><b>${r.cyc!=null?fmtN(r.cyc,1)+' d':'—'}</b></div></div>`; }).join('')}</div>`; }
+  else sys=simpleTable([['System'],['Type'],['Work done',1],['Unit'],['Formwork cost',1],['Cost / unit',1],['Repetition',1],['On site',1],['Cycle (d)',1]],D.R.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${r.own?'Own':'Rental'}</td><td class="r">${fmtN(r.ex,1)}</td><td>${esc(r.eu)}</td><td class="r">${money(r.cost)}</td><td class="r">${r.cpu!=null?'₹'+fmtN(r.cpu,0):'—'}</td><td class="r">${r.rep?fmtN(r.rep,2):'—'}</td><td class="r">${r.onsite?fmtN(r.onsite,0)+' '+esc(r.unit):'—'}</td><td class="r">${r.cyc!=null?fmtN(r.cyc,1):'—'}</td></tr>`),
+      `<tr><td><b>Site total</b></td><td></td><td class="r"><b>${fmtN(D.ex,1)}</b></td><td>sqm</td><td class="r"><b>${money(D.cost)}</b></td><td class="r"><b>${D.cpu!=null?'₹'+fmtN(D.cpu,0):'—'}</b></td><td class="r"><b>${D.rep?fmtN(D.rep,2):'—'}</b></td><td class="r"><b>${fmtN(D.on,0)} sqm</b></td><td class="r"><b>${D.cyA!=null?fmtN(D.cyA,1):'—'}</b></td></tr>`);
+  return css+`<div id="srx">`+bar+hd+`<div class="srtop">${scope}${kp}</div><div class="srmid">${areas}${rent}</div><div class="srsec">By system</div>`+sys+`<div class="muted hint" style="font-size:11.5px;margin-top:12px">Cost = rent + transport + labour + store as in Cost reports · repetition = work done ÷ average material held · cost per sqm counts sqm systems only · cycle = average shuttering start → de-shuttering done.</div></div>`; };
+function srFull(){ const e=document.getElementById('srx'); if(e&&e.requestFullscreen) e.requestFullscreen().catch(()=>toast('Full screen not allowed here')); }
+/* LAYOUT (Dec 18): Progress Board merged into Site report – its 2 extra parts (month + till-now system table, "Why system cost is higher") now sit at the end of Site report; Progress Board tab removed, old links open Site report */
+{ const o=PAGES.siteRep; PAGES.siteRep=function(){ let h=String(o.apply(this,arguments)), x='';
+  try{ const z=state.meta.manMode; state.meta.manMode='auto'; window.__srScope=1; let H=''; try{ H=manDisplay(false); } finally{ window.__srScope=0; state.meta.manMode=z; }
+    const T=document.createElement('div'); T.innerHTML=H;
+    const tb=T.querySelector('.mb-cost .tw'), wy=T.querySelector('.mb-why');
+    if(tb) x+=`<div class="srsec">System cost – ${esc(monthLabel(state.ui.month||thisMonth()))} and till now</div><div class="srcard mb-wrap" style="padding:10px 12px">${tb.outerHTML}</div>`;
+    if(wy) x+=`<div class="mb-wrap" style="margin-top:14px">${wy.outerHTML}</div>`;
+  }catch(e){ console.warn(e); }
+  if(!x) return h;
+  const k=h.lastIndexOf('<div class="muted hint"'); return k>0? h.slice(0,k)+x+h.slice(k) : h+x; }; }
+try{ const g=T13.find(x=>x.h==='dashboard'); if(g){ g.t=g.t.filter(t=>t[0]!=='manual'); t13Of.manual=g; T2_ALIAS.manual='dashboard'; } }catch(e){ console.warn(e); }
+{ const og=go; go=function(r,...a){ if(r==='manual') r='siteRep'; return og.call(this,r,...a); }; }
+PAGES.manual=function(){ state.route='siteRep'; return PAGES.siteRep(); };
+/* REMOVED from site (Dec 18): Review Meeting tab – HO idea (approve + lock), kept in code for HO later. NEW: its warnings shown at the top of Site report as "Check before you present" */
+{ const o=PAGES.siteRep; PAGES.siteRep=function(){ const h=String(o.apply(this,arguments)); let W=[];
+  try{ MEET_CARDS.forEach(([k,t])=>{ try{ (meetCard(k).warn||[]).forEach(w=>W.push([t,w])); }catch(e){} }); }catch(e){ console.warn(e); }
+  const box=W.length?`<details class="srchk noprint" style="position:relative;display:inline-block;margin-left:6px;vertical-align:middle"><summary style="list-style:none;cursor:pointer;font-size:12px;font-weight:600;color:#9a5b00;background:#fff8eb;border:1px solid #f5c26b;border-radius:999px;padding:4px 10px">⚠ ${W.length} to check</summary><div style="position:absolute;z-index:30;top:32px;left:0;width:440px;max-width:80vw;background:#fff;border:1px solid #e2e8f0;border-radius:10px;box-shadow:0 10px 30px rgba(15,23,42,.15);padding:10px 12px;font-size:12.5px">${W.map(([t,w])=>`<div style="padding:3px 0"><span class="muted">${esc(t)}:</span> ${esc(w)}</div>`).join('')}</div></details>`
+    :`<span class="srchk noprint" style="margin-left:6px;font-size:12px;font-weight:600;color:#137a3c">✓ data checked</span>`;
+  const k=h.indexOf('Print / PDF</button>'); const e=k>=0?k+'Print / PDF</button>'.length:-1;
+  return e>0? h.slice(0,e)+box+h.slice(e) : h; }; }
+{ const of=t13Tabs; t13Tabs=function(k){ if(t13HO()) return of(k); const g=t13Of[k]; if(!g) return of(k); const z=g.t; g.t=z.filter(t=>t[0]!=='meeting'); try{ return of(k); } finally{ g.t=z; } }; }
+{ const og=go; go=function(r,...a){ if(r==='meeting'&&!t13HO()) r='siteRep'; return og.call(this,r,...a); }; }
+{ const om=PAGES.meeting; PAGES.meeting=function(){ if(!t13HO()){ state.route='siteRep'; return PAGES.siteRep(); } return om.apply(this,arguments); }; }
+/* NEW (Dec 18): presentation charts in Site report › Charts – clean SVG charts like a presentation tool: work done share, cost per sqm vs site average, cost share donut, rent as required vs excess */
+function srCharts(td){ let D; try{ D=srData(td); }catch(e){ return ''; } const R=(D.R||[]).slice(); if(!R.length) return '';
+  const PAL=['#1e3a8a','#0f766e','#7c3aed','#c2410c','#0369a1','#be185d','#4d7c0f','#a16207'], col={}; R.slice().sort((a,b)=>b.cost-a.cost).forEach((r,i)=>col[r.name]=PAL[i%PAL.length]);
+  const card=(t,sub,body)=>`<div class="srch"><div class="srchh"><b>${t}</b><span>${sub}</span></div>${body}</div>`;
+  const W=560, L=150, BW=W-L-170;
+  const hbars=(rows,fmt,opt={})=>{ const n=rows.length, rh=34, H=n*rh+(opt.avg!=null?26:8), mx=Math.max(1e-9,...rows.map(r=>r.v),opt.avg||0);
+    let g=rows.map((r,i)=>{ const y=i*rh+8, w=Math.max(r.v>0?3:0,r.v/mx*BW), c=r.c||'#1e3a8a';
+      return `<text x="${L-10}" y="${y+16}" text-anchor="end" class="l">${esc(r.n)}</text><rect x="${L}" y="${y+4}" width="${BW}" height="18" rx="4" fill="#f1f5f9"/><rect x="${L}" y="${y+4}" width="${w.toFixed(1)}" height="18" rx="4" fill="${c}"/><text x="${L+w+8}" y="${y+17}" class="v">${r.v>0?fmt(r.v):'—'}${r.t?` <tspan class="t" fill="${r.tc||'#64748b'}">${r.t}</tspan>`:''}</text>`; }).join('');
+    if(opt.avg!=null){ const x=L+opt.avg/mx*BW; g+=`<line x1="${x}" y1="4" x2="${x}" y2="${n*rh+6}" stroke="#0f172a" stroke-dasharray="4 3" stroke-width="1.3"/><text x="${x}" y="${n*rh+20}" text-anchor="middle" class="a">site avg ${fmt(opt.avg)}</text>`; }
+    return `<svg viewBox="0 0 ${W} ${H}" class="srsvg">${g}</svg>`; };
+  const tot=R.filter(r=>r.eu==='sqm').reduce((a,r)=>a+r.ex,0)||1;
+  const c1=card('Work done by system',`${fmtN(D.ex,0)} sqm ${td?'till date':'this month'}`,hbars(R.filter(r=>r.eu==='sqm'&&r.ex>0).sort((a,b)=>b.ex-a.ex).map(r=>({n:r.name,v:r.ex,c:col[r.name],t:Math.round(r.ex/tot*100)+'%'})),v=>fmtN(v,0)+' sqm'));
+  const cp=R.filter(r=>r.cpu!=null).sort((a,b)=>a.cpu-b.cpu);
+  const c2=cp.length?card('Cost per sqm vs site average','green = cheaper than average · red = costlier',hbars(cp.map(r=>{ const d=D.cpu?Math.round((r.cpu/D.cpu-1)*100):0; return {n:r.name,v:r.cpu,c:d<=0?'#15803d':'#dc2626',t:(d>0?'+':'')+d+'%',tc:d<=0?'#15803d':'#dc2626'}; }),v=>'₹'+fmtN(v,0),{avg:D.cpu})):'';
+  const cs=R.filter(r=>r.cost>0).sort((a,b)=>b.cost-a.cost), ct=cs.reduce((a,r)=>a+r.cost,0)||1; let a0=-Math.PI/2;
+  const arcs=cs.map(r=>{ const f=r.cost/ct, a1=a0+f*2*Math.PI, big=f>.5?1:0, P=(a,rad)=>[(110+rad*Math.cos(a)).toFixed(2),(110+rad*Math.sin(a)).toFixed(2)];
+    const [x0,y0]=P(a0,90),[x1,y1]=P(a1,90),[x2,y2]=P(a1,56),[x3,y3]=P(a0,56); a0=a1;
+    return f>=.9999?`<circle cx="110" cy="110" r="73" fill="none" stroke="${col[r.name]}" stroke-width="34"/>`:`<path d="M${x0} ${y0}A90 90 0 ${big} 1 ${x1} ${y1}L${x2} ${y2}A56 56 0 ${big} 0 ${x3} ${y3}Z" fill="${col[r.name]}" stroke="#fff" stroke-width="2"/>`; }).join('');
+  const c3=card('Formwork cost share',`${srL(D.cost)} total`,`<div class="srdn"><svg viewBox="0 0 220 220" class="srsvg" style="max-width:200px">${arcs}<text x="110" y="106" text-anchor="middle" class="dv">${srL(D.cost)}</text><text x="110" y="126" text-anchor="middle" class="a">formwork cost</text></svg><div class="srlg">${cs.map(r=>`<div><i style="background:${col[r.name]}"></i><span>${esc(r.name)}</span><b>${Math.round(r.cost/ct*100)}%</b><em>${srL(r.cost)}</em></div>`).join('')}</div></div>`);
+  let c4=''; try{ const z=state.meta.manMode; state.meta.manMode='auto'; window.__srScope=1; let M; try{ M=manData(); } finally{ window.__srScope=0; state.meta.manMode=z; }
+    const S=(M.S||[]).map(x=>({n:x.name,r:num(td?x.rent:x.rentM),x:num(td?x.xs:x.xsM)})).filter(x=>x.r||x.x).sort((a,b)=>(b.r+b.x)-(a.r+a.x));
+    if(S.length){ const mx=Math.max(...S.map(x=>x.r+x.x)), rh=34, H=S.length*rh+30;
+      const g=S.map((x,i)=>{ const y=i*rh+8, w1=x.r/mx*BW, w2=x.x/mx*BW; return `<text x="${L-10}" y="${y+16}" text-anchor="end" class="l">${esc(x.n)}</text><rect x="${L}" y="${y+4}" width="${w1.toFixed(1)}" height="18" rx="3" fill="#1e3a8a"/>${x.x?`<rect x="${(L+w1).toFixed(1)}" y="${y+4}" width="${Math.max(3,w2).toFixed(1)}" height="18" rx="3" fill="#dc2626"/>`:''}<text x="${L+w1+(x.x?Math.max(3,w2):0)+8}" y="${y+17}" class="v">${srL(x.r+x.x)}${x.x?` <tspan class="t" fill="#dc2626">${srL(x.x)} excess</tspan>`:''}</text>`; }).join('');
+      c4=card('Rent – as required vs excess',`<i class="sw" style="background:#1e3a8a"></i>as required <i class="sw" style="background:#dc2626"></i>excess`,`<svg viewBox="0 0 ${W} ${H}" class="srsvg">${g}</svg>`); } }catch(e){ console.warn(e); }
+  return `<style>#srx .srcg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 16px}@media(max-width:900px){#srx .srcg{grid-template-columns:1fr}}
+#srx .srch{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px 16px;box-shadow:0 1px 2px rgba(15,23,42,.04)}#srx .srchh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}#srx .srchh b{font-size:14px;color:#0f172a}#srx .srchh span{font-size:11.5px;color:#64748b}
+#srx .srsvg{width:100%;height:auto;display:block}#srx .srsvg .l{font-size:12.5px;fill:#334155;font-weight:600}#srx .srsvg .v{font-size:12.5px;fill:#0f172a;font-weight:700}#srx .srsvg .t{font-size:11px;font-weight:700}#srx .srsvg .a{font-size:10.5px;fill:#475569}#srx .srsvg .dv{font-size:19px;font-weight:800;fill:#0f172a}
+#srx .srdn{display:flex;align-items:center;gap:18px}#srx .srlg{flex:1;display:grid;gap:7px}#srx .srlg div{display:grid;grid-template-columns:12px 1fr auto auto;gap:8px;align-items:center;font-size:12.5px}#srx .srlg i{width:12px;height:12px;border-radius:3px}#srx .srlg b{color:#0f172a}#srx .srlg em{font-style:normal;color:#64748b;min-width:64px;text-align:right}#srx i.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 8px;vertical-align:-1px}</style>
+<div class="srcg">${c1}${c2}${c3}${c4}</div>`; }
+{ const o=PAGES.siteRep; PAGES.siteRep=function(){ const h=String(o.apply(this,arguments)); if(state.ui.srV==='t') return h; const td=state.ui.srP==='td', k=h.indexOf('<div class="srsec">By system</div>'); if(k<0) return h; let c=''; try{ c=srCharts(td); }catch(e){ console.warn(e); } return h.slice(0,k)+(c?`<div class="srsec">Charts</div>`+c:'')+h.slice(k); }; }
+/* new tab in Site Dashboard (Overview · Site Summary · Progress Board · Review Meeting · Site Observations · Site Notes · Site report) – the old tabs are not changed */
+try{ const g=T13.find(x=>x.h==='dashboard'); if(g&&!g.t.some(t=>t[0]==='siteRep')){ g.t.push(['siteRep','📊 Site report']); t13Of.siteRep=g; T2_ALIAS.siteRep='dashboard'; T2_NAMES.siteRep=g.n; const o=PAGES.siteRep; PAGES.siteRep=function(){ return t13Tabs('siteRep')+o.apply(this,arguments); }; } }catch(e){ console.warn(e); }
+
+/* NEW (Dec 18): LABOUR COST – Work entry › ₹ Labour cost. One contractor + one month: daily strength grid (carpenters · helpers · supervisors · hours, saved as the same labour rows the Labour register uses),
+   elements he did (sqm from Work entry when linked, else typed once) with his ₹/sqm rate (measurement) or company standard rate (NMR), result = contractor margin or NMR check + element productivity.
+   Man-days = men × hours ÷ standard shift. Extra hours above the standard are paid at the overtime factor (Settings, default 1 = same rate). Supervisors are in the cost, not in sqm per pair. */
+/* save without redrawing the page, so typing day after day keeps the cursor */
+function lcSave(){ if(typeof FILEMODE!=='undefined'&&FILEMODE){ state.ui.fileDirty=(state.ui.fileDirty||0)+1; fsSchedule(); } clearCaches(); state.rev=(state.rev||0)+1; state.pending=true; if(SYNC.db) SYNC.waiting++; persistLocal(); schedulePush(); }
+/* element of a Work entry row: element name, else the area NAME ("Column"), else the area's work type */
+const lcWk=e=>{ try{ const a=lbWkOf(e.element)||lbWkOf(areaName(e.areaId)); return a||lbWkEx(e); }catch(_){ return 'Other'; } };
+const lcA=()=>{ if(!Array.isArray(state.lcE)) state.lcE=[]; return state.lcE; };
+const lcOT=()=>num(state.meta.otX)||1;
+const lcSunH=()=>{ const v=state.meta.sunHours; return v===''||v==null||!num(v)?null:num(v); };   /* Sunday working hours – blank = same as standard */
+const lcIsSun=d=>new Date(d+'T00:00').getDay()===0;
+const lcF=h=>{ const s=stdH(), x=num(h===''||h==null?s:h); return (Math.min(x,s)+Math.max(0,x-s)*lcOT())/s; };
+const lcCost=R=>R.reduce((a,r)=>a+(num(r.carpenters)*num(state.meta.carpenterWage)+num(r.helpers)*num(state.meta.helperWage)+num(r.foremen)*num(state.meta.foremanWage))*lcF(r.hours),0);
+function lcSel(){ const U=state.ui, C=state.contractors.slice(); if(!C.some(c=>c.id===U.lcC)) U.lcC=(C[0]||{}).id||''; return {cid:U.lcC, m:U.lcM||U.month||thisMonth(), C}; }
+function lcDays(m){ const n=new Date(+m.slice(0,4),+m.slice(5,7),0).getDate(); return Array.from({length:n},(_,i)=>m+'-'+String(i+1).padStart(2,'0')); }
+const lcRows=(cid,d)=>state.labour.filter(r=>r.contractorId===cid&&r.date===d&&lbKind(r)!=='idle'&&!r.tot);
+function lcSet(d,k,v){ const {cid}=lcSel(); if(!cid){ toast('Add a contractor first'); return; } const R=lcRows(cid,d); if(R.length>1){ toast('This day has '+R.length+' rows – edit it in Work entry › Day'); lcRefresh(true); return; }
+  let r=R[0]; const val=String(v).trim(); if(!r){ if(val==='') return; r={id:uid(),_u:nowMs(),contractorId:cid,date:d,areaId:'',systemId:'',element:'',carpenters:0,helpers:0,foremen:0,hours:'',remarks:''}; state.labour.push(r); }
+  r[k]=k==='hours'?(val===''?'':num(val)):num(val); if(k!=='hours'&&(r.hours===''||r.hours==null)&&lcIsSun(d)&&lcSunH()) r.hours=lcSunH(); if(k==='hours'&&val===''&&lcIsSun(d)&&lcSunH()) r.hours=lcSunH(); r._u=nowMs();
+  if(!num(r.carpenters)&&!num(r.helpers)&&!num(r.foremen)){ state.labour=state.labour.filter(x=>x!==r); tomb(r.id); }
+  lcSave(); lcRefresh(); }
+function lcCopy(){ const {cid,m}=lcSel(); const D=lcDays(m).filter(d=>d<=todayStr()); let last=null, n=0;
+  askConfirm('Fill every blank working day (not Sunday, up to today) with the strength of the day before it?',()=>{
+    D.forEach(d=>{ const R=lcRows(cid,d); if(R.length){ last=R[0]; return; } if(!last||new Date(d+'T00:00').getDay()===0) return;
+      state.labour.push({id:uid(),_u:nowMs(),contractorId:cid,date:d,areaId:'',systemId:'',element:'',carpenters:num(last.carpenters),helpers:num(last.helpers),foremen:num(last.foremen),hours:last.hours,remarks:''}); n++; });
+    save(); toast(n+' days filled'); render(); },'Fill'); }
+function lcExSqm(cid,m,el){ try{ return state.execution.filter(e=>e.contractorId===cid&&monthOf(e.date||e.shutDate||'')===m&&lcWk(e)===el).reduce((a,e)=>a+num(e.sqm),0); }catch(e){ return 0; } }
+const LC_XW=[['Scaffolding erection','cum'],['Scaffolding dismantle','cum'],['Shifting floor to floor','sqm'],['Shifting pour to pour','sqm'],['Re-shuttering / rework','sqm'],['Bracket fixing','nos'],['Back-propping','nos'],['Edge protection / handrail','rmt'],['Jali / safety net','rmt'],['Loading / unloading','MT'],['Making / fabrication','sqm'],['Cleaning + oiling','sqm'],['Repair of panels','nos']];
+const LC_U=['sqm','cum','rmt','nos','MT','day'];
+const lcWorks=()=>{ const A=LB_WK().filter(w=>!['Scaffolding','Shifting','Making / yard','Cleaning','Other'].includes(w)); return [...A,...LC_XW.map(x=>x[0]),'Other']; };
+const lcDefU=el=>{ const x=LC_XW.find(z=>z[0]===el); return x?x[1]:'sqm'; };
+const lcU=x=>x.u||lcDefU(x.el);
+function lcEl(){ const {cid,m}=lcSel(); return lcA().filter(x=>!x.del&&x.con===cid&&x.m===m); }
+function lcElAdd(){ const {cid,m}=lcSel(); if(!cid) return; const used=lcEl().map(x=>x.el), el=lcWorks().find(w=>!used.includes(w))||'Other';
+  lcA().push({id:uid(),_u:nowMs(),con:cid,m,el,sqm:'',rate:'',share:''}); save(); render(); }
+function lcElSet(id,k,v){ const x=lcA().find(r=>r.id===id); if(!x) return; x[k]=(k==='el'||k==='u')?v:(String(v).trim()===''?'':num(v)); if(k==='el') x.u=lcDefU(v); x._u=nowMs(); if(k==='el'||k==='u') save(); else { lcSave(); lcRefresh(); } }
+function lcElDel(id){ const x=lcA().find(r=>r.id===id); if(!x) return; x.del=1; x._u=nowMs(); save(); render(); }
+function lcCalc(){ const {cid,m}=lcSel(), con=state.contractors.find(c=>c.id===cid)||{}, nmr=scType(con)==='daily';
+  const R=state.labour.filter(r=>r.contractorId===cid&&monthOf(r.date)===m&&lbKind(r)!=='idle'), W=R.filter(r=>!r.tot);
+  const md=R.reduce((a,r)=>a+(num(r.carpenters)+num(r.helpers))*num(r.hours===''||r.hours==null?stdH():r.hours)/stdH(),0), sd=R.reduce((a,r)=>a+num(r.foremen)*num(r.hours===''||r.hours==null?stdH():r.hours)/stdH(),0), cost=lcCost(R);
+  const byD=new Map(); W.forEach(r=>byD.set(r.date,(byD.get(r.date)||0)+num(r.carpenters)+num(r.helpers))); const st=[...byD.values()].filter(v=>v>0);
+  const E=lcEl().map(x=>{ const u=lcU(x), ex=u==='sqm'?lcExSqm(cid,m,x.el):0, q=x.sqm===''?ex:num(x.sqm); return {...x,u,ex,q,v:q*num(x.rate)}; });
+  const tv=E.reduce((a,x)=>a+x.v,0), typed=E.filter(x=>x.share!==''), ts=typed.reduce((a,x)=>a+num(x.share),0), rest=E.filter(x=>x.share==='').reduce((a,x)=>a+x.v,0);
+  E.forEach(x=>{ x.s=x.share!==''?num(x.share)/100:(rest?Math.max(0,1-ts/100)*x.v/rest:0); x.md=md*x.s; x.pp=x.md?x.q/(x.md/2):0; x.cs=x.q?cost*x.s/x.q:0; });
+  const T=R.filter(r=>r.tot), tmd=T.reduce((a,r)=>a+(num(r.carpenters)+num(r.helpers))*num(r.hours===''||r.hours==null?stdH():r.hours)/stdH(),0);
+  return {cid,m,con,nmr,R,md,sd,cost,tmd,both:T.length&&W.length,days:st.length,mn:st.length?Math.min(...st):0,mx:st.length?Math.max(...st):0,E,tv,sq:E.filter(x=>x.u==='sqm').reduce((a,x)=>a+x.q,0), qtxt:LC_U.map(u=>{ const q=E.filter(x=>x.u===u).reduce((a,x)=>a+x.q,0); return q?fmtN(q,1)+' '+u:''; }).filter(Boolean).join(' + ')||'0 sqm'}; }
+function lcResHTML(){ const K=lcCalc(), r0=n=>money(n);
+  const tile=(l,v,s)=>`<div class="lct"><span>${l}</span><b>${v}</b>${s?`<em>${s}</em>`:''}</div>`;
+  let h=`<div class="lcts">${tile('Days worked',K.days)}${tile('Man-days (C + H)',fmtN(K.md,1),'at '+fmtN(stdH(),1)+' h shift')}${tile('Supervisor days',fmtN(K.sd,1))}${tile('Labour cost',r0(K.cost),lcOT()>1?'OT ×'+lcOT():'')}${tile('Lowest / highest strength',K.days?K.mn+' / '+K.mx+' men':'—')}</div>`;
+  try{ const SH=new Set(lcWorks().filter(w=>!LC_XW.some(z=>z[0]===w)&&w!=='Other')), Es=K.E.filter(x=>x.u==='sqm'&&SH.has(x.el)), typed=Es.reduce((a,x)=>a+x.q,0);
+    const wq=state.execution.filter(e=>e.contractorId===K.cid&&monthOf(e.date||e.shutDate||'')===K.m).reduce((a,e)=>a+num(e.sqm),0), site=state.execution.filter(e=>monthOf(e.date||e.shutDate||'')===K.m).reduce((a,e)=>a+num(e.sqm),0);
+    if(typed||wq){ const d=typed-wq, same=Math.abs(d)<0.5;
+      h+= !wq ? `<div class="lcres na" style="margin-top:10px">Shuttering typed here: <b>${fmtN(typed,1)} sqm</b> · Work entry has no sqm linked to ${esc(K.con.name||'this contractor')} in ${esc(monthLabel(K.m))} (site total ${fmtN(site,1)} sqm), so it can't be compared. Put the contractor on his Work entry rows to check it.</div>`
+        : `<div class="lcres ${same?'ok':'bd'}" style="margin-top:10px">${same?'✓':'⚠'} Shuttering sqm – typed here <b>${fmtN(typed,1)}</b> · Work entry for ${esc(K.con.name||'')} <b>${fmtN(wq,1)}</b>${same?' – they match':` – differ by <b>${d>0?'+':'−'}${fmtN(Math.abs(d),1)} sqm</b>. Check which is right; Work entry is what WBS, progress and system cost use.`}</div>`; } }catch(e){ console.warn(e); }
+  if(K.tmd) h+=`<div class="lcres ${K.both?'bd':'na'}" style="margin-top:10px">${K.both?'⚠ ':''}Includes <b>${fmtN(K.tmd,1)} man-days</b> entered as Month / One-time labour at a location for this contractor.${K.both?' He also has daily strength above – if these are the same men, they are counted twice. Keep one: daily grid here, or the Month / One-time total.':''}</div>`;
+  if(!K.R.length&&!K.E.length) return h+`<div class="lcres na">Enter the daily strength above and the elements he did below to see the result.</div>`;
+  if(!K.tv) h+=`<div class="lcres na">Add the elements he did with sqm and ${K.nmr?'company standard rate':'his rate'} (₹/sqm) to see ${K.nmr?'whether we save or overpay':'his profit or loss'}.</div>`;
+  else { const d=K.tv-K.cost, ok=d>=0;
+    h+= K.nmr ? `<div class="lcres ${ok?'ok':'bd'}"><b>${esc(K.con.name||'')} (NMR) – ${esc(monthLabel(K.m))}</b><br>We pay ${r0(K.cost)} (${fmtN(K.md,1)} man-days${K.sd?' + '+fmtN(K.sd,1)+' supervisor days':''}) · work worth ${r0(K.tv)} for ${K.qtxt} at company standard rates<br><b>${ok?'We save '+r0(d):'We overpay '+r0(-d)+' – output is too low for the men paid'}</b></div>`
+      : `<div class="lcres ${ok?'ok':'bd'}"><b>${esc(K.con.name||'')} (measurement) – ${esc(monthLabel(K.m))}</b><br>His bill ${r0(K.tv)} for ${K.qtxt} · his labour cost ${r0(K.cost)} (${fmtN(K.md,1)} man-days${K.sd?' + '+fmtN(K.sd,1)+' supervisor days':''})<br><b>${ok?'He makes '+r0(d)+' (+'+fmtN(d/K.tv*100,1)+' %)':'He loses '+r0(-d)+' ('+fmtN(d/K.tv*100,1)+' %) – risk he slows down or leaves'}</b></div>`; }
+  return h; }
+function lcElHTML(){ const K=lcCalc(); const opt=v=>{ const L=lcWorks(); if(v&&!L.includes(v)) L.unshift(v); return L.map(w=>`<option ${w===v?'selected':''}>${esc(w)}</option>`).join(''); }, uo=(id,u)=>`<select style="width:64px;min-width:0" onchange="lcElSet('${id}','u',this.value)">${LC_U.map(z=>`<option ${z===u?'selected':''}>${z}</option>`).join('')}</select>`;
+  const rows=K.E.map(x=>`<tr><td><select onchange="lcElSet('${x.id}','el',this.value)">${opt(x.el)}</select></td>
+    <td class="r"><div style="display:flex;gap:4px"><input type="number" value="${x.sqm===''?'':x.sqm}" placeholder="${x.ex?fmtN(x.ex,1):'type'}" onchange="lcElSet('${x.id}','sqm',this.value)">${uo(x.id,x.u)}</div>${x.ex?`<small class="${x.sqm!==''&&Math.abs(num(x.sqm)-x.ex)>=0.5?'neg':'muted'}">Work entry: ${fmtN(x.ex,1)}${x.sqm!==''&&Math.abs(num(x.sqm)-x.ex)>=0.5?' ⚠ differs':''}</small>`:''}</td>
+    <td class="r"><input type="number" value="${x.rate===''?'':x.rate}" placeholder="₹/${x.u}" onchange="lcElSet('${x.id}','rate',this.value)"></td>
+    <td class="r"><input type="number" value="${x.share===''?'':x.share}" placeholder="${Math.round(x.s*100)} % auto" onchange="lcElSet('${x.id}','share',this.value)"></td>
+    <td class="r calc">${x.v?money(x.v):'—'}</td><td class="r calc"><b>${x.pp?fmtN(x.pp,1)+' '+x.u:'—'}</b></td><td class="r calc">${x.cs?money(x.cs)+'<small class="muted"> /'+x.u+'</small>':'—'}</td>
+    <td><button class="btn sm" title="Remove" onclick="lcElDel('${x.id}')">✕</button></td></tr>`).join('');
+  return `<div class="tw"><table class="sheet lcel"><thead><tr><th>Work</th><th class="r">Qty done · unit</th><th class="r">${K.nmr?'Company std ₹ / unit':'His rate ₹ / unit'}</th><th class="r">Labour share</th><th class="r">Value</th><th class="r">Qty / pair / shift</th><th class="r">Labour ₹ / unit</th><th></th></tr></thead><tbody>${rows||`<tr><td colspan="8" class="muted">No elements yet.</td></tr>`}</tbody></table></div>
+   <div style="margin-top:8px"><button class="btn sm" onclick="lcElAdd()">＋ Add work</button></div>
+   <p class="note hint">Each work has its own unit (sqm, cum, rmt, nos, MT) – scaffolding in cum, brackets in nos, loading in MT. Shuttering sqm comes from Work entry when that work is linked to this contractor – type it only if it is not. Labour share is worked out from value (sqm × rate): harder work has a higher rate, so it takes more of the gang. Type your own % if you know the real split. Qty per pair = 1 carpenter + 1 helper per standard shift.</p>`; }
+function lcGridHTML(){ const {cid,m}=lcSel(); const today=todayStr();
+  return `<div class="lcg">${lcDays(m).map(d=>{ const R=lcRows(cid,d), dw=new Date(d+'T00:00').getDay(), many=R.length>1, r=R[0]||{}, sum=k=>R.reduce((a,x)=>a+num(x[k]),0);
+    const inp=(k,ph)=>`<input type="number" inputmode="decimal" ${many?'disabled':''} value="${R.length?(k==='hours'?(many?'':(r.hours===''||r.hours==null?'':r.hours)):(many?sum(k):(num(r[k])||''))):''}" placeholder="${k==='hours'?fmtN(dw===0&&lcSunH()?lcSunH():stdH(),1).replace(/\.0$/,''):ph}" title="${ph}" onchange="lcSet('${d}','${k}',this.value)">`;
+    return `<div class="lcd ${dw===0?'sun':''} ${d>today?'fut':''}"><b>${+d.slice(8)} <small>${['Su','Mo','Tu','We','Th','Fr','Sa'][dw]}</small>${many?' <small class="neg" title="Several rows this day – edit in Work entry › Day">'+R.length+' rows</small>':''}</b><div>${inp('carpenters','C')}${inp('helpers','H')}${inp('foremen','S')}${inp('hours','h')}</div></div>`; }).join('')}</div>`; }
+function lcRefresh(grid){ const a=document.getElementById('lcRes'), b=document.getElementById('lcElB'), g=document.getElementById('lcG'); if(a) a.innerHTML=lcResHTML(); if(b) b.innerHTML=lcElHTML(); if(grid&&g) g.innerHTML=lcGridHTML(); }
+const LC_CSS=`<style>
+.lcbox{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px 16px;margin:0 0 14px}.lcbox h3{margin:0 0 10px;font-size:14px;color:#0f172a}
+.lcset{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}.lcset label{display:flex;flex-direction:column;font-size:11.5px;color:#64748b;gap:3px}.lcset input,.lcset select{min-width:0;width:130px}.lcset select,.lcset input[type=month]{width:190px}
+.lcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.lcd{border:1px solid #e2e8f0;border-radius:9px;padding:5px 6px;background:#fff}.lcd.sun{background:#f1f5f9}.lcd.fut{opacity:.55}
+.lcd b{font-size:12px;color:#334155}.lcd b small{color:#94a3b8;font-weight:500}.lcd>div{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:3px}.lcd input{width:100%;min-width:0;height:28px;padding:0 2px;text-align:center;font-size:12.5px}
+.lckey{font-size:11.5px;color:#64748b;margin:6px 0 0}.lcts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.lct{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:9px 12px}
+.lct span{display:block;font-size:11.5px;color:#64748b}.lct b{font-size:19px;color:#0f172a}.lct em{display:block;font-style:normal;font-size:11px;color:#64748b}
+.lcres{margin-top:12px;border-radius:12px;padding:11px 14px;font-size:13.5px;line-height:1.6}.lcres.ok{background:#effaf3;border:1px solid #a7e3bd;color:#14532d}.lcres.bd{background:#fef2f2;border:1px solid #f5b5b5;color:#7f1d1d}.lcres.na{background:#f8fafc;border:1px dashed #cbd5e1;color:#475569}
+.lcel input,.lcel select{width:100%;min-width:70px}.lcel td:first-child select{min-width:200px}.lcel td small{display:block;font-size:10.5px}</style>`;
+function lcPage(){ const {cid,m,C}=lcSel(), con=C.find(c=>c.id===cid)||{}, nmr=scType(con)==='daily';
+  if(!C.length) return LC_CSS+`<div class="lcbox"><h3>Labour cost</h3><p class="muted">Add your contractors first (Setup › Contractors).</p></div>`;
+  const set=`<div class="lcbox"><h3>Settings – same for all contractors</h3><div class="lcset">
+    <label>Standard shift (hours)<input type="number" step="0.5" value="${fmtN(stdH(),1).replace(/,/g,'')}" onchange="setMeta('stdHours',this.value,true);render()"></label>
+    <label>Carpenter ${cur()} / shift<input type="number" value="${num(state.meta.carpenterWage)||''}" onchange="setMeta('carpenterWage',this.value,true);lcRefresh()"></label>
+    <label>Helper ${cur()} / shift<input type="number" value="${num(state.meta.helperWage)||''}" onchange="setMeta('helperWage',this.value,true);lcRefresh()"></label>
+    <label>Supervisor ${cur()} / shift<input type="number" value="${num(state.meta.foremanWage)||''}" onchange="setMeta('foremanWage',this.value,true);lcRefresh()"></label>
+    <label>Sunday hours (blank = standard)<input type="number" step="0.5" value="${lcSunH()||''}" placeholder="${fmtN(stdH(),0)}" onchange="setMeta('sunHours',this.value);render()"></label>
+    <label>Hours above the shift paid at<select onchange="setMeta('otX',this.value,true);lcRefresh()">${[[1,'Same rate (1×)'],[1.5,'Overtime 1.5×'],[2,'Overtime 2×']].map(([v,l])=>`<option value="${v}" ${lcOT()===v?'selected':''}>${l}</option>`).join('')}</select></label></div>
+    <p class="lckey hint">Changing these recalculates every labour report. Man-days = men × hours worked ÷ standard shift – a 6 h Sunday on an 11 h shift counts 0.55 man-day and 0.55 of the wage. A new Sunday entry takes the Sunday hours; you can still type other hours for any day.</p></div>`;
+  const head=`<div class="lcbox"><div class="lcset"><label>Contractor<select onchange="setUI('lcC',this.value)">${C.map(c=>`<option value="${c.id}" ${c.id===cid?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
+    <label>Month<input type="month" value="${m}" onchange="setUI('lcM',this.value||thisMonth())"></label>
+    <label>Paid by<select onchange="lcType(this.value)"><option value="m" ${nmr?'':'selected'}>Measurement (${cur()} / sqm)</option><option value="d" ${nmr?'selected':''}>NMR (daily wages)</option></select></label>
+    <button class="btn sm" onclick="lcCopy()">Fill blank days from day before</button></div></div>`;
+  const grid=`<div class="lcbox"><h3>Daily strength – ${esc(monthLabel(m))}</h3><div id="lcG">${lcGridHTML()}</div>
+    <p class="lckey">C = carpenters · H = helpers · S = supervisors · h = hours (blank = standard ${fmtN(stdH(),0)} h${lcSunH()?', Sunday '+lcSunH()+' h':''}). Grey = Sunday. Blank day = no work. Saved as the same labour rows as Work entry › Day, so daily strength and all labour reports show it too.</p></div>`;
+  return LC_CSS+set+head+grid+`<div class="lcbox"><h3>What he did this month – shuttering, scaffolding, shifting, rework …</h3><div id="lcElB">${lcElHTML()}</div></div><div class="lcbox"><h3>Result</h3><div id="lcRes">${lcResHTML()}</div></div>`; }
+function lcType(v){ const c=state.contractors.find(x=>x.id===lcSel().cid); if(!c) return; c.type=v==='d'?'daily':''; c._u=nowMs(); save(); render(); }
+/* LAYOUT (Dec 18): Labour cost lives in the Sub-contractor section (with Rate Charts and Cross-check) – not under Work entry "When" */
+PAGES.scLab=function(){ let p=''; try{ p=lcPage(); }catch(e){ console.warn(e); p='<p class="muted">Could not open labour cost.</p>'; } return p; };
+try{ const g=(typeof NAV_SITE!=='undefined'?NAV_SITE:[]).find(x=>x.g==='Sub-contractor'); if(g&&!g.items.some(i=>i[0]==='scLab')) g.items.unshift(['scLab','Labour cost']); }catch(e){}
+try{ if(typeof NAV_HO!=='undefined'){ const g=NAV_HO.find(x=>x.g==='Sub-contractor'); if(g&&!g.items.some(i=>i[0]==='scLab')) g.items.unshift(['scLab','Labour cost']); } }catch(e){}
+T2_NAMES.scLab='Labour cost';
+{ const o=setUI; setUI=function(k,v){ if(k==='wnW'&&v==='c'){ state.ui.wnW='r'; return go('scLab'); } return o.apply(this,arguments); }; }
+/* FIX (Dec 18): Sub-contractor pages back in the SITE menu (they were lost from the site menu when it was cut to 7 groups – HO still had them). Summary · RA Bills · Rate Charts · Work Done · Cross-check */
+if(typeof M13_SITE!=='undefined'&&!M13_SITE.some(r=>r[0]==='Sub-contractor')){ const i=M13_SITE.findIndex(r=>r[0]==='Setup'); M13_SITE.splice(i>=0?i:M13_SITE.length,0,['Sub-contractor',['scLab','scSum','scBills','scRates','scWork','scCheck'],[]]); }
+try{ if(typeof T2_SITE!=='undefined'){ T2_SITE.length=0; M13_SITE.forEach(x=>T2_SITE.push(x)); } if(typeof setNav==='function') setNav(); }catch(e){ console.warn(e); }
+/* NEW (Dec 18): site-wide check per element – sqm typed for ALL contractors in Labour cost vs the site's Work entry sqm for the month (works even when Work entry rows have no contractor) */
+function lcSiteChk(m){ const SH=new Set(lcWorks().filter(w=>!LC_XW.some(z=>z[0]===w)&&w!=='Other')), T=new Map(), W=new Map();
+  lcA().filter(x=>!x.del&&x.m===m&&lcU(x)==='sqm'&&SH.has(x.el)).forEach(x=>{ const q=x.sqm===''?lcExSqm(x.con,m,x.el):num(x.sqm); const g=T.get(x.el)||{q:0,n:new Set()}; g.q+=q; g.n.add(x.con); T.set(x.el,g); });
+  state.execution.filter(e=>monthOf(e.date||e.shutDate||'')===m).forEach(e=>{ const k=lcWk(e); if(!SH.has(k)) return; W.set(k,(W.get(k)||0)+num(e.sqm)); });
+  const K=[...new Set([...T.keys()])]; if(!K.length) return '';
+  const rows=K.map(k=>{ const t=T.get(k), w=W.get(k)||0, d=t.q-w, ok=Math.abs(d)<0.5;
+    return `<tr><td class="v"><b>${esc(k)}</b> <small class="muted">${t.n.size} contractor${t.n.size>1?'s':''}</small></td><td class="calc r">${fmtN(t.q,1)}</td><td class="calc r">${w?fmtN(w,1):'<span class="muted">none</span>'}</td><td class="calc r">${ok?'<b class="pos">✓ match</b>':`<b class="neg">⚠ ${d>0?'+':'−'}${fmtN(Math.abs(d),1)}</b>`}</td></tr>`; }).join('');
+  const bad=K.some(k=>Math.abs(T.get(k).q-(W.get(k)||0))>=0.5);
+  return `<div class="lcres ${bad?'bd':'ok'}" style="margin-top:12px;padding:10px 12px"><b>Site check – ${esc(monthLabel(m))}: shuttering sqm typed for all contractors vs Work entry</b>
+    <div class="tw" style="margin-top:6px;background:#fff;border-radius:8px">${simpleTable([['Element'],['Typed – all contractors (sqm)',1],['Work entry – site (sqm)',1],['Difference',1]],[rows])}</div>
+    <div style="font-size:12px;margin-top:6px">${bad?'Red = the contractors\' sqm do not add up to the work recorded. Work entry is what WBS, progress and system cost use – check the contractor sqm or the Work entry.':'All elements match the Work entry.'} Only elements typed in Labour cost are compared.</div></div>`; }
+{ const o=lcResHTML; lcResHTML=function(){ let h=o.apply(this,arguments); try{ h+=lcSiteChk(lcSel().m); }catch(e){ console.warn(e); } return h; }; }
+{ const o=PAGES.scCheck; PAGES.scCheck=function(){ let h=o.apply(this,arguments); try{ const c=lcSiteChk(state.ui.month||thisMonth()); if(c) h+=panel('Contractor sqm vs Work entry – site check',c.replace('class="lcres','class="lcres" data-x="').replace(/^<div class="lcres" data-x="[^"]*"/,'<div'),'from Labour cost'); }catch(e){ console.warn(e); } return h; }; }
 </script>
 </body>
 </html>
